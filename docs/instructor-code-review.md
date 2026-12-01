@@ -9,6 +9,12 @@ The following chapters of the textbook are considered: Chapter 1, 2, 3, 4, 5, 6,
 Please note that this feedback does not include evaluation of your progress, the proper use of linters, the quality of your test cases, or your compliance of TDD/BDD workflow.  
 You can find the weekly feedback from your dedicated PM/TA for that.
 
+
+## Week 10 Code Review
+1. `GameStatsView` constructor: should have one more private method for the code in between line 43 and 59.
+2. `WelcomeView#validatePlayerNames`: should be broken into many private methods, each having a method name that indicate the check that it is doing.
+3. `Piece#getDirectionalMoves`: remove null check. (Uncle Bob argues that if you are not writing an API, then we shouldn't pollute the code with null checks and instead we should make sure to never pass null around.)
+
 ## Week 7 Code Review
 I have read every line of production code currently in the main branch. It looks like you have addressed the last feedback, and your new code doesn't introduce any new issues. I will do one more code review next week.
 
