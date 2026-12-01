@@ -30,10 +30,6 @@ public abstract class Piece {
     protected Set<Location> getDirectionalMoves(Location from, int[][] directions) {
         Set<Location> moves = new HashSet<>();
 
-        if (directions == null) {
-            return moves;
-        }
-
         for (int[] direction : directions) {
             int columnDelta = direction[0];
             int rowDelta = direction[1];

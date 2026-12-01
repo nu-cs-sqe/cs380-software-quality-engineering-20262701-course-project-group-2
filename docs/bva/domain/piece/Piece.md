@@ -24,9 +24,10 @@ They do not inspect Board occupancy. `Game.getLegalMoves(Location)` currently ap
 
 ## Supporting helper tests (not independent BVA cases)
 
-The existing `PieceTest` also exercises two defensive branches of the protected `getDirectionalMoves(...)` helper:
+The existing `PieceTest` exercises the zero-direction branch of the protected `getDirectionalMoves(...)` helper:
 
-- `null` directions return an empty set;
 - a `(0,0)` direction is skipped to prevent a non-progressing loop.
+
+Callers must provide a non-null directions array. `Bishop`, `Rook`, and `Queen` each pass their initialized `DIRECTIONS` array; null input is not a supported case.
 
 Private/protected helper methods are not assigned BVA IDs because they are implementation details exercised through public behavior or coverage-support tests.

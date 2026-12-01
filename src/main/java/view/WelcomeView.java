@@ -210,32 +210,46 @@ public class WelcomeView extends JFrame {
     private Optional<String> validatePlayerNames(String player1Name, String player2Name) {
         ResourceBundle labels = getSelectedLabels();
 
+        return checkBothPlayerNamesBlank(player1Name, player2Name, labels)
+                .or(() -> checkPlayerNameBlank(player1Name, "player1NameRequired", labels))
+                .or(() -> checkPlayerNameBlank(player2Name, "player2NameRequired", labels))
+                .or(() -> checkPlayerNameTooLong(player1Name, "player1NameTooLong", labels))
+                .or(() -> checkPlayerNameTooLong(player2Name, "player2NameTooLong", labels));
+    }
+
+    private Optional<String> checkBothPlayerNamesBlank(
+            String player1Name,
+            String player2Name,
+            ResourceBundle labels
+    ) {
         if (player1Name.isBlank() && player2Name.isBlank()) {
             return Optional.of(labels.getString("bothNamesRequired"));
         }
+        return Optional.empty();
+    }
 
-        if (player1Name.isBlank()) {
-            return Optional.of(labels.getString("player1NameRequired"));
+    private Optional<String> checkPlayerNameBlank(
+            String playerName,
+            String messageKey,
+            ResourceBundle labels
+    ) {
+        if (playerName.isBlank()) {
+            return Optional.of(labels.getString(messageKey));
         }
+        return Optional.empty();
+    }
 
-        if (player2Name.isBlank()) {
-            return Optional.of(labels.getString("player2NameRequired"));
-        }
-
-        if (player1Name.length() > MAX_PLAYER_NAME_LENGTH) {
+    private Optional<String> checkPlayerNameTooLong(
+            String playerName,
+            String messageKey,
+            ResourceBundle labels
+    ) {
+        if (playerName.length() > MAX_PLAYER_NAME_LENGTH) {
             return Optional.of(MessageFormat.format(
-                    labels.getString("player1NameTooLong"),
+                    labels.getString(messageKey),
                     MAX_PLAYER_NAME_LENGTH
             ));
         }
-
-        if (player2Name.length() > MAX_PLAYER_NAME_LENGTH) {
-            return Optional.of(MessageFormat.format(
-                    labels.getString("player2NameTooLong"),
-                    MAX_PLAYER_NAME_LENGTH
-            ));
-        }
-
         return Optional.empty();
     }
 
