@@ -63,6 +63,20 @@ public class Game {
         return Collections.unmodifiableSet(legalMoves);
     }
 
+    public Set<Location> getPlayableMoves(Set<Location> moves, Location from) {
+        Piece[][] boardSnapshot = board.getSnapshot();
+        Piece piece = pieceAt(boardSnapshot, from);
+        Set<Location> playableMoves = new HashSet<>();
+
+        for (Location candidate : moves) {
+            if (!isInCheck(afterMove(boardSnapshot, from, candidate), piece.getColor())) {
+                playableMoves.add(candidate);
+            }
+        }
+
+        return Collections.unmodifiableSet(playableMoves);
+    }
+
     public boolean isInCheck(PieceColor color) {
         return isInCheck(board.getSnapshot(), color);
     }

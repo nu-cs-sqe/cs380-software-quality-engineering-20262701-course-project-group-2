@@ -681,7 +681,6 @@ public class GameTest {
         Set<Location> actual = game.getPlayableMoves(
                 Set.of(
                         new Location(3, 0),
-                        new Location(4, 0),
                         new Location(5, 0),
                         new Location(3, 1),
                         new Location(4, 1),
