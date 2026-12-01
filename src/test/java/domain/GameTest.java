@@ -19,6 +19,7 @@ import static org.easymock.EasyMock.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class GameTest {
 
@@ -537,6 +538,19 @@ public class GameTest {
         boolean actual = game.isInCheck(PieceColor.BLACK);
 
         assertEquals(expected, actual);
+    }
+
+    // IC7
+    @Test
+    public void IsInCheck_NoKingOnBoard_ThrowIllegalStateException() {
+        Game game = gameWith(
+                square(4, 0, new Rook(PieceColor.WHITE))
+        );
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> game.isInCheck(PieceColor.BLACK)
+        );
     }
 
     // CM1

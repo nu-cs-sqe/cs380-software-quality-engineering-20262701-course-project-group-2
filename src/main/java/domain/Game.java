@@ -84,10 +84,6 @@ public class Game {
     private static boolean isInCheck(Piece[][] boardSnapshot, PieceColor color) {
         Location king = findKing(boardSnapshot, color);
 
-        if (king == null) {
-            return false;
-        }
-
         for (int row = 0; row < BOARD_SIZE; row++) {
             for (int column = 0; column < BOARD_SIZE; column++) {
                 Piece piece = boardSnapshot[row][column];
@@ -157,7 +153,7 @@ public class Game {
             }
         }
 
-        return null;
+        throw new IllegalStateException("No king of " + color + " on the board");
     }
 
     private static Piece pieceAt(Piece[][] boardState, Location location) {
