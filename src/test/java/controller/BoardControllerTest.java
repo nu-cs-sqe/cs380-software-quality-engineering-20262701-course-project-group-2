@@ -41,7 +41,12 @@ public class BoardControllerTest {
 
     private void expectWhitePawnCanBeSelected() {
         expectStartingBoard(PieceColor.WHITE);
-        expect(mockGame.getLegalMoves(WHITE_PAWN)).andReturn(WHITE_PAWN_MOVES);
+        expectHighlights(WHITE_PAWN, WHITE_PAWN_MOVES);
+    }
+
+    private void expectHighlights(Location from, Set<Location> moves) {
+        expect(mockGame.getLegalMoves(from)).andReturn(moves);
+        expect(mockGame.getPlayableMoves(moves, from)).andReturn(moves);
     }
 
     private void assertSelection(Location expectedSquare, Set<Location> expectedHighlights) {
@@ -118,7 +123,7 @@ public class BoardControllerTest {
     public void HandleSquareClick_SelectOwnPiece_NoValidDestinations_NoHighlights() {
         Location boxedInRook = new Location(0, 7);
         expectStartingBoard(PieceColor.WHITE);
-        expect(mockGame.getLegalMoves(boxedInRook)).andReturn(Set.of());
+        expectHighlights(boxedInRook, Set.of());
         replay(mockGame);
 
         controller.handleSquareClick(boxedInRook);
@@ -133,7 +138,7 @@ public class BoardControllerTest {
         Location king = new Location(4, 7);
         Set<Location> kingMoves = Set.of(new Location(4, 6));
         expectStartingBoard(PieceColor.WHITE);
-        expect(mockGame.getLegalMoves(king)).andReturn(kingMoves);
+        expectHighlights(king, kingMoves);
         replay(mockGame);
 
         controller.handleSquareClick(king);
@@ -172,7 +177,7 @@ public class BoardControllerTest {
         Location blackPawn = new Location(4, 1);
         Set<Location> blackPawnMoves = Set.of(new Location(4, 2), new Location(4, 3));
         expectStartingBoard(PieceColor.BLACK);
-        expect(mockGame.getLegalMoves(blackPawn)).andReturn(blackPawnMoves);
+        expectHighlights(blackPawn, blackPawnMoves);
         replay(mockGame);
 
         controller.handleSquareClick(blackPawn);
@@ -207,7 +212,7 @@ public class BoardControllerTest {
         expect(mockGame.getCurrentTurn()).andReturn(PieceColor.WHITE).anyTimes();
         Location whitePawn = new Location(4, 4);
         Location blackPawn = new Location(5, 3);
-        expect(mockGame.getLegalMoves(whitePawn)).andReturn(Set.of(new Location(4, 3), blackPawn));
+        expectHighlights(whitePawn, Set.of(new Location(4, 3), blackPawn));
         mockGame.movePiece(whitePawn, blackPawn);
         mockGame.switchTurn();
         replay(mockGame);
@@ -251,7 +256,7 @@ public class BoardControllerTest {
         Location knight = new Location(1, 7);
         Set<Location> knightMoves = Set.of(new Location(0, 5), new Location(2, 5));
         expectWhitePawnCanBeSelected();
-        expect(mockGame.getLegalMoves(knight)).andReturn(knightMoves);
+        expectHighlights(knight, knightMoves);
         replay(mockGame);
         controller.handleSquareClick(WHITE_PAWN);
 
