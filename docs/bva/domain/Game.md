@@ -98,6 +98,44 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 | G3<br><sub>switchTurn_White_ReturnBlack</sub> | `switchTurn()`       | New Game; WHITE to move                       | Current turn becomes BLACK | :white_check_mark: |
 | G4<br><sub>switchTurn_Black_ReturnWhite</sub> | `switchTurn()`       | Call `switchTurn()` once first; BLACK to move | Current turn becomes WHITE | :white_check_mark: |
 
-## Deferred behavior
 
-Check detection, king-safety filtering, checkmate, winner calculation, castling, en passant, promotion, and GameMode-specific rules are not active BVA targets for this increment. They are recorded in [`../../design/future_design_scope.md`](../../design/future_design_scope.md).
+## Method under test: `isInCheck(PieceColor color)`
+
+**Purpose / use:** Determines whether a player's king is attacked.
+
+**Expected behavior:** Returns `true` when the requested color's king is in check and `false` otherwise.
+
+**Inputs:** current state of the board, color of the current player trying to make a move, the piece checking the king
+
+**Output:** boolean
+
+| Test Case ID | Method(s) under test          | State of the System                                                     | Expected Output | Implemented? |
+|--------------|-------------------------------|-------------------------------------------------------------------------|-----------------|--------------|
+| IC1          | `isInCheck(PieceColor color)` | black king `(2,0)`, white bishop `(5,3)`, color = black                     | `true`          | :x:          |
+| IC2          | `isInCheck(PieceColor color)` | black king `(2,0)`, white bishop `(5,3)`, black pawn `(3,1)`, color = black | `false`         | :x:          |
+
+## Method under test: `getPlayableMoves(Set<Location> location, Piece piece)`
+
+**Purpose / use:** Determines the final set of playable moves that a player can move a piece after checking for king safety.
+
+**Expected behavior:** Returns a set of playable moves filtering out any moves that would put the player's own piece in check, unless those moves would lead to checkmate.
+
+**Inputs:** current state of the board, piece being moved, set of legal moves the piece can make
+
+**Output:** `Set<Location>`
+
+| Test Case ID                                                                         | Method(s) under test                   | State of the System                                                         | Expected Output                    | Implemented? |
+|--------------------------------------------------------------------------------------|----------------------------------------|-----------------------------------------------------------------------------|------------------------------------|--------------|
+| PM1<br><sub>getPlayableMoves_PawnBlockingCheck_returnEmpty</sub>                      | `getPlayableMoves(Set, Piece)`         | black king `(2,0)`, white bishop `(5,3)`, black pawn `(3,1)`; input: black pawn | `{}`; the pawn cannot move anywhere | :x:          |
+| PM2<br><sub>getPlayableMoves_BishopBlockingCheck_returnMultipleAllowableMoves</sub>  | `getPlayableMoves(Set, Piece)`         | black king `(2,0)`, white bishop `(5,3)`, black bishop `(3,1)`; input: black bishop | `{(4,2), (5,3), (6,4)}`; moves that keep the king safe | :x:          |
+
+## Method under test: `isCheckmate(PieceColor color)`
+
+**Purpose / use:** Determines whether a player has lost by checkmate.
+
+**Expected behavior:** Returns `true` when the requested color is in check and has no legal move that escapes it; otherwise returns `false`.
+
+**Inputs:** current state of the board, color of the player being tested
+
+**Output:** boolean
+
