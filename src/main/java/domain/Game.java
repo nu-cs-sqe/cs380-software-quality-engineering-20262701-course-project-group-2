@@ -19,7 +19,7 @@ public class Game {
         this(new Board());
     }
 
-    Game(Board board) {
+    public Game(Board board) {
         this.board = board;
         currentTurn = PieceColor.WHITE;
     }
