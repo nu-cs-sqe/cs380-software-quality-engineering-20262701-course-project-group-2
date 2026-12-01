@@ -112,7 +112,7 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 
 | Test Case ID | Method(s) under test          | State of the System                                                       | Expected Output | Implemented? |
 |--------------|-------------------------------|---------------------------------------------------------------------------|-----------------|--------------|
-| IC1          | `isInCheck(PieceColor color)` | black king `(2,0)`, white bishop `(5,3)`, color = black                     | `true`          | :x:          |
+| IC1          | `isInCheck(PieceColor color)` | black king `(2,0)`, white bishop `(5,3)`, color = black                     | `true`          | :white_check_mark:          |
 | IC2          | `isInCheck(PieceColor color)` | black king `(2,0)`, white bishop `(5,3)`, black pawn `(3,1)`, color = black | `false`         | :x:          |
 | IC3          | `isInCheck(PieceColor color)` | black king `(4,0)`, white rook `(4,7)`, white pawn `(4,4)`, color = black   | `false`         | :x:          |
 | IC4          | `isInCheck(PieceColor color)` | white king `(4,6)`, black pawn `(3,5)`, color = white                       | `true`          | :x:          |

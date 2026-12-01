@@ -7,6 +7,7 @@ import domain.piece.Pawn;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
+import domain.piece.Queen;
 import domain.piece.Rook;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -534,6 +535,88 @@ public class GameTest {
 
         boolean expected = false;
         boolean actual = game.isInCheck(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
+    }
+
+    // CM1
+    @Test
+    public void IsCheckmate_BackRankMate_ReturnTrue() {
+        Game game = gameWith(
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(3, 1, new Pawn(PieceColor.BLACK)),
+                square(4, 1, new Pawn(PieceColor.BLACK)),
+                square(5, 1, new Pawn(PieceColor.BLACK)),
+                square(7, 0, new Rook(PieceColor.WHITE)),
+                square(7, 7, new King(PieceColor.WHITE))
+        );
+
+        boolean expected = true;
+        boolean actual = game.isCheckmate(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
+    }
+
+    // CM2
+    @Test
+    public void IsCheckmate_Stalemate_ReturnFalse() {
+        Game game = gameWith(
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(2, 1, new King(PieceColor.WHITE)),
+                square(1, 2, new Queen(PieceColor.WHITE))
+        );
+
+        boolean expected = false;
+        boolean actual = game.isCheckmate(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
+    }
+
+    // CM3
+    @Test
+    public void IsCheckmate_KingHasEscape_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 5, new Rook(PieceColor.WHITE)),
+                square(5, 3, new Knight(PieceColor.BLACK))
+        );
+
+        boolean expected = false;
+        boolean actual = game.isCheckmate(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
+    }
+
+    // CM4
+    @Test
+    public void IsCheckmate_CheckCanBeBlocked_ReturnFalse() {
+        Game game = gameWith(
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(1, 0, new Rook(PieceColor.BLACK)),
+                square(1, 4, new Rook(PieceColor.BLACK)),
+                square(0, 1, new Bishop(PieceColor.BLACK)),
+                square(3, 3, new Bishop(PieceColor.WHITE))
+        );
+
+        boolean expected = false;
+        boolean actual = game.isCheckmate(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
+    }
+
+    // CM5
+    @Test
+    public void IsCheckmate_KingBoxedIn_ReturnTrue() {
+        Game game = gameWith(
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(0, 1, new Rook(PieceColor.BLACK)),
+                square(1, 0, new Bishop(PieceColor.BLACK)),
+                square(1, 1, new Knight(PieceColor.BLACK)),
+                square(1, 2, new Knight(PieceColor.WHITE))
+        );
+
+        boolean expected = true;
+        boolean actual = game.isCheckmate(PieceColor.BLACK);
 
         assertEquals(expected, actual);
     }

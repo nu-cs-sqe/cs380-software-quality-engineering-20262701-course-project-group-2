@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import static domain.piece.PieceType.KING;
 import static domain.piece.PieceType.PAWN;
 
 public class Game {
@@ -57,6 +58,45 @@ public class Game {
         }
 
         return Collections.unmodifiableSet(legalMoves);
+    }
+
+    public boolean isInCheck(PieceColor color) {
+        Piece[][] boardSnapshot = board.getSnapshot();
+        Location king = findKing(boardSnapshot, color);
+
+        if (king == null) {
+            return false;
+        }
+
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                Piece piece = boardSnapshot[row][column];
+
+                if (piece == null || piece.getColor() == color) {
+                    continue;
+                }
+
+                if (getLegalMoves(new Location(column, row)).contains(king)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static Location findKing(Piece[][] boardState, PieceColor color) {
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                Piece piece = boardState[row][column];
+
+                if (piece != null && piece.getType() == KING && piece.getColor() == color) {
+                    return new Location(column, row);
+                }
+            }
+        }
+
+        return null;
     }
 
     private static Piece pieceAt(Piece[][] boardState, Location location) {
