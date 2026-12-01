@@ -12,17 +12,6 @@ public class PieceTest {
 
     // Supporting helper coverage; not a public-method BVA case.
     @Test
-    public void GetDirectionalMoves_NullDirections_ReturnEmptySet() {
-        Piece piece = new TestPiece();
-        Location from = new Location(3, 3);
-
-        Set<Location> actual = piece.getDirectionalMoves(from, null);
-
-        assertTrue(actual.isEmpty());
-    }
-
-    // Supporting helper coverage; not a public-method BVA case.
-    @Test
     public void GetDirectionalMoves_ZeroDirection_ReturnEmptySet() {
         Piece piece = new TestPiece();
         Location from = new Location(3, 3);

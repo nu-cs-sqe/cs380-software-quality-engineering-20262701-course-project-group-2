@@ -42,24 +42,8 @@ public class GameStatsView extends JPanel {
 
         final JPanel playerInfoPanel = createPlayerInfoPanel();
 
-        ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
-
-        JPanel currentTurnPanel = new JPanel();
-        currentTurnPanel.setLayout(new BoxLayout(currentTurnPanel, BoxLayout.Y_AXIS));
-        currentTurnPanel.setOpaque(false);
-
-        JLabel currentTurnLabel = new JLabel(labels.getString("currentTurn"));
-        currentTurnLabel.setFont(new Font(FONT_NAME, Font.BOLD, PLAYER_FONT_SIZE));
-        currentTurnLabel.setForeground(Color.WHITE);
-
         currentPlayerLabel = new JLabel();
-        currentPlayerLabel.setFont(new Font(FONT_NAME, Font.BOLD, TURN_FONT_SIZE));
-        currentPlayerLabel.setForeground(Color.WHITE);
-
-        refreshCurrentPlayer();
-
-        currentTurnPanel.add(currentTurnLabel);
-        currentTurnPanel.add(currentPlayerLabel);
+        JPanel currentTurnPanel = createCurrentTurnPanel();
 
         add(playerInfoPanel, BorderLayout.WEST);
         add(currentTurnPanel, BorderLayout.EAST);
@@ -99,6 +83,28 @@ public class GameStatsView extends JPanel {
         playerInfoPanel.add(player2Label);
 
         return playerInfoPanel;
+    }
+
+    private JPanel createCurrentTurnPanel() {
+        ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
+
+        JPanel currentTurnPanel = new JPanel();
+        currentTurnPanel.setLayout(new BoxLayout(currentTurnPanel, BoxLayout.Y_AXIS));
+        currentTurnPanel.setOpaque(false);
+
+        JLabel currentTurnLabel = new JLabel(labels.getString("currentTurn"));
+        currentTurnLabel.setFont(new Font(FONT_NAME, Font.BOLD, PLAYER_FONT_SIZE));
+        currentTurnLabel.setForeground(Color.WHITE);
+
+        currentPlayerLabel.setFont(new Font(FONT_NAME, Font.BOLD, TURN_FONT_SIZE));
+        currentPlayerLabel.setForeground(Color.WHITE);
+
+        refreshCurrentPlayer();
+
+        currentTurnPanel.add(currentTurnLabel);
+        currentTurnPanel.add(currentPlayerLabel);
+
+        return currentTurnPanel;
     }
 
     void refreshCurrentPlayer() {
