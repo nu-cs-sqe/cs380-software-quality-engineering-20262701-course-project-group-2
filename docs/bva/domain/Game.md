@@ -118,6 +118,7 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 | IC4          | `isInCheck(PieceColor color)` | white king `(4,6)`, black pawn `(3,5)`, color = white                       | `true`          | :white_check_mark:          |
 | IC5          | `isInCheck(PieceColor color)` | black king `(0,0)`, white king `(4,0)`, black rook `(4,7)`, color = black   | `false`         | :white_check_mark:          |
 | IC6          | `isInCheck(PieceColor color)` | black king `(4,0)`, white knight `(4,5)`, color = black                     | `false`         | :white_check_mark:          |
+| IC7          | `isInCheck(PieceColor color)` | white rook `(4,0)`, color = black, no black king on the board               | throws `IllegalStateException` | :white_check_mark:          |
 
 ---
 
