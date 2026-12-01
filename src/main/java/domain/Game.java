@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import static domain.piece.PieceType.KING;
 import static domain.piece.PieceType.PAWN;
 
 public class Game {
@@ -18,7 +19,7 @@ public class Game {
         this(new Board());
     }
 
-    Game(Board board) {
+    public Game(Board board) {
         this.board = board;
         currentTurn = PieceColor.WHITE;
     }
@@ -40,7 +41,10 @@ public class Game {
     }
 
     public Set<Location> getLegalMoves(Location from) {
-        Piece[][] boardSnapshot = board.getSnapshot();
+        return getLegalMoves(board.getSnapshot(), from);
+    }
+
+    private static Set<Location> getLegalMoves(Piece[][] boardSnapshot, Location from) {
         Piece currentPiece = pieceAt(boardSnapshot, from);
         Set<Location> legalMoves = new HashSet<>();
 
@@ -57,6 +61,99 @@ public class Game {
         }
 
         return Collections.unmodifiableSet(legalMoves);
+    }
+
+    public Set<Location> getPlayableMoves(Set<Location> moves, Location from) {
+        Piece[][] boardSnapshot = board.getSnapshot();
+        Piece piece = pieceAt(boardSnapshot, from);
+        Set<Location> playableMoves = new HashSet<>();
+
+        for (Location candidate : moves) {
+            if (!isInCheck(afterMove(boardSnapshot, from, candidate), piece.getColor())) {
+                playableMoves.add(candidate);
+            }
+        }
+
+        return Collections.unmodifiableSet(playableMoves);
+    }
+
+    public boolean isInCheck(PieceColor color) {
+        return isInCheck(board.getSnapshot(), color);
+    }
+
+    private static boolean isInCheck(Piece[][] boardSnapshot, PieceColor color) {
+        Location king = findKing(boardSnapshot, color);
+
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                Piece piece = boardSnapshot[row][column];
+
+                if (piece == null || piece.getColor() == color) {
+                    continue;
+                }
+
+                if (getLegalMoves(boardSnapshot, new Location(column, row)).contains(king)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean isCheckmate(PieceColor color) {
+        if (!isInCheck(color)) {
+            return false;
+        }
+
+        Piece[][] boardSnapshot = board.getSnapshot();
+
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                Piece piece = boardSnapshot[row][column];
+
+                if (piece == null || piece.getColor() != color) {
+                    continue;
+                }
+
+                Location from = new Location(column, row);
+
+                for (Location to : getLegalMoves(boardSnapshot, from)) {
+                    if (!isInCheck(afterMove(boardSnapshot, from, to), color)) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {
+        Piece[][] movedBoard = new Piece[BOARD_SIZE][];
+
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            movedBoard[row] = boardSnapshot[row].clone();
+        }
+
+        movedBoard[to.getRow()][to.getColumn()] = movedBoard[from.getRow()][from.getColumn()];
+        movedBoard[from.getRow()][from.getColumn()] = null;
+
+        return movedBoard;
+    }
+
+    private static Location findKing(Piece[][] boardState, PieceColor color) {
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                Piece piece = boardState[row][column];
+
+                if (piece != null && piece.getType() == KING && piece.getColor() == color) {
+                    return new Location(column, row);
+                }
+            }
+        }
+
+        throw new IllegalStateException("No king of " + color + " on the board");
     }
 
     private static Piece pieceAt(Piece[][] boardState, Location location) {

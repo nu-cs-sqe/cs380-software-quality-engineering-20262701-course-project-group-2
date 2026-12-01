@@ -8,7 +8,7 @@
 
 1. off-board click → ignore and preserve current selection;
 2. highlighted destination → call `Game.movePiece`, call `Game.switchTurn`, clear selection/highlights;
-3. different active-player piece → select it and copy `Game.getLegalMoves(...)` into highlights;
+3. different active-player piece → select it and copy `Game.getPlayableMoves(Game.getLegalMoves(...), ...)` into highlights;
 4. every other in-board click → clear selection/highlights.
 
 The controller unit tests below use a mocked Game. They prove controller decisions and calls, not real Board mutation.

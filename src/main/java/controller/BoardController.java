@@ -65,7 +65,9 @@ public class BoardController {
 
     private void select(Location location) {
         selectedSquare = location;
-        highlightedSquares = Set.copyOf(game.getLegalMoves(location));
+        highlightedSquares = Set.copyOf(
+                game.getPlayableMoves(game.getLegalMoves(location), location)
+        );
     }
 
     private void deselect() {

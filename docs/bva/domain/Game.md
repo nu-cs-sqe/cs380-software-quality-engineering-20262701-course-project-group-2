@@ -98,6 +98,67 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 | G3<br><sub>switchTurn_White_ReturnBlack</sub> | `switchTurn()`       | New Game; WHITE to move                       | Current turn becomes BLACK | :white_check_mark: |
 | G4<br><sub>switchTurn_Black_ReturnWhite</sub> | `switchTurn()`       | Call `switchTurn()` once first; BLACK to move | Current turn becomes WHITE | :white_check_mark: |
 
-## Deferred behavior
+---
 
-Check detection, king-safety filtering, checkmate, winner calculation, castling, en passant, promotion, and GameMode-specific rules are not active BVA targets for this increment. They are recorded in [`../../design/future_design_scope.md`](../../design/future_design_scope.md).
+## Method under test: `isInCheck(PieceColor color)`
+
+**Purpose / use:** Determines whether a player's king is attacked.
+
+**Expected behavior:** Returns `true` when the requested color's king is in check and `false` otherwise.
+
+**Inputs:** current state of the board, color of the current player trying to make a move, the piece checking the king
+
+**Output:** boolean
+
+| Test Case ID | Method(s) under test          | State of the System                                                       | Expected Output | Implemented? |
+|--------------|-------------------------------|---------------------------------------------------------------------------|-----------------|--------------|
+| IC1          | `isInCheck(PieceColor color)` | black king `(2,0)`, white bishop `(5,3)`, color = black                     | `true`          | :white_check_mark:          |
+| IC2          | `isInCheck(PieceColor color)` | black king `(2,0)`, white bishop `(5,3)`, black pawn `(3,1)`, color = black | `false`         | :white_check_mark:          |
+| IC3          | `isInCheck(PieceColor color)` | black king `(4,0)`, white rook `(4,7)`, white pawn `(4,4)`, color = black   | `false`         | :white_check_mark:          |
+| IC4          | `isInCheck(PieceColor color)` | white king `(4,6)`, black pawn `(3,5)`, color = white                       | `true`          | :white_check_mark:          |
+| IC5          | `isInCheck(PieceColor color)` | black king `(0,0)`, white king `(4,0)`, black rook `(4,7)`, color = black   | `false`         | :white_check_mark:          |
+| IC6          | `isInCheck(PieceColor color)` | black king `(4,0)`, white knight `(4,5)`, color = black                     | `false`         | :white_check_mark:          |
+| IC7          | `isInCheck(PieceColor color)` | white rook `(4,0)`, color = black, no black king on the board               | throws `IllegalStateException` | :white_check_mark:          |
+
+---
+
+## Method under test: `getPlayableMoves(Set<Location> location, Location from)`
+
+**Purpose / use:** Determines the final set of playable moves that a player can move a piece after checking for king safety.
+
+**Expected behavior:** Returns a set of playable moves filtering out any moves that would put the player's own piece in check, unless those moves would lead to checkmate.
+
+**Inputs:** current state of the board, piece being moved, set of legal moves the piece can make
+
+**Output:** `Set<Location>`
+
+| Test Case ID                                                                        | Method(s) under test           | State of the System                                                                 | Expected Output                                                            | Implemented? |
+|-------------------------------------------------------------------------------------|--------------------------------|-------------------------------------------------------------------------------------|----------------------------------------------------------------------------|--------------|
+| PM1<br><sub>getPlayableMoves_PawnBlockingCheck_returnEmpty</sub>                     | `getPlayableMoves(Set, Location)` | black king `(2,0)`, white bishop `(5,3)`, black pawn `(3,1)`; input: black pawn     | `{}`; the pawn cannot move anywhere                                        | :white_check_mark:          |
+| PM2<br><sub>getPlayableMoves_BishopBlockingCheck_returnMultipleAllowableMoves</sub> | `getPlayableMoves(Set, Location)` | black king `(2,0)`, white bishop `(5,3)`, black bishop `(3,1)`; input: black bishop | `{(4,2), (5,3)}`; `(6,4)` leaves the king in check                     | :white_check_mark:          |
+| PM3<br><sub>getPlayableMoves_KingInRookCheck_filterMovesStayingOnFile</sub>         | `getPlayableMoves(Set, Location)` | black king `(4,0)`, white rook `(4,7)`; input: black king                           | `{(3,0), (3,1), (5,0), (5,1)}`; `(4,1)` stays on the rook's file          | :white_check_mark:          |
+| PM4<br><sub>getPlayableMoves_KingAdjacentToRook_keepCapture</sub>                   | `getPlayableMoves(Set, Location)` | black king `(4,1)`, white rook `(4,2)`; input: black king                           | `{(3,0), (3,1), (4,2), (5,0), (5,1)}`; capture kept, `(4,0)` and row 2 filtered | :white_check_mark:      |
+| PM5<br><sub>getPlayableMoves_KingCaptureDefendedRook_filterCapture</sub>            | `getPlayableMoves(Set, Location)` | black king `(4,1)`, white rook `(4,2)`, white bishop `(6,4)`; input: black king     | `{(3,0), (3,1), (5,0), (5,1)}`; `(4,2)` is defended by the bishop          | :white_check_mark:          |
+| PM6<br><sub>getPlayableMoves_KnightBlockingCheck_returnBlockAndCapture</sub>        | `getPlayableMoves(Set, Location)` | black king `(4,0)`, white rook `(4,7)`, black knight `(5,5)`; input: black knight   | `{(4,3), (4,7)}`; interpose or capture the checker                         | :white_check_mark:          |
+| PM7<br><sub>getPlayableMoves_NotInCheck_returnAllMoves</sub>                        | `getPlayableMoves(Set, Location)` | white king `(4,7)`, black king `(4,0)`, white knight `(0,0)`; input: white knight   | `{(1,2), (2,1)}`; no move is filtered when the king is safe                | :white_check_mark:          |
+
+---
+
+## Method under test: `isCheckmate(PieceColor color)`
+
+**Purpose / use:** Determines whether a player has lost by checkmate.
+
+**Expected behavior:** Returns `true` when the requested color is in check and has no legal move that escapes it; otherwise returns `false`.
+
+**Inputs:** current state of the board, color of the player being tested
+
+**Output:** boolean
+
+| Test Case ID | Method(s) under test           | State of the System                                                                                   | Expected Output                                                            | Implemented? |
+|--------------|--------------------------------|-------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|--------------|
+| CM1          | `isCheckmate(PieceColor color)` | black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`, color = black | `true`; no king move, block, or capture                                    | :white_check_mark:          |
+| CM2          | `isCheckmate(PieceColor color)` | black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`, color = black                            | `false`; stalemate, the king is not in check                               | :white_check_mark:          |
+| CM3          | `isCheckmate(PieceColor color)` | black king `(4,0)`, white rook `(4,5)`, black knight `(5,3)`, color = black                            | `false`; `(3,0)` and `(5,0)` are safe escapes                               | :white_check_mark:          |
+| CM4          | `isCheckmate(PieceColor color)` | black king `(0,0)`, black rooks `(1,0)`, `(1,4)`, black bishop `(0,1)`, white bishop `(3,3)`, color = black | `false`; rook can block the diagonal at `(1,1)`                            | :white_check_mark:          |
+| CM5          | `isCheckmate(PieceColor color)` | black king `(0,0)`, black rook `(0,1)`, black bishop `(1,0)`, black knight `(1,1)`, white knight `(1,2)`, color = black | `true`; king boxed in, knight check cannot be blocked or captured | :white_check_mark:          |
+

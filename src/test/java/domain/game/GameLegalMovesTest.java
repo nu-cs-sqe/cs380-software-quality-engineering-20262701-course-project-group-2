@@ -1,54 +1,23 @@
-package domain;
+package domain.game;
 
+import domain.Game;
+import domain.Location;
 import domain.piece.Bishop;
 import domain.piece.Knight;
 import domain.piece.Pawn;
-import domain.piece.Piece;
 import domain.piece.PieceColor;
-import domain.piece.PieceType;
 import domain.piece.Rook;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-import static org.easymock.EasyMock.createMock;
-import static org.easymock.EasyMock.expect;
-import static org.easymock.EasyMock.replay;
-import static org.easymock.EasyMock.verify;
+import static domain.game.GameHelpers.cleared;
+import static domain.game.GameHelpers.gameOnStandardBoard;
+import static domain.game.GameHelpers.gameWith;
+import static domain.game.GameHelpers.square;
+import static domain.game.GameHelpers.standardGameWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class GameTest {
-
-    // G1
-    @Test
-    public void GetCurrentTurn_OnNewGame_ReturnWhite() {
-        Game game = new Game();
-        PieceColor expected = PieceColor.WHITE;
-        PieceColor actual = game.getCurrentTurn();
-        assertEquals(expected, actual);
-    }
-
-    // G5
-    @Test
-    public void GetBoardSnapshot_OnNewGame_Return8x8Snapshot() {
-        Game game = new Game();
-        Piece[][] snapshot = game.getBoardSnapshot();
-        assertEquals(8, snapshot.length);
-        for (Piece[] row : snapshot) {
-            assertEquals(8, row.length);
-        }
-    }
-
-    // Supporting setup integration smoke test (G1 + G5)
-    @Test
-    public void NewGame_InitializeBoardAndWhiteTurn() {
-        Game game = new Game();
-        Piece[][] snapshot = game.getBoardSnapshot();
-        PieceColor currentTurn = game.getCurrentTurn();
-        assertEquals(8, snapshot.length);
-        assertEquals(PieceColor.WHITE, currentTurn);
-    }
+public class GameLegalMovesTest {
 
     // M3
     @Test
@@ -379,120 +348,5 @@ public class GameTest {
         Set<Location> actual = game.getLegalMoves(new Location(4, 7));
 
         assertEquals(expected, actual);
-    }
-
-    // G2
-    @Test
-    public void MovePiece_ApprovedMove_DelegateToBoardAndKeepTurn() {
-        Board board = createMock(Board.class);
-        Location from = new Location(4, 6);
-        Location to = new Location(4, 4);
-
-        board.movePiece(from, to);
-        replay(board);
-
-        Game game = new Game(board);
-
-        game.movePiece(from, to);
-
-        PieceColor expectedTurn = PieceColor.WHITE;
-        PieceColor actualTurn = game.getCurrentTurn();
-
-        assertEquals(expectedTurn, actualTurn);
-        verify(board);
-    }
-
-    // G3
-    @Test
-    public void SwitchTurn_White_ReturnBlack() {
-        Game game = new Game();
-
-        game.switchTurn();
-
-        PieceColor expected = PieceColor.BLACK;
-        PieceColor actual = game.getCurrentTurn();
-        assertEquals(expected, actual);
-    }
-
-    // G4
-    @Test
-    public void SwitchTurn_Black_ReturnWhite() {
-        Game game = new Game();
-        game.switchTurn();
-
-        game.switchTurn();
-
-        PieceColor expected = PieceColor.WHITE;
-        PieceColor actual = game.getCurrentTurn();
-        assertEquals(expected, actual);
-    }
-
-    // G6
-    @Test
-    public void GetBoardSnapshot_AfterMove_ReturnUpdatedBoard() {
-        Game game = new Game();
-        Location from = new Location(4, 6);
-        Location to = new Location(4, 5);
-
-        game.movePiece(from, to);
-
-        Piece[][] snapshot = game.getBoardSnapshot();
-
-        assertNull(snapshot[6][4]);
-        assertNotNull(snapshot[5][4]);
-        assertEquals(
-                PieceType.PAWN,
-                snapshot[5][4].getType()
-        );
-        assertEquals(
-                PieceColor.WHITE,
-                snapshot[5][4].getColor()
-        );
-    }
-
-    private static Square square(int column, int row, Piece piece) {
-        return new Square(column, row, piece);
-    }
-
-    private static Square cleared(int column, int row) {
-        return new Square(column, row, null);
-    }
-
-    private static Game gameOnStandardBoard() {
-        return gameOn(new Board().getSnapshot());
-    }
-
-    private static Game gameWith(Square... placements) {
-        return gameOn(placeOn(new Piece[8][8], placements));
-    }
-
-    private static Game standardGameWith(Square... placements) {
-        return gameOn(placeOn(new Board().getSnapshot(), placements));
-    }
-
-    private static Game gameOn(Piece[][] boardState) {
-        Board board = createMock(Board.class);
-        expect(board.getSnapshot()).andReturn(boardState).anyTimes();
-        replay(board);
-        return new Game(board);
-    }
-
-    private static Piece[][] placeOn(Piece[][] boardState, Square... placements) {
-        for (Square placement : placements) {
-            int row = placement.location.getRow();
-            int column = placement.location.getColumn();
-            boardState[row][column] = placement.piece;
-        }
-        return boardState;
-    }
-
-    private static final class Square {
-        private final Location location;
-        private final Piece piece;
-
-        private Square(int column, int row, Piece piece) {
-            this.location = new Location(column, row);
-            this.piece = piece;
-        }
     }
 }
