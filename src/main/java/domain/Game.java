@@ -41,7 +41,10 @@ public class Game {
     }
 
     public Set<Location> getLegalMoves(Location from) {
-        Piece[][] boardSnapshot = board.getSnapshot();
+        return getLegalMoves(board.getSnapshot(), from);
+    }
+
+    private static Set<Location> getLegalMoves(Piece[][] boardSnapshot, Location from) {
         Piece currentPiece = pieceAt(boardSnapshot, from);
         Set<Location> legalMoves = new HashSet<>();
 
@@ -61,7 +64,10 @@ public class Game {
     }
 
     public boolean isInCheck(PieceColor color) {
-        Piece[][] boardSnapshot = board.getSnapshot();
+        return isInCheck(board.getSnapshot(), color);
+    }
+
+    private static boolean isInCheck(Piece[][] boardSnapshot, PieceColor color) {
         Location king = findKing(boardSnapshot, color);
 
         if (king == null) {
@@ -76,13 +82,54 @@ public class Game {
                     continue;
                 }
 
-                if (getLegalMoves(new Location(column, row)).contains(king)) {
+                if (getLegalMoves(boardSnapshot, new Location(column, row)).contains(king)) {
                     return true;
                 }
             }
         }
 
         return false;
+    }
+
+    public boolean isCheckmate(PieceColor color) {
+        if (!isInCheck(color)) {
+            return false;
+        }
+
+        Piece[][] boardSnapshot = board.getSnapshot();
+
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                Piece piece = boardSnapshot[row][column];
+
+                if (piece == null || piece.getColor() != color) {
+                    continue;
+                }
+
+                Location from = new Location(column, row);
+
+                for (Location to : getLegalMoves(boardSnapshot, from)) {
+                    if (!isInCheck(afterMove(boardSnapshot, from, to), color)) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {
+        Piece[][] movedBoard = new Piece[BOARD_SIZE][];
+
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            movedBoard[row] = boardSnapshot[row].clone();
+        }
+
+        movedBoard[to.getRow()][to.getColumn()] = movedBoard[from.getRow()][from.getColumn()];
+        movedBoard[from.getRow()][from.getColumn()] = null;
+
+        return movedBoard;
     }
 
     private static Location findKing(Piece[][] boardState, PieceColor color) {
