@@ -1,6 +1,7 @@
 package domain;
 
 import domain.piece.Bishop;
+import domain.piece.King;
 import domain.piece.Knight;
 import domain.piece.Pawn;
 import domain.piece.Piece;
@@ -448,6 +449,93 @@ public class GameTest {
                 PieceColor.WHITE,
                 snapshot[5][4].getColor()
         );
+    }
+
+    // IC1
+    @Test
+    public void IsInCheck_BishopAttacksKing_ReturnTrue() {
+        Game game = gameWith(
+                square(2, 0, new King(PieceColor.BLACK)),
+                square(5, 3, new Bishop(PieceColor.WHITE))
+        );
+
+        boolean expected = true;
+        boolean actual = game.isInCheck(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
+    }
+
+    // IC2
+    @Test
+    public void IsInCheck_PawnBlocksBishop_ReturnFalse() {
+        Game game = gameWith(
+                square(2, 0, new King(PieceColor.BLACK)),
+                square(5, 3, new Bishop(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK))
+        );
+
+        boolean expected = false;
+        boolean actual = game.isInCheck(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
+    }
+
+    // IC3
+    @Test
+    public void IsInCheck_OwnPawnBlocksRook_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 7, new Rook(PieceColor.WHITE)),
+                square(4, 4, new Pawn(PieceColor.WHITE))
+        );
+
+        boolean expected = false;
+        boolean actual = game.isInCheck(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
+    }
+
+    // IC4
+    @Test
+    public void IsInCheck_BlackPawnAttacksWhiteKing_ReturnTrue() {
+        Game game = gameWith(
+                square(4, 6, new King(PieceColor.WHITE)),
+                square(3, 5, new Pawn(PieceColor.BLACK))
+        );
+
+        boolean expected = true;
+        boolean actual = game.isInCheck(PieceColor.WHITE);
+
+        assertEquals(expected, actual);
+    }
+
+    // IC5
+    @Test
+    public void IsInCheck_OpponentKingAttacked_QueryColorSafe_ReturnFalse() {
+        Game game = gameWith(
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(4, 0, new King(PieceColor.WHITE)),
+                square(4, 7, new Rook(PieceColor.BLACK))
+        );
+
+        boolean expected = false;
+        boolean actual = game.isInCheck(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
+    }
+
+    // IC6
+    @Test
+    public void IsInCheck_KnightOnSameFile_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 5, new Knight(PieceColor.WHITE))
+        );
+
+        boolean expected = false;
+        boolean actual = game.isInCheck(PieceColor.BLACK);
+
+        assertEquals(expected, actual);
     }
 
     private static Square square(int column, int row, Piece piece) {
