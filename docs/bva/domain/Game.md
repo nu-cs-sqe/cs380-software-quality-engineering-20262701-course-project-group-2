@@ -121,7 +121,7 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 
 ---
 
-## Method under test: `getPlayableMoves(Set<Location> location, Piece piece)`
+## Method under test: `getPlayableMoves(Set<Location> location, Location from)`
 
 **Purpose / use:** Determines the final set of playable moves that a player can move a piece after checking for king safety.
 
