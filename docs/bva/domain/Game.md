@@ -98,6 +98,7 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 | G3<br><sub>switchTurn_White_ReturnBlack</sub> | `switchTurn()`       | New Game; WHITE to move                       | Current turn becomes BLACK | :white_check_mark: |
 | G4<br><sub>switchTurn_Black_ReturnWhite</sub> | `switchTurn()`       | Call `switchTurn()` once first; BLACK to move | Current turn becomes WHITE | :white_check_mark: |
 
+---
 
 ## Method under test: `isInCheck(PieceColor color)`
 
@@ -109,10 +110,16 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 
 **Output:** boolean
 
-| Test Case ID | Method(s) under test          | State of the System                                                     | Expected Output | Implemented? |
-|--------------|-------------------------------|-------------------------------------------------------------------------|-----------------|--------------|
+| Test Case ID | Method(s) under test          | State of the System                                                       | Expected Output | Implemented? |
+|--------------|-------------------------------|---------------------------------------------------------------------------|-----------------|--------------|
 | IC1          | `isInCheck(PieceColor color)` | black king `(2,0)`, white bishop `(5,3)`, color = black                     | `true`          | :x:          |
 | IC2          | `isInCheck(PieceColor color)` | black king `(2,0)`, white bishop `(5,3)`, black pawn `(3,1)`, color = black | `false`         | :x:          |
+| IC3          | `isInCheck(PieceColor color)` | black king `(4,0)`, white rook `(4,7)`, white pawn `(4,4)`, color = black   | `false`         | :x:          |
+| IC4          | `isInCheck(PieceColor color)` | white king `(4,6)`, black pawn `(3,5)`, color = white                       | `true`          | :x:          |
+| IC5          | `isInCheck(PieceColor color)` | black king `(0,0)`, white king `(4,0)`, black rook `(4,7)`, color = black   | `false`         | :x:          |
+| IC6          | `isInCheck(PieceColor color)` | black king `(4,0)`, white knight `(4,5)`, color = black                     | `false`         | :x:          |
+
+---
 
 ## Method under test: `getPlayableMoves(Set<Location> location, Piece piece)`
 
@@ -124,10 +131,17 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 
 **Output:** `Set<Location>`
 
-| Test Case ID                                                                         | Method(s) under test                   | State of the System                                                         | Expected Output                    | Implemented? |
-|--------------------------------------------------------------------------------------|----------------------------------------|-----------------------------------------------------------------------------|------------------------------------|--------------|
-| PM1<br><sub>getPlayableMoves_PawnBlockingCheck_returnEmpty</sub>                      | `getPlayableMoves(Set, Piece)`         | black king `(2,0)`, white bishop `(5,3)`, black pawn `(3,1)`; input: black pawn | `{}`; the pawn cannot move anywhere | :x:          |
-| PM2<br><sub>getPlayableMoves_BishopBlockingCheck_returnMultipleAllowableMoves</sub>  | `getPlayableMoves(Set, Piece)`         | black king `(2,0)`, white bishop `(5,3)`, black bishop `(3,1)`; input: black bishop | `{(4,2), (5,3), (6,4)}`; moves that keep the king safe | :x:          |
+| Test Case ID                                                                        | Method(s) under test           | State of the System                                                                 | Expected Output                                                            | Implemented? |
+|-------------------------------------------------------------------------------------|--------------------------------|-------------------------------------------------------------------------------------|----------------------------------------------------------------------------|--------------|
+| PM1<br><sub>getPlayableMoves_PawnBlockingCheck_returnEmpty</sub>                     | `getPlayableMoves(Set, Piece)` | black king `(2,0)`, white bishop `(5,3)`, black pawn `(3,1)`; input: black pawn     | `{}`; the pawn cannot move anywhere                                        | :x:          |
+| PM2<br><sub>getPlayableMoves_BishopBlockingCheck_returnMultipleAllowableMoves</sub> | `getPlayableMoves(Set, Piece)` | black king `(2,0)`, white bishop `(5,3)`, black bishop `(3,1)`; input: black bishop | `{(4,2), (5,3), (6,4)}`; moves that keep the king safe                     | :x:          |
+| PM3<br><sub>getPlayableMoves_KingInRookCheck_filterMovesStayingOnFile</sub>         | `getPlayableMoves(Set, Piece)` | black king `(4,0)`, white rook `(4,7)`; input: black king                           | `{(3,0), (3,1), (5,0), (5,1)}`; `(4,1)` stays on the rook's file          | :x:          |
+| PM4<br><sub>getPlayableMoves_KingAdjacentToRook_keepCapture</sub>                   | `getPlayableMoves(Set, Piece)` | black king `(4,1)`, white rook `(4,2)`; input: black king                           | `{(3,0), (3,1), (4,2), (5,0), (5,1)}`; capture kept, `(4,0)` and row 2 filtered | :x:      |
+| PM5<br><sub>getPlayableMoves_KingCaptureDefendedRook_filterCapture</sub>            | `getPlayableMoves(Set, Piece)` | black king `(4,1)`, white rook `(4,2)`, white bishop `(6,4)`; input: black king     | `{(3,0), (3,1), (5,0), (5,1)}`; `(4,2)` is defended by the bishop          | :x:          |
+| PM6<br><sub>getPlayableMoves_KnightBlockingCheck_returnBlockAndCapture</sub>        | `getPlayableMoves(Set, Piece)` | black king `(4,0)`, white rook `(4,7)`, black knight `(5,5)`; input: black knight   | `{(4,3), (4,7)}`; interpose or capture the checker                         | :x:          |
+| PM7<br><sub>getPlayableMoves_NotInCheck_returnAllMoves</sub>                        | `getPlayableMoves(Set, Piece)` | white king `(4,7)`, black king `(4,0)`, white knight `(0,0)`; input: white knight   | `{(1,2), (2,1)}`; no move is filtered when the king is safe                | :x:          |
+
+---
 
 ## Method under test: `isCheckmate(PieceColor color)`
 
@@ -138,4 +152,12 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 **Inputs:** current state of the board, color of the player being tested
 
 **Output:** boolean
+
+| Test Case ID | Method(s) under test           | State of the System                                                                                   | Expected Output                                                            | Implemented? |
+|--------------|--------------------------------|-------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|--------------|
+| CM1          | `isCheckmate(PieceColor color)` | black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`, color = black | `true`; no king move, block, or capture                                    | :x:          |
+| CM2          | `isCheckmate(PieceColor color)` | black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`, color = black                            | `false`; stalemate, the king is not in check                               | :x:          |
+| CM3          | `isCheckmate(PieceColor color)` | black king `(4,0)`, white rook `(4,5)`, black knight `(5,3)`, color = black                            | `false`; `(3,0)` and `(5,0)` are safe escapes                               | :x:          |
+| CM4          | `isCheckmate(PieceColor color)` | black king `(0,0)`, black rooks `(1,0)`, `(1,4)`, black bishop `(0,1)`, white bishop `(3,3)`, color = black | `false`; rook can block the diagonal at `(1,1)`                            | :x:          |
+| CM5          | `isCheckmate(PieceColor color)` | black king `(0,0)`, black rook `(0,1)`, black bishop `(1,0)`, black knight `(1,1)`, white knight `(1,2)`, color = black | `true`; king boxed in, knight check cannot be blocked or captured | :x:          |
 
