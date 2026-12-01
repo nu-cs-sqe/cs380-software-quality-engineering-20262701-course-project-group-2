@@ -139,7 +139,7 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 | PM4<br><sub>getPlayableMoves_KingAdjacentToRook_keepCapture</sub>                   | `getPlayableMoves(Set, Location)` | black king `(4,1)`, white rook `(4,2)`; input: black king                           | `{(3,0), (3,1), (4,2), (5,0), (5,1)}`; capture kept, `(4,0)` and row 2 filtered | :white_check_mark:      |
 | PM5<br><sub>getPlayableMoves_KingCaptureDefendedRook_filterCapture</sub>            | `getPlayableMoves(Set, Location)` | black king `(4,1)`, white rook `(4,2)`, white bishop `(6,4)`; input: black king     | `{(3,0), (3,1), (5,0), (5,1)}`; `(4,2)` is defended by the bishop          | :white_check_mark:          |
 | PM6<br><sub>getPlayableMoves_KnightBlockingCheck_returnBlockAndCapture</sub>        | `getPlayableMoves(Set, Location)` | black king `(4,0)`, white rook `(4,7)`, black knight `(5,5)`; input: black knight   | `{(4,3), (4,7)}`; interpose or capture the checker                         | :white_check_mark:          |
-| PM7<br><sub>getPlayableMoves_NotInCheck_returnAllMoves</sub>                        | `getPlayableMoves(Set, Location)` | white king `(4,7)`, black king `(4,0)`, white knight `(0,0)`; input: white knight   | `{(1,2), (2,1)}`; no move is filtered when the king is safe                | :x:          |
+| PM7<br><sub>getPlayableMoves_NotInCheck_returnAllMoves</sub>                        | `getPlayableMoves(Set, Location)` | white king `(4,7)`, black king `(4,0)`, white knight `(0,0)`; input: white knight   | `{(1,2), (2,1)}`; no move is filtered when the king is safe                | :white_check_mark:          |
 
 ---
 
