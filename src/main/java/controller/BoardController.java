@@ -33,6 +33,10 @@ public class BoardController {
         return highlightedSquares;
     }
 
+    public boolean isPromotionPending() {
+        return false;
+    }
+
     public void handleSquareClick(Location location) {
         if (!isInsideBoard(location)) {
             return;
