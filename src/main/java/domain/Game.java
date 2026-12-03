@@ -44,7 +44,8 @@ public class Game {
     }
 
     public void promotePawn(Location location, PieceType promotionType) {
-        board.replacePiece(location, new Queen(PieceColor.WHITE));
+        PieceColor color = pieceAt(board.getSnapshot(), location).getColor();
+        board.replacePiece(location, new Queen(color));
     }
 
     public void movePiece(Location from, Location to) {
