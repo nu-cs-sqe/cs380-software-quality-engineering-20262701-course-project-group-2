@@ -43,6 +43,36 @@ public class GamePromotionIntegrationTest {
         assertEquals(PieceColor.WHITE, game.getCurrentTurn());
     }
 
+    // PPG27
+    @Test
+    public void PromotePawn_AfterBlackCapture_ReplaceCapturedSquare() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 1), new Location(4, 6));
+        board.movePiece(new Location(0, 7), new Location(5, 7));
+        Game game = new Game(board);
+        game.switchTurn();
+        Location from = new Location(4, 6);
+        Location to = new Location(5, 7);
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        assertPiece(game.getBoardSnapshot()[7][5], PieceType.ROOK, PieceColor.WHITE);
+        final int beforeCount = countPieces(game.getBoardSnapshot());
+
+        game.movePiece(from, to);
+
+        Piece[][] afterCapture = game.getBoardSnapshot();
+        assertNull(afterCapture[6][4]);
+        assertPiece(afterCapture[7][5], PieceType.PAWN, PieceColor.BLACK);
+        assertEquals(beforeCount - 1, countPieces(afterCapture));
+
+        game.promotePawn(to, PieceType.QUEEN);
+
+        Piece[][] afterPromotion = game.getBoardSnapshot();
+        assertNull(afterPromotion[6][4]);
+        assertPiece(afterPromotion[7][5], PieceType.QUEEN, PieceColor.BLACK);
+        assertEquals(countPieces(afterCapture), countPieces(afterPromotion));
+        assertEquals(PieceColor.BLACK, game.getCurrentTurn());
+    }
+
     private int countPieces(Piece[][] snapshot) {
         int count = 0;
         for (Piece[] row : snapshot) {
