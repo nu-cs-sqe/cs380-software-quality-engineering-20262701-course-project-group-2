@@ -1,0 +1,62 @@
+package domain.game;
+
+import domain.Board;
+import domain.Game;
+import domain.Location;
+import domain.piece.Piece;
+import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class GamePromotionIntegrationTest {
+
+    // PPG26
+    @Test
+    public void PromotePawn_AfterWhiteCapture_ReplaceCapturedSquare() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 6), new Location(4, 1));
+        board.movePiece(new Location(0, 0), new Location(5, 0));
+        Game game = new Game(board);
+        Location from = new Location(4, 1);
+        Location to = new Location(5, 0);
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        assertPiece(game.getBoardSnapshot()[0][5], PieceType.ROOK, PieceColor.BLACK);
+        final int beforeCount = countPieces(game.getBoardSnapshot());
+
+        game.movePiece(from, to);
+
+        Piece[][] afterCapture = game.getBoardSnapshot();
+        assertNull(afterCapture[1][4]);
+        assertPiece(afterCapture[0][5], PieceType.PAWN, PieceColor.WHITE);
+        assertEquals(beforeCount - 1, countPieces(afterCapture));
+
+        game.promotePawn(to, PieceType.QUEEN);
+
+        Piece[][] afterPromotion = game.getBoardSnapshot();
+        assertNull(afterPromotion[1][4]);
+        assertPiece(afterPromotion[0][5], PieceType.QUEEN, PieceColor.WHITE);
+        assertEquals(countPieces(afterCapture), countPieces(afterPromotion));
+        assertEquals(PieceColor.WHITE, game.getCurrentTurn());
+    }
+
+    private int countPieces(Piece[][] snapshot) {
+        int count = 0;
+        for (Piece[] row : snapshot) {
+            for (Piece piece : row) {
+                if (piece != null) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private void assertPiece(Piece actual, PieceType expectedType, PieceColor expectedColor) {
+        assertEquals(expectedType, actual.getType());
+        assertEquals(expectedColor, actual.getColor());
+    }
+}
