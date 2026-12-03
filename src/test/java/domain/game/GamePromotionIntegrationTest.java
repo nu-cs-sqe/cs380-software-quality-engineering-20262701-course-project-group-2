@@ -8,9 +8,7 @@ import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GamePromotionIntegrationTest {
 
@@ -71,6 +69,22 @@ public class GamePromotionIntegrationTest {
         assertPiece(afterPromotion[7][5], PieceType.QUEEN, PieceColor.BLACK);
         assertEquals(countPieces(afterCapture), countPieces(afterPromotion));
         assertEquals(PieceColor.BLACK, game.getCurrentTurn());
+    }
+
+    // PPG28
+    @Test
+    public void PromotePawn_QueenAttacksKing_CheckDetectedImmediately() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 0), new Location(7, 0));
+        board.movePiece(new Location(5, 0), new Location(0, 2));
+        board.movePiece(new Location(6, 0), new Location(1, 2));
+        board.movePiece(new Location(4, 6), new Location(4, 0));
+        Game game = new Game(board);
+        assertFalse(game.isInCheck(PieceColor.BLACK));
+
+        game.promotePawn(new Location(4, 0), PieceType.QUEEN);
+
+        assertTrue(game.isInCheck(PieceColor.BLACK));
     }
 
     private int countPieces(Piece[][] snapshot) {
