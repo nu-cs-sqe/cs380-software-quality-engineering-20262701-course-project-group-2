@@ -101,6 +101,22 @@ public class GamePromotionIntegrationTest {
         assertTrue(game.isInCheck(PieceColor.BLACK));
     }
 
+    // PPG30
+    @Test
+    public void PromotePawn_QueenCompletesMate_CheckmateDetected() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 0), new Location(0, 0));
+        board.movePiece(new Location(3, 0), new Location(7, 2));
+        board.movePiece(new Location(4, 7), new Location(2, 1));
+        board.movePiece(new Location(0, 6), new Location(1, 0));
+        Game game = new Game(board);
+        assertFalse(game.isCheckmate(PieceColor.BLACK));
+
+        game.promotePawn(new Location(1, 0), PieceType.QUEEN);
+
+        assertTrue(game.isCheckmate(PieceColor.BLACK));
+    }
+
     private int countPieces(Piece[][] snapshot) {
         int count = 0;
         for (Piece[] row : snapshot) {
