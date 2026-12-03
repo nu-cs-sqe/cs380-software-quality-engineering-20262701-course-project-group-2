@@ -1,9 +1,8 @@
-package domain;
+package domain.board;
 
-import domain.piece.Piece;
-import domain.piece.PieceColor;
-import domain.piece.PieceType;
-import domain.piece.Queen;
+import domain.Board;
+import domain.Location;
+import domain.piece.*;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,5 +21,19 @@ public class BoardPromotionTest {
         Piece actual = board.getSnapshot()[0][0];
         assertEquals(PieceType.QUEEN, actual.getType());
         assertEquals(PieceColor.WHITE, actual.getColor());
+    }
+
+    // PPB2
+    @Test
+    public void ReplacePiece_LastSquare_StoreBlackRook() {
+        Board board = new Board();
+        Location location = new Location(7, 7);
+        board.movePiece(new Location(7, 1), location);
+
+        board.replacePiece(location, new Rook(PieceColor.BLACK));
+
+        Piece actual = board.getSnapshot()[7][7];
+        assertEquals(PieceType.ROOK, actual.getType());
+        assertEquals(PieceColor.BLACK, actual.getColor());
     }
 }
