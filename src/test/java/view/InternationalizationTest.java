@@ -4,9 +4,11 @@ import java.text.MessageFormat;
 import java.util.Locale;
 import java.util.ResourceBundle;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@Isolated
 public class InternationalizationTest {
 
     @Test
@@ -64,5 +66,28 @@ public class InternationalizationTest {
                 "Player 1's name cannot exceed 30 characters.",
                 actual
         );
+    }
+
+    // PPV1
+    @Test
+    public void ResourceBundle_EnglishLocale_ReturnPromotionMessages() {
+        final Locale previousDefault = Locale.getDefault();
+        final Locale previousDisplay = Locale.getDefault(Locale.Category.DISPLAY);
+        final Locale previousFormat = Locale.getDefault(Locale.Category.FORMAT);
+        try {
+            Locale.setDefault(Locale.ENGLISH);
+            ResourceBundle labels = ResourceBundle.getBundle("labels", Locale.ENGLISH);
+
+            assertEquals("Pawn Promotion", labels.getString("promotionTitle"));
+            assertEquals("Choose a piece for your pawn.", labels.getString("promotionPrompt"));
+            assertEquals("Queen", labels.getString("promotionQueen"));
+            assertEquals("Rook", labels.getString("promotionRook"));
+            assertEquals("Bishop", labels.getString("promotionBishop"));
+            assertEquals("Knight", labels.getString("promotionKnight"));
+        } finally {
+            Locale.setDefault(previousDefault);
+            Locale.setDefault(Locale.Category.DISPLAY, previousDisplay);
+            Locale.setDefault(Locale.Category.FORMAT, previousFormat);
+        }
     }
 }
