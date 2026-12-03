@@ -7,12 +7,19 @@ import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -141,11 +148,58 @@ public class BoardViewPromotionTest {
         assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
     }
 
+    // PPV13
+    @Test
+    public void PromoteWhitePawn_Queen_RedrawCorrectImage() throws IOException {
+        BoardController controller = new BoardController(new Game(whitePromotionBoard()));
+        BoardView boardView = new BoardView(controller, () -> { }, color -> PieceType.QUEEN);
+        boardView.setSize(boardView.getPreferredSize());
+
+        clickSquare(boardView, 4, 1);
+        clickSquare(boardView, 4, 0);
+
+        assertNull(controller.getBoardSnapshot()[1][4]);
+        assertEquals(PieceType.QUEEN, controller.getBoardSnapshot()[0][4].getType());
+        assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][4].getColor());
+        assertRenderedPiece(boardView, 4, 0, "/images/white_queen.png");
+    }
+
     private Board whitePromotionBoard() {
         Board board = new Board();
         board.movePiece(new Location(4, 0), new Location(5, 2));
         board.movePiece(new Location(4, 6), new Location(4, 1));
         return board;
+    }
+
+    private void assertRenderedPiece(BoardView boardView, int column, int row,
+                                     String imagePath) throws IOException {
+        int tileSize = boardView.getPreferredSize().width / 8;
+        final BufferedImage rendered = render(boardView);
+        int referenceRow = row == 0 ? 2 : 3;
+        final int referenceX = column * tileSize + 5;
+        final int referenceY = referenceRow * tileSize + 5;
+        BufferedImage expected = new BufferedImage(tileSize, tileSize,
+                BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = expected.createGraphics();
+        graphics.setColor(new Color(rendered.getRGB(referenceX, referenceY), true));
+        graphics.fillRect(0, 0, tileSize, tileSize);
+        graphics.drawImage(ImageIO.read(Objects.requireNonNull(getClass().getResource(imagePath))),
+                0, 0, tileSize, tileSize, null);
+        graphics.dispose();
+
+        int[] expectedPixels = expected.getRGB(0, 0, tileSize, tileSize, null, 0, tileSize);
+        int[] actualPixels = rendered.getRGB(column * tileSize, row * tileSize,
+                tileSize, tileSize, null, 0, tileSize);
+        assertArrayEquals(expectedPixels, actualPixels, imagePath);
+    }
+
+    private BufferedImage render(BoardView boardView) {
+        BufferedImage image = new BufferedImage(boardView.getWidth(), boardView.getHeight(),
+                BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        boardView.paint(graphics);
+        graphics.dispose();
+        return image;
     }
 
     private void clickSquare(BoardView boardView, int column, int row) {
