@@ -165,7 +165,7 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 
 ---
 
-## Method under test (planned): `isPromotionRequired(Location location)`
+## Method under test: `isPromotionRequired(Location location)`
 
 **Purpose / use:** Determines whether a pawn must be promoted.
 
