@@ -2,7 +2,14 @@
 
 `Location` stores integer coordinates. It does not enforce the chess-board range; callers such as BoardController decide whether a coordinate is in `[0,7]`.
 
-`getColumn()` and `getRow()` are simple getters and do not require separate BVA cases.
+## Methods under test: `getColumn()`, `getRow()`
+
+**Expected behavior:** Return the coordinates supplied to the constructor, without clamping or board-range validation.
+
+| Test Case ID | Method(s) under test | State of the System | Expected Output | Implemented? |
+|--------------|----------------------|---------------------|-----------------|--------------|
+| L8<br><sub>GetColumnAndRow_ZeroColumnLastRow_ReturnStoredCoordinates</sub> | `getColumn()`, `getRow()` | `new Location(0, 7)` | Column `0`; row `7` | :x: |
+| L9<br><sub>GetColumnAndRow_LastColumnZeroRow_ReturnStoredCoordinates</sub> | `getColumn()`, `getRow()` | `new Location(7, 0)` | Column `7`; row `0` | :x: |
 
 ## Method under test: `equals(Object other)`
 

@@ -47,3 +47,20 @@
 ## Removed stale API plans
 
 `getPieceAt(...)`, `getValidMovesByPiece(...)`, and `findKing(...)` are not current `Board` methods. They are not active BVA targets. Any future need for them must be reconsidered during the feature that requires them; see [`../../design/future_design_scope.md`](../../design/future_design_scope.md).
+
+---
+
+## Method under test (planned): `replacePiece(Location location, Piece replacement)`
+
+**Purpose / use:** Performs an approved pawn replacement.
+
+**Inputs:** A non-null, in-board location containing the pawn and a non-null replacement approved by Game.
+
+**Expected behavior:** Stores the supplied piece at the location. The occupied count and other squares remain unchanged. Board does not validate promotion eligibility or piece choice.
+
+| Test Case ID | Method(s) under test | State of the System | Expected Output | Implemented? |
+|--------------|----------------------|---------------------|-----------------|--------------|
+| PPB1<br><sub>ReplacePiece_FirstSquare_StoreWhiteQueen</sub> | `replacePiece(Location, Piece)` | Standard Board; use existing raw `movePiece((0,6),(0,0))` to stage a WHITE pawn at `(0,0)`; replace it with `new Queen(WHITE)` | `getSnapshot()[0][0]` contains a WHITE QUEEN | :x: |
+| PPB2<br><sub>ReplacePiece_LastSquare_StoreBlackRook</sub> | `replacePiece(Location, Piece)` | Standard Board; stage a BLACK pawn with raw `movePiece((7,1),(7,7))`; replace it with `new Rook(BLACK)` | `getSnapshot()[7][7]` contains a BLACK ROOK | :x: |
+| PPB3<br><sub>ReplacePiece_OccupiedSquare_PreservePieceCount</sub> | `replacePiece(Location, Piece)` | Stage a WHITE pawn at `(0,0)` as in PPB1; count occupied squares before replacing it with a WHITE QUEEN | Occupied count is unchanged by replacement (31 before and after in this fixture) | :x: |
+| PPB4<br><sub>ReplacePiece_OneSquare_PreserveOtherSquares</sub> | `replacePiece(Location, Piece)` | Standard Board; stage WHITE pawn `(7,6) -> (7,0)`; snapshot before replacement; replace at `(7,0)` with a WHITE QUEEN | `snapshot[0][7]` contains the replacement; the other 63 squares retain their null/type/color values | :x: |

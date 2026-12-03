@@ -2,9 +2,9 @@
 
 ## Current scope
 
-`Game` owns the Board, the current turn, and board-aware move generation. The current `getLegalMoves(Location)` implementation filters geometric moves for blockers, friendly destinations, pawn forward occupancy, and pawn captures. It does not yet filter moves that expose the player's king.
+`Game` owns the Board, the current turn, and board-aware move generation. The current `getLegalMoves(Location)` implementation filters geometric moves for blockers, friendly destinations, pawn forward occupancy, and pawn captures. King safety is checked separately by `getPlayableMoves(...)`.
 
-`Game(Board)` is package-private dependency injection used by tests; constructor BVA is not required.
+`Game(Board)` is public dependency injection used by tests.
 
 ## Method under test: `getCurrentTurn()`
 
@@ -71,7 +71,7 @@
 
 ### King cases under the current scope
 
-These cases apply occupancy rules only. They do not yet test attacked-square/king-safety restrictions.
+These cases apply occupancy rules only. King-safety restrictions are checked by `getPlayableMoves(...)`.
 
 | Test Case ID                                                        | Method(s) under test           | State of the System                                               | Expected Output | Implemented?       |
 |---------------------------------------------------------------------|--------------------------------|-------------------------------------------------------------------|-----------------|--------------------|
@@ -106,7 +106,7 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 
 **Expected behavior:** Returns `true` when the requested color's king is in check and `false` otherwise.
 
-**Inputs:** current state of the board, color of the current player trying to make a move, the piece checking the king
+**Inputs:** current board state and the color whose king is being queried.
 
 **Output:** boolean
 
@@ -122,15 +122,15 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 
 ---
 
-## Method under test: `getPlayableMoves(Set<Location> location, Location from)`
+## Method under test: `getPlayableMoves(Set<Location> moves, Location from)`
 
 **Purpose / use:** Determines the final set of playable moves that a player can move a piece after checking for king safety.
 
-**Expected behavior:** Returns a set of playable moves filtering out any moves that would put the player's own piece in check, unless those moves would lead to checkmate.
+**Expected behavior:** Removes candidate moves that leave the moving player's king in check or capture the opposing king.
 
-**Inputs:** current state of the board, piece being moved, set of legal moves the piece can make
+**Inputs:** current board state, an occupied in-board source square, and candidate destinations.
 
-**Output:** `Set<Location>`
+**Output:** An unmodifiable `Set<Location>`.
 
 | Test Case ID                                                                        | Method(s) under test           | State of the System                                                                 | Expected Output                                                            | Implemented? |
 |-------------------------------------------------------------------------------------|--------------------------------|-------------------------------------------------------------------------------------|----------------------------------------------------------------------------|--------------|
@@ -141,6 +141,7 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 | PM5<br><sub>getPlayableMoves_KingCaptureDefendedRook_filterCapture</sub>            | `getPlayableMoves(Set, Location)` | black king `(4,1)`, white rook `(4,2)`, white bishop `(6,4)`; input: black king     | `{(3,0), (3,1), (5,0), (5,1)}`; `(4,2)` is defended by the bishop          | :white_check_mark:          |
 | PM6<br><sub>getPlayableMoves_KnightBlockingCheck_returnBlockAndCapture</sub>        | `getPlayableMoves(Set, Location)` | black king `(4,0)`, white rook `(4,7)`, black knight `(5,5)`; input: black knight   | `{(4,3), (4,7)}`; interpose or capture the checker                         | :white_check_mark:          |
 | PM7<br><sub>getPlayableMoves_NotInCheck_returnAllMoves</sub>                        | `getPlayableMoves(Set, Location)` | white king `(4,7)`, black king `(4,0)`, white knight `(0,0)`; input: white knight   | `{(1,2), (2,1)}`; no move is filtered when the king is safe                | :white_check_mark:          |
+| PM8<br><sub>GetPlayableMoves_PawnCaptureOpposingKing_ExcludeKingSquare</sub> | `getPlayableMoves(Set, Location)` | Synthetic position: WHITE pawn `(4,1)`, WHITE king `(4,7)`, BLACK king `(5,0)`; `from = (4,1)`; candidates from `getLegalMoves(from)` | `{(4,0)}`; exclude `(5,0)` because an opposing king cannot be captured | :x: |
 
 ---
 
@@ -162,3 +163,67 @@ These cases apply occupancy rules only. They do not yet test attacked-square/kin
 | CM4          | `isCheckmate(PieceColor color)` | black king `(0,0)`, black rooks `(1,0)`, `(1,4)`, black bishop `(0,1)`, white bishop `(3,3)`, color = black | `false`; rook can block the diagonal at `(1,1)`                            | :white_check_mark:          |
 | CM5          | `isCheckmate(PieceColor color)` | black king `(0,0)`, black rook `(0,1)`, black bishop `(1,0)`, black knight `(1,1)`, white knight `(1,2)`, color = black | `true`; king boxed in, knight check cannot be blocked or captured | :white_check_mark:          |
 
+---
+
+## Method under test (planned): `isPromotionRequired(Location location)`
+
+**Purpose / use:** Determines whether a pawn must be promoted.
+
+**Inputs:** Current board state and a non-null, in-board location.
+
+**Expected behavior:** Returns `true` for a WHITE pawn on row `0` or a BLACK pawn on row `7`; otherwise `false`. The result is independent of the current turn. The board and turn remain unchanged.
+
+| Test Case ID | Method(s) under test | State of the System | Expected Output | Implemented? |
+|--------------|----------------------|---------------------|-----------------|--------------|
+| PPG1<br><sub>IsPromotionRequired_WhitePawnBeforeLastRank_ReturnFalse</sub> | `isPromotionRequired(Location)` | WHITE pawn `(4,1)`; query `(4,1)` | `false` | :x: |
+| PPG2<br><sub>IsPromotionRequired_WhitePawnOnLastRank_ReturnTrue</sub> | `isPromotionRequired(Location)` | WHITE pawn `(4,0)`; switch the Game turn to BLACK before querying `(4,0)` | `true`; eligibility does not depend on current turn | :x: |
+| PPG3<br><sub>IsPromotionRequired_BlackPawnOnLastRank_ReturnTrue</sub> | `isPromotionRequired(Location)` | BLACK pawn `(4,7)`; newly created Game still has WHITE turn; query `(4,7)` | `true`; eligibility does not depend on current turn | :x: |
+| PPG4<br><sub>IsPromotionRequired_BlackPawnBeforeLastRank_ReturnFalse</sub> | `isPromotionRequired(Location)` | BLACK pawn `(4,6)`; query `(4,6)` | `false` | :x: |
+| PPG5<br><sub>IsPromotionRequired_WhitePawnOnOppositeEdge_ReturnFalse</sub> | `isPromotionRequired(Location)` | WHITE pawn `(4,7)` in a synthetic query fixture | `false` | :x: |
+| PPG6<br><sub>IsPromotionRequired_BlackPawnOnOppositeEdge_ReturnFalse</sub> | `isPromotionRequired(Location)` | BLACK pawn `(4,0)` in a synthetic query fixture | `false` | :x: |
+| PPG7<br><sub>IsPromotionRequired_RookOnLastRank_ReturnFalse</sub> | `isPromotionRequired(Location)` | WHITE ROOK `(4,0)`; query `(4,0)` | `false` | :x: |
+| PPG8<br><sub>IsPromotionRequired_EmptySquare_ReturnFalse</sub> | `isPromotionRequired(Location)` | Empty square `(4,0)` in the supplied Board snapshot | `false` | :x: |
+| PPG9<br><sub>IsPromotionRequired_WhitePawnOnLeftFile_ReturnTrue</sub> | `isPromotionRequired(Location)` | WHITE pawn `(0,0)` | `true` | :x: |
+| PPG10<br><sub>IsPromotionRequired_WhitePawnOnRightFile_ReturnTrue</sub> | `isPromotionRequired(Location)` | WHITE pawn `(7,0)` | `true` | :x: |
+| PPG11<br><sub>IsPromotionRequired_BlackPawnOnLeftFile_ReturnTrue</sub> | `isPromotionRequired(Location)` | BLACK pawn `(0,7)` | `true` | :x: |
+| PPG12<br><sub>IsPromotionRequired_BlackPawnOnRightFile_ReturnTrue</sub> | `isPromotionRequired(Location)` | BLACK pawn `(7,7)` | `true` | :x: |
+
+---
+
+## Method under test (planned): `promotePawn(Location location, PieceType promotionType)`
+
+**Purpose / use:** Replaces an eligible pawn with the selected piece.
+
+**Inputs:** A non-null, in-board location and a non-null `PieceType`.
+
+**Expected behavior:** Replaces the pawn with a QUEEN, ROOK, BISHOP, or KNIGHT of the pawn's color through `Board.replacePiece(...)`, without switching turns. KING/PAWN choices throw `IllegalArgumentException`. An empty square, non-pawn, or pawn on another rank throws `IllegalStateException`. Rejected requests leave the board and turn unchanged.
+
+| Test Case ID | Method(s) under test | State of the System | Expected Output | Implemented? |
+|--------------|----------------------|---------------------|-----------------|--------------|
+| PPG13<br><sub>PromotePawn_WhitePawnToQueen_ReplaceWithSameColor</sub> | `promotePawn(Location, PieceType)` | Injected Board snapshot contains WHITE pawn `(4,0)`; set turn to WHITE; choose `QUEEN` | Exactly one `replacePiece((4,0), replacement)` call with a concrete `Queen` of color `WHITE` and type `QUEEN`; turn remains WHITE | :x: |
+| PPG14<br><sub>PromotePawn_BlackPawnToQueen_ReplaceWithSameColor</sub> | `promotePawn(Location, PieceType)` | Injected Board snapshot contains BLACK pawn `(4,7)`; leave the newly created Game turn WHITE; choose `QUEEN` | Exactly one `replacePiece((4,7), replacement)` call with a concrete `Queen` of color `BLACK` and type `QUEEN`; turn remains WHITE | :x: |
+| PPG15<br><sub>PromotePawn_WhitePawnToRook_ReplaceWithSameColor</sub> | `promotePawn(Location, PieceType)` | Injected Board snapshot contains WHITE pawn `(4,0)`; set turn to WHITE; choose `ROOK` | Exactly one `replacePiece((4,0), replacement)` call with a concrete `Rook` of color `WHITE` and type `ROOK`; turn remains WHITE | :x: |
+| PPG16<br><sub>PromotePawn_BlackPawnToRook_ReplaceWithSameColor</sub> | `promotePawn(Location, PieceType)` | Injected Board snapshot contains BLACK pawn `(4,7)`; set turn to BLACK; choose `ROOK` | Exactly one `replacePiece((4,7), replacement)` call with a concrete `Rook` of color `BLACK` and type `ROOK`; turn remains BLACK | :x: |
+| PPG17<br><sub>PromotePawn_WhitePawnToBishop_ReplaceWithSameColor</sub> | `promotePawn(Location, PieceType)` | Injected Board snapshot contains WHITE pawn `(4,0)`; set turn to WHITE; choose `BISHOP` | Exactly one `replacePiece((4,0), replacement)` call with a concrete `Bishop` of color `WHITE` and type `BISHOP`; turn remains WHITE | :x: |
+| PPG18<br><sub>PromotePawn_BlackPawnToBishop_ReplaceWithSameColor</sub> | `promotePawn(Location, PieceType)` | Injected Board snapshot contains BLACK pawn `(4,7)`; set turn to BLACK; choose `BISHOP` | Exactly one `replacePiece((4,7), replacement)` call with a concrete `Bishop` of color `BLACK` and type `BISHOP`; turn remains BLACK | :x: |
+| PPG19<br><sub>PromotePawn_WhitePawnToKnight_ReplaceWithSameColor</sub> | `promotePawn(Location, PieceType)` | Injected Board snapshot contains WHITE pawn `(4,0)`; set turn to WHITE; choose `KNIGHT` | Exactly one `replacePiece((4,0), replacement)` call with a concrete `Knight` of color `WHITE` and type `KNIGHT`; turn remains WHITE | :x: |
+| PPG20<br><sub>PromotePawn_BlackPawnToKnight_ReplaceWithSameColor</sub> | `promotePawn(Location, PieceType)` | Injected Board snapshot contains BLACK pawn `(4,7)`; set turn to BLACK; choose `KNIGHT` | Exactly one `replacePiece((4,7), replacement)` call with a concrete `Knight` of color `BLACK` and type `KNIGHT`; turn remains BLACK | :x: |
+| PPG21<br><sub>PromotePawn_KingChoice_RejectWithoutMutation</sub> | `promotePawn(Location, PieceType)` | Eligible WHITE pawn `(4,0)`; choose `KING` | `IllegalArgumentException`; no Board replacement and no turn change | :x: |
+| PPG22<br><sub>PromotePawn_PawnChoice_RejectWithoutMutation</sub> | `promotePawn(Location, PieceType)` | Eligible WHITE pawn `(4,0)`; choose `PAWN` | `IllegalArgumentException`; no Board replacement and no turn change | :x: |
+| PPG23<br><sub>PromotePawn_EmptySquare_RejectWithoutMutation</sub> | `promotePawn(Location, PieceType)` | Empty `(4,0)`; choose `QUEEN` | `IllegalStateException`; no Board replacement and no turn change | :x: |
+| PPG24<br><sub>PromotePawn_NonPawn_RejectWithoutMutation</sub> | `promotePawn(Location, PieceType)` | WHITE ROOK `(4,0)`; choose `QUEEN` | `IllegalStateException`; existing rook and current turn remain unchanged | :x: |
+| PPG25<br><sub>PromotePawn_PawnBeforeLastRank_RejectWithoutMutation</sub> | `promotePawn(Location, PieceType)` | WHITE pawn `(4,1)`; choose `QUEEN` | `IllegalStateException`; existing pawn and current turn remain unchanged | :x: |
+
+### Promotion interactions
+
+| Test Case ID | Method(s) under test | State of the System | Expected Output | Implemented? |
+|--------------|----------------------|---------------------|-----------------|--------------|
+| PPG26<br><sub>PromotePawn_AfterWhiteCapture_ReplaceCapturedSquare</sub> | `getPlayableMoves(Set, Location)`, `movePiece(Location, Location)`, `promotePawn(Location, PieceType)` | Standard Board; stage WHITE pawn with `(4,6) -> (4,1)` and BLACK ROOK with `(0,0) -> (5,0)`. From `(4,1)`, use the playable capture `(5,0)`, call `Game.movePiece`, then `promotePawn((5,0), QUEEN)` | `(4,1)` empty; `(5,0)` WHITE QUEEN; captured rook absent; occupied count decreases by exactly one for capture and stays unchanged for replacement; Game turn remains WHITE | :x: |
+| PPG27<br><sub>PromotePawn_AfterBlackCapture_ReplaceCapturedSquare</sub> | `getPlayableMoves(Set, Location)`, `movePiece(Location, Location)`, `promotePawn(Location, PieceType)` | Standard Board; stage BLACK pawn with `(4,1) -> (4,6)` and WHITE ROOK with `(0,7) -> (5,7)`. Set BLACK turn; use playable capture `(4,6) -> (5,7)`, then `promotePawn((5,7), QUEEN)` | `(4,6)` empty; `(5,7)` BLACK QUEEN; captured rook absent; occupied count decreases by one for capture only; Game turn remains BLACK | :x: |
+| PPG28<br><sub>PromotePawn_QueenAttacksKing_CheckDetectedImmediately</sub> | `promotePawn(Location, PieceType)`, `isInCheck(PieceColor)` | Standard Board; raw setup moves: BLACK king `(4,0) -> (7,0)`; BLACK bishop `(5,0) -> (0,2)`; BLACK knight `(6,0) -> (1,2)`; WHITE pawn `(4,6) -> (4,0)`. Promote `(4,0)` to QUEEN; query BLACK check | BLACK is not in check before replacement and is in check immediately afterward through empty `(5,0)` and `(6,0)` | :x: |
+| PPG29<br><sub>PromotePawn_KnightAttacksKing_CheckDetectedImmediately</sub> | `promotePawn(Location, PieceType)`, `isInCheck(PieceColor)` | Standard Board; raw setup moves: BLACK king `(4,0) -> (5,2)`; WHITE pawn `(4,6) -> (4,0)`. Promote `(4,0)` to KNIGHT; query BLACK check | BLACK is not in check before replacement and is in check afterward from the knight at `(4,0)` attacking `(5,2)` | :x: |
+| PPG30<br><sub>PromotePawn_QueenCompletesMate_CheckmateDetected</sub> | `promotePawn(Location, PieceType)`, `isCheckmate(PieceColor)` | Standard Board; raw setup moves: BLACK king `(4,0) -> (0,0)`; BLACK queen `(3,0) -> (7,2)`; WHITE king `(4,7) -> (2,1)`; WHITE pawn `(0,6) -> (1,0)`. Promote `(1,0)` to QUEEN; query `isCheckmate(BLACK)` | `false` before promotion and `true` afterward: queen checks `(0,0)`; WHITE king `(2,1)` protects `(1,0)`; remaining BLACK pieces cannot remove the adjacent check | :x: |
+| PPG31<br><sub>PromotePawn_Knight_UsesKnightMoves</sub> | `promotePawn(Location, PieceType)`, `getLegalMoves(Location)`, `movePiece(Location, Location)` | Standard Board; stage WHITE pawn `(4,6) -> (0,0)` and promote `(0,0)` to KNIGHT. Query moves and relocate that knight to `(1,2)` | Occupancy-aware moves from `(0,0)` are `{(1,2),(2,1)}`; after the approved move, `(0,0)` is empty and `(1,2)` contains the WHITE KNIGHT | :x: |
+| PPG32<br><sub>PromotePawn_ExistingWhiteQueen_AllowAnotherQueen</sub> | `promotePawn(Location, PieceType)` | Standard Board; move BLACK king `(4,0) -> (5,2)` and WHITE pawn `(4,6) -> (4,0)`; the original WHITE queen remains `(3,7)`; promote `(4,0)` to QUEEN | Both `(3,7)` and `(4,0)` contain WHITE QUEENs; the original queen is unchanged | :x: |
+| PPG33<br><sub>GetPlayableMoves_PromotionWouldExposeKing_ExcludeDestination</sub> | `getLegalMoves(Location)`, `getPlayableMoves(Set, Location)` | Synthetic position: WHITE king `(0,1)`, WHITE pawn `(3,1)`, BLACK rook `(7,1)`, BLACK king `(7,7)`; query `getPlayableMoves(getLegalMoves((3,1)), (3,1))` | `getLegalMoves` contains `(3,0)`, but playable moves are `{}` because moving the pawn exposes the WHITE king to the rook | :x: |
+| PPG34<br><sub>GetPlayableMoves_PromotionBlocksCheck_IncludeDestination</sub> | `getLegalMoves(Location)`, `getPlayableMoves(Set, Location)` | Synthetic position: WHITE king `(0,0)`, WHITE pawn `(3,1)`, BLACK rook `(7,0)`, BLACK king `(7,7)`; query playable moves for `(3,1)` | WHITE initially is in check; playable moves include exactly `{(3,0)}`, where the pawn can interpose before promotion is completed | :x: |

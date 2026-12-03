@@ -5,23 +5,19 @@
 ## Current implementation facts
 
 - `BoardView` draws the board and pieces from `BoardController.getBoardSnapshot()`.
-- It stores its own `selectedRow` and `selectedColumn` from the most recent in-board mouse click.
-- It paints that clicked square with `SELECTED_SQUARE_COLOR`.
-- It does **not** currently read `BoardController.getSelectedSquare()`.
-- It does **not** currently read or draw `BoardController.getHighlightedSquares()`.
-- The mouse listener calls `repaint()` before forwarding the click to `BoardController`.
+- It paints the selected square reported by `BoardController.getSelectedSquare()`.
+- It draws centered purple circles on `BoardController.getHighlightedSquares()`.
+- The controller obtains highlighted destinations through `Game.getPlayableMoves(...)`.
+- The mouse listener forwards the click to the controller, invokes the current-player
+  refresh callback if the turn changes, and repaints the board.
 
-Because the View and controller have separate selection state, the visible square can disagree with the actual selected square after deselection, invalid clicks, or a completed move.
-
-## Acceptance checks for the later UI synchronization step
+## Acceptance checks
 
 | ID | Scenario                                           | Expected UI result                                                  | Status             |
 |----|----------------------------------------------------|---------------------------------------------------------------------|--------------------|
 | V1 | Select an active-player piece                      | Only `BoardController.getSelectedSquare()` is painted as selected   | :white_check_mark: |
 | V2 | Select a piece with two Game-reported destinations | Exactly those two destinations are highlighted                      | :white_check_mark: |
 | V3 | Reselect another active-player piece               | Old selection/highlights disappear; new selection/highlights appear | :white_check_mark: |
-| V4 | Click an unhighlighted in-board square             | Selection/highlights disappear visually                             | :white_check_mark: |
+| V4 | Click an unhighlighted in-board square             | Selection/highlights disappear visually                             | :x: |
 | V5 | Complete a legal move                              | Piece redraws at destination; selection/highlights disappear        | :white_check_mark: |
-| V6 | Click outside the board component                  | Controller/UI state remains unchanged                               | :white_check_mark: |
-
-Do not add a private `drawHighlightedSquare(...)` API merely to satisfy the old documentation. The implementation should be chosen during the UI step and verified through observable painting behavior or a focused rendering test.
+| V6 | Click outside the board component                  | Controller/UI state remains unchanged                               | :x: |
