@@ -33,7 +33,7 @@ public class Game {
     }
 
     public boolean isPromotionRequired(Location location) {
-        return false;
+        return location.getRow() == 0;
     }
 
     public void movePiece(Location from, Location to) {

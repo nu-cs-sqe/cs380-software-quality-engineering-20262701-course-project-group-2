@@ -22,4 +22,16 @@ public class GamePromotionEligibilityTest {
 
         assertEquals(expected, actual);
     }
+
+    // PPG2
+    @Test
+    public void IsPromotionRequired_WhitePawnOnLastRank_ReturnTrue() {
+        Game game = gameWith(square(4, 0, new Pawn(PieceColor.WHITE)));
+        game.switchTurn();
+
+        boolean expected = true;
+        boolean actual = game.isPromotionRequired(new Location(4, 0));
+
+        assertEquals(expected, actual);
+    }
 }
