@@ -270,6 +270,26 @@ public class BoardControllerPromotionTest {
         assertEquals(Set.of(), controller.getHighlightedSquares());
     }
 
+    // PPC11
+    @Test
+    public void MoveOrdinaryPawn_SwitchTurnWithoutPendingPromotion() {
+        TurnCountingGame game = new TurnCountingGame(new Board());
+        BoardController controller = new BoardController(game);
+        controller.handleSquareClick(new Location(4, 6));
+
+        controller.handleSquareClick(new Location(4, 5));
+
+        Piece[][] actual = controller.getBoardSnapshot();
+        assertNull(actual[6][4]);
+        assertEquals(PieceType.PAWN, actual[5][4].getType());
+        assertEquals(PieceColor.WHITE, actual[5][4].getColor());
+        assertFalse(controller.isPromotionPending());
+        assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+        assertEquals(1, game.getTurnSwitchCount());
+        assertNull(controller.getSelectedSquare());
+        assertEquals(Set.of(), controller.getHighlightedSquares());
+    }
+
     private void assertBoardUnchanged(Piece[][] expected, Piece[][] actual) {
         for (int row = 0; row < expected.length; row++) {
             for (int column = 0; column < expected[row].length; column++) {
