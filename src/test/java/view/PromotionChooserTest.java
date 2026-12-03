@@ -5,6 +5,7 @@ import domain.piece.PieceType;
 import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
+import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.util.*;
@@ -13,7 +14,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
+import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
@@ -102,6 +105,30 @@ public class PromotionChooserTest {
         });
         assertTrue(remainedOpen.get());
         assertEquals(PieceType.QUEEN, result.get());
+    }
+
+    // PPV12
+    @Test
+    public void ShowDialog_EscapeBinding_DisabledUntilChoice() throws Exception {
+        Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
+        AtomicBoolean disabled = new AtomicBoolean();
+        SwingUtilities.invokeAndWait(() -> {
+            PromotionChooser chooser = new PromotionChooser(Locale.ENGLISH);
+            Timer timer = new Timer(100, event -> {
+                JDialog dialog = (JDialog) SwingUtilities.getWindowAncestor(chooser);
+                KeyStroke escape = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
+                Object chooserBinding = chooser.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                        .get(escape);
+                Object dialogBinding = dialog.getRootPane()
+                        .getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(escape);
+                disabled.set("none".equals(chooserBinding) && "none".equals(dialogBinding));
+                ((JButton) chooser.getOptions()[3]).doClick(0);
+            });
+            timer.setRepeats(false);
+            timer.start();
+            assertEquals(PieceType.KNIGHT, chooser.showDialog(null));
+        });
+        assertTrue(disabled.get());
     }
 
     private void assertOptionIcons(PromotionChooser chooser,
