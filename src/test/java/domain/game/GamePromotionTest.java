@@ -188,4 +188,29 @@ public class GamePromotionTest {
         assertEquals(PieceColor.WHITE, game.getCurrentTurn());
         verify(board);
     }
+
+    // PPG20
+    @Test
+    public void PromotePawn_BlackPawnToKnight_ReplaceWithSameColor() {
+        Piece[][] snapshot = new Piece[8][8];
+        snapshot[7][4] = new Pawn(PieceColor.BLACK);
+        Board board = createMock(Board.class);
+        expect(board.getSnapshot()).andReturn(snapshot).anyTimes();
+        Location location = new Location(4, 7);
+        Capture<Piece> replacement = newCapture();
+        board.replacePiece(eq(location), capture(replacement));
+        expectLastCall().once();
+        replay(board);
+        Game game = new Game(board);
+        game.switchTurn();
+
+        game.promotePawn(location, PieceType.KNIGHT);
+
+        Piece actual = replacement.getValue();
+        assertEquals(Knight.class, actual.getClass());
+        assertEquals(PieceType.KNIGHT, actual.getType());
+        assertEquals(PieceColor.BLACK, actual.getColor());
+        assertEquals(PieceColor.BLACK, game.getCurrentTurn());
+        verify(board);
+    }
 }
