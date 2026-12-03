@@ -2,15 +2,28 @@ package view;
 
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
-
-import java.awt.*;
+import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
+import java.awt.Image;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.util.*;
-import javax.swing.*;
-
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PromotionChooserTest {
 
@@ -67,6 +80,28 @@ public class PromotionChooserTest {
             );
             assertOptionIcons(chooser, expectedImages);
         });
+    }
+
+    // PPV11
+    @Test
+    public void ShowDialog_CloseRequest_RequirePieceSelection() throws Exception {
+        Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
+        AtomicBoolean remainedOpen = new AtomicBoolean();
+        AtomicReference<PieceType> result = new AtomicReference<>();
+        SwingUtilities.invokeAndWait(() -> {
+            PromotionChooser chooser = new PromotionChooser(Locale.ENGLISH);
+            Timer timer = new Timer(100, event -> {
+                JDialog dialog = (JDialog) SwingUtilities.getWindowAncestor(chooser);
+                dialog.dispatchEvent(new WindowEvent(dialog, WindowEvent.WINDOW_CLOSING));
+                remainedOpen.set(dialog.isVisible());
+                ((JButton) chooser.getOptions()[0]).doClick(0);
+            });
+            timer.setRepeats(false);
+            timer.start();
+            result.set(chooser.showDialog(null));
+        });
+        assertTrue(remainedOpen.get());
+        assertEquals(PieceType.QUEEN, result.get());
     }
 
     private void assertOptionIcons(PromotionChooser chooser,
