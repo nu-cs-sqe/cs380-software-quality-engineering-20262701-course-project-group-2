@@ -186,7 +186,7 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 | PPG9<br><sub>IsPromotionRequired_WhitePawnOnLeftFile_ReturnTrue</sub>      | `isPromotionRequired(Location)` | WHITE pawn `(0,0)`                                                         | `true`                                              | :white_checkmark: |
 | PPG10<br><sub>IsPromotionRequired_WhitePawnOnRightFile_ReturnTrue</sub>    | `isPromotionRequired(Location)` | WHITE pawn `(7,0)`                                                         | `true`                                              | :white_checkmark: |
 | PPG11<br><sub>IsPromotionRequired_BlackPawnOnLeftFile_ReturnTrue</sub>     | `isPromotionRequired(Location)` | BLACK pawn `(0,7)`                                                         | `true`                                              | :white_checkmark: |
-| PPG12<br><sub>IsPromotionRequired_BlackPawnOnRightFile_ReturnTrue</sub>    | `isPromotionRequired(Location)` | BLACK pawn `(7,7)`                                                         | `true`                                              | :x:               |
+| PPG12<br><sub>IsPromotionRequired_BlackPawnOnRightFile_ReturnTrue</sub>    | `isPromotionRequired(Location)` | BLACK pawn `(7,7)`                                                         | `true`                                              | :white_checkmark: |
 
 ---
 
