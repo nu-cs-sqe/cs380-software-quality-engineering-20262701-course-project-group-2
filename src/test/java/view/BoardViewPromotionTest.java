@@ -116,6 +116,30 @@ public class BoardViewPromotionTest {
         assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
     }
 
+    // PPV7
+    @Test
+    public void PromoteWhitePawn_ChooseBishop_ReplacePawn() {
+        BoardController controller = new BoardController(new Game(whitePromotionBoard()));
+        AtomicInteger prompts = new AtomicInteger();
+        BoardView boardView = new BoardView(controller, () -> { }, color -> {
+            prompts.incrementAndGet();
+            assertEquals(PieceColor.WHITE, color);
+            assertTrue(controller.isPromotionPending());
+            return PieceType.BISHOP;
+        });
+        boardView.setSize(boardView.getPreferredSize());
+
+        clickSquare(boardView, 4, 1);
+        clickSquare(boardView, 4, 0);
+
+        assertEquals(1, prompts.get());
+        assertNull(controller.getBoardSnapshot()[1][4]);
+        assertEquals(PieceType.BISHOP, controller.getBoardSnapshot()[0][4].getType());
+        assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][4].getColor());
+        assertFalse(controller.isPromotionPending());
+        assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+    }
+
     private Board whitePromotionBoard() {
         Board board = new Board();
         board.movePiece(new Location(4, 0), new Location(5, 2));
