@@ -3,9 +3,7 @@ package controller;
 import domain.Board;
 import domain.Game;
 import domain.Location;
-import domain.piece.Piece;
-import domain.piece.PieceColor;
-import domain.piece.PieceType;
+import domain.piece.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -326,6 +324,43 @@ public class BoardControllerPromotionTest {
         assertEquals(1, game.getTurnSwitchCount());
         assertNull(controller.getSelectedSquare());
         assertEquals(Set.of(), controller.getHighlightedSquares());
+    }
+
+    // PPC13
+    @Test
+    public void ClickSelfCheckingPromotionDestination_DoNotStartPromotion() {
+        final Piece[][] expected = new Piece[8][8];
+        expected[1][4] = new Pawn(PieceColor.WHITE);
+        expected[7][4] = new King(PieceColor.WHITE);
+        expected[0][4] = new Rook(PieceColor.BLACK);
+        expected[0][5] = new Bishop(PieceColor.BLACK);
+        expected[0][7] = new King(PieceColor.BLACK);
+        Piece[][] snapshot = new Piece[8][];
+        for (int row = 0; row < expected.length; row++) {
+            snapshot[row] = expected[row].clone();
+        }
+        Board board = createMock(Board.class);
+        expect(board.getSnapshot()).andReturn(snapshot).anyTimes();
+        replay(board);
+        TurnCountingGame game = new TurnCountingGame(board);
+        Location from = new Location(4, 1);
+        Location to = new Location(5, 0);
+        assertFalse(game.isInCheck(PieceColor.WHITE));
+        assertEquals(Set.of(to), game.getLegalMoves(from));
+        BoardController controller = new BoardController(game);
+        controller.handleSquareClick(from);
+        assertEquals(from, controller.getSelectedSquare());
+        assertFalse(controller.getHighlightedSquares().contains(to));
+
+        controller.handleSquareClick(to);
+
+        assertBoardUnchanged(expected, controller.getBoardSnapshot());
+        assertFalse(controller.isPromotionPending());
+        assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+        assertEquals(0, game.getTurnSwitchCount());
+        assertNull(controller.getSelectedSquare());
+        assertEquals(Set.of(), controller.getHighlightedSquares());
+        verify(board);
     }
 
     private void assertBoardUnchanged(Piece[][] expected, Piece[][] actual) {
