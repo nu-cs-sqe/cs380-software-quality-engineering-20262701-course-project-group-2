@@ -8,6 +8,8 @@ import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import org.junit.jupiter.api.Test;
 
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GamePromotionIntegrationTest {
@@ -115,6 +117,26 @@ public class GamePromotionIntegrationTest {
         game.promotePawn(new Location(1, 0), PieceType.QUEEN);
 
         assertTrue(game.isCheckmate(PieceColor.BLACK));
+    }
+
+    // PPG31
+    @Test
+    public void PromotePawn_Knight_UsesKnightMoves() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 6), new Location(0, 0));
+        Game game = new Game(board);
+        Location from = new Location(0, 0);
+
+        game.promotePawn(from, PieceType.KNIGHT);
+
+        Set<Location> expected = Set.of(new Location(1, 2), new Location(2, 1));
+        assertEquals(expected, game.getLegalMoves(from));
+
+        game.movePiece(from, new Location(1, 2));
+
+        Piece[][] actual = game.getBoardSnapshot();
+        assertNull(actual[0][0]);
+        assertPiece(actual[2][1], PieceType.KNIGHT, PieceColor.WHITE);
     }
 
     private int countPieces(Piece[][] snapshot) {
