@@ -53,6 +53,9 @@ public class Game {
             case BISHOP:
                 replacement = new Bishop(color);
                 break;
+            case KNIGHT:
+                replacement = new Knight(color);
+                break;
             default:
                 replacement = new Queen(color);
         }
