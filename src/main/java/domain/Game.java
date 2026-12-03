@@ -34,6 +34,9 @@ public class Game {
 
     public boolean isPromotionRequired(Location location) {
         Piece piece = pieceAt(board.getSnapshot(), location);
+        if (piece.getType() != PAWN) {
+            return false;
+        }
         int promotionRow = piece.getColor() == PieceColor.WHITE ? 0 : BOARD_SIZE - 1;
         return location.getRow() == promotionRow;
     }

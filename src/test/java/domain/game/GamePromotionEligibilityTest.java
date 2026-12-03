@@ -4,6 +4,7 @@ import domain.Game;
 import domain.Location;
 import domain.piece.Pawn;
 import domain.piece.PieceColor;
+import domain.piece.Rook;
 import org.junit.jupiter.api.Test;
 
 import static domain.game.GameHelpers.gameWith;
@@ -72,6 +73,17 @@ public class GamePromotionEligibilityTest {
     @Test
     public void IsPromotionRequired_BlackPawnOnOppositeEdge_ReturnFalse() {
         Game game = gameWith(square(4, 0, new Pawn(PieceColor.BLACK)));
+
+        boolean expected = false;
+        boolean actual = game.isPromotionRequired(new Location(4, 0));
+
+        assertEquals(expected, actual);
+    }
+
+    // PPG7
+    @Test
+    public void IsPromotionRequired_RookOnLastRank_ReturnFalse() {
+        Game game = gameWith(square(4, 0, new Rook(PieceColor.WHITE)));
 
         boolean expected = false;
         boolean actual = game.isPromotionRequired(new Location(4, 0));
