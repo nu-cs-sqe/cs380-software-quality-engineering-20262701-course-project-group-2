@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
+import static org.easymock.EasyMock.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class BoardControllerPromotionTest {
@@ -219,6 +220,24 @@ public class BoardControllerPromotionTest {
         assertEquals(0, game.getTurnSwitchCount());
         assertNull(controller.getSelectedSquare());
         assertEquals(Set.of(), controller.getHighlightedSquares());
+    }
+
+    // PPC9
+    @Test
+    public void PromotePawn_NoPendingPromotion_Reject() {
+        Game game = createMock(Game.class);
+        replay(game);
+        BoardController controller = new BoardController(game);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> controller.promotePawn(PieceType.QUEEN)
+        );
+
+        assertFalse(controller.isPromotionPending());
+        assertNull(controller.getSelectedSquare());
+        assertEquals(Set.of(), controller.getHighlightedSquares());
+        verify(game);
     }
 
     private void assertBoardUnchanged(Piece[][] expected, Piece[][] actual) {

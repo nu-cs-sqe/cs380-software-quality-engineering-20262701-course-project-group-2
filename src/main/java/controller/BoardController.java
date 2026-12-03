@@ -53,6 +53,9 @@ public class BoardController {
     }
 
     public void promotePawn(PieceType promotionType) {
+        if (!isPromotionPending()) {
+            throw new IllegalStateException("No pawn is pending promotion");
+        }
         game.promotePawn(pendingPromotionSquare, promotionType);
         pendingPromotionSquare = null;
         game.switchTurn();
