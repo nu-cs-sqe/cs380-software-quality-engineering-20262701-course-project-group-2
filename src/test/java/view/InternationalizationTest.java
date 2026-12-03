@@ -90,4 +90,17 @@ public class InternationalizationTest {
             Locale.setDefault(Locale.Category.FORMAT, previousFormat);
         }
     }
+
+    // PPV2
+    @Test
+    public void ResourceBundle_SpanishLocale_ReturnPromotionMessages() {
+        ResourceBundle labels = ResourceBundle.getBundle("labels", Locale.forLanguageTag("es"));
+
+        assertEquals("Promoción de peón", labels.getString("promotionTitle"));
+        assertEquals("Elige una pieza para tu peón.", labels.getString("promotionPrompt"));
+        assertEquals("Dama", labels.getString("promotionQueen"));
+        assertEquals("Torre", labels.getString("promotionRook"));
+        assertEquals("Alfil", labels.getString("promotionBishop"));
+        assertEquals("Caballo", labels.getString("promotionKnight"));
+    }
 }
