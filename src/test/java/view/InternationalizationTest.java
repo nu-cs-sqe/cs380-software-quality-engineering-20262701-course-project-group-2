@@ -103,4 +103,17 @@ public class InternationalizationTest {
         assertEquals("Alfil", labels.getString("promotionBishop"));
         assertEquals("Caballo", labels.getString("promotionKnight"));
     }
+
+    // PPV3
+    @Test
+    public void ResourceBundle_FrenchLocale_ReturnPromotionMessages() {
+        ResourceBundle labels = ResourceBundle.getBundle("labels", Locale.FRENCH);
+
+        assertEquals("Promotion du pion", labels.getString("promotionTitle"));
+        assertEquals("Choisissez une pièce pour votre pion.", labels.getString("promotionPrompt"));
+        assertEquals("Dame", labels.getString("promotionQueen"));
+        assertEquals("Tour", labels.getString("promotionRook"));
+        assertEquals("Fou", labels.getString("promotionBishop"));
+        assertEquals("Cavalier", labels.getString("promotionKnight"));
+    }
 }
