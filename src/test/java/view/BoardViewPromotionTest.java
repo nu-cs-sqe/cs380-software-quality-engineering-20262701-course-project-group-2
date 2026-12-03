@@ -72,6 +72,26 @@ public class BoardViewPromotionTest {
         assertEquals(1, refreshes.get());
     }
 
+    // PPV16
+    @Test
+    public void OrdinaryPawnMove_DoesNotRequestPromotionChoice() {
+        BoardController controller = new BoardController(new Game());
+        AtomicInteger prompts = new AtomicInteger();
+        BoardView boardView = new BoardView(controller, () -> { }, color -> {
+            prompts.incrementAndGet();
+            return PieceType.QUEEN;
+        });
+        boardView.setSize(boardView.getPreferredSize());
+
+        clickSquare(boardView, 4, 6);
+        clickSquare(boardView, 4, 5);
+
+        assertEquals(0, prompts.get());
+        assertEquals(PieceType.PAWN, controller.getBoardSnapshot()[5][4].getType());
+        assertFalse(controller.isPromotionPending());
+        assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+    }
+
     private Board whitePromotionBoard() {
         Board board = new Board();
         board.movePiece(new Location(4, 0), new Location(5, 2));
