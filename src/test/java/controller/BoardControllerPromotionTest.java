@@ -54,6 +54,34 @@ public class BoardControllerPromotionTest {
         assertEquals(Set.of(), controller.getHighlightedSquares());
     }
 
+    // PPC3
+    @Test
+    public void MoveBlackPawnToLastRank_WaitForPromotion() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 7), new Location(5, 5));
+        board.movePiece(new Location(4, 1), new Location(4, 6));
+        TurnCountingGame game = new TurnCountingGame(board);
+        game.switchTurn();
+        final int switchesBeforeMove = game.getTurnSwitchCount();
+        BoardController controller = new BoardController(game);
+        Location from = new Location(4, 6);
+        Location to = new Location(4, 7);
+        controller.handleSquareClick(from);
+        assertTrue(controller.getHighlightedSquares().contains(to));
+
+        controller.handleSquareClick(to);
+
+        Piece[][] actual = controller.getBoardSnapshot();
+        assertNull(actual[6][4]);
+        assertEquals(PieceType.PAWN, actual[7][4].getType());
+        assertEquals(PieceColor.BLACK, actual[7][4].getColor());
+        assertTrue(controller.isPromotionPending());
+        assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+        assertEquals(switchesBeforeMove, game.getTurnSwitchCount());
+        assertNull(controller.getSelectedSquare());
+        assertEquals(Set.of(), controller.getHighlightedSquares());
+    }
+
     private void assertBoardUnchanged(Piece[][] expected, Piece[][] actual) {
         for (int row = 0; row < expected.length; row++) {
             for (int column = 0; column < expected[row].length; column++) {
