@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import static domain.game.GameHelpers.gameWith;
 import static domain.game.GameHelpers.square;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 public class GamePlayableMovesTest {
 
@@ -199,5 +200,24 @@ public class GamePlayableMovesTest {
         Set<Location> actual = game.getPlayableMoves(input, new Location(0, 0));
 
         assertEquals(expected, actual);
+    }
+
+    // PPG33
+    @Test
+    public void GetPlayableMoves_PromotionWouldExposeKing_ExcludeDestination() {
+        Game game = gameWith(
+                square(0, 1, new King(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.WHITE)),
+                square(7, 1, new Rook(PieceColor.BLACK)),
+                square(7, 7, new King(PieceColor.BLACK))
+        );
+        assertFalse(game.isInCheck(PieceColor.WHITE));
+        Location from = new Location(3, 1);
+        Set<Location> legalMoves = game.getLegalMoves(from);
+        assertEquals(Set.of(new Location(3, 0)), legalMoves);
+
+        Set<Location> actual = game.getPlayableMoves(legalMoves, from);
+
+        assertEquals(Set.of(), actual);
     }
 }
