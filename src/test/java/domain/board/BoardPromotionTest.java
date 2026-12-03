@@ -6,6 +6,7 @@ import domain.piece.*;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class BoardPromotionTest {
 
@@ -52,6 +53,29 @@ public class BoardPromotionTest {
         assertEquals(expected, actual);
     }
 
+    // PPB4
+    @Test
+    public void ReplacePiece_OneSquare_PreserveOtherSquares() {
+        Board board = new Board();
+        Location location = new Location(7, 0);
+        board.movePiece(new Location(7, 6), location);
+        Piece[][] expected = board.getSnapshot();
+
+        board.replacePiece(location, new Queen(PieceColor.WHITE));
+
+        Piece[][] actual = board.getSnapshot();
+        for (int row = 0; row < expected.length; row++) {
+            for (int column = 0; column < expected[row].length; column++) {
+                if (row == location.getRow() && column == location.getColumn()) {
+                    assertEquals(PieceType.QUEEN, actual[row][column].getType());
+                    assertEquals(PieceColor.WHITE, actual[row][column].getColor());
+                } else {
+                    assertPieceUnchanged(expected[row][column], actual[row][column]);
+                }
+            }
+        }
+    }
+
     private int countPieces(Piece[][] snapshot) {
         int count = 0;
         for (Piece[] row : snapshot) {
@@ -62,5 +86,14 @@ public class BoardPromotionTest {
             }
         }
         return count;
+    }
+
+    private void assertPieceUnchanged(Piece expected, Piece actual) {
+        if (expected == null) {
+            assertNull(actual);
+        } else {
+            assertEquals(expected.getType(), actual.getType());
+            assertEquals(expected.getColor(), actual.getColor());
+        }
     }
 }
