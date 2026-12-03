@@ -9,8 +9,7 @@ import java.util.Set;
 import static domain.piece.PieceType.KING;
 import static domain.piece.PieceType.PAWN;
 import domain.piece.PieceType;
-import domain.piece.Rook;
-import domain.piece.Queen;
+import domain.piece.*;
 
 public class Game {
     private static final int BOARD_SIZE = 8;
@@ -50,6 +49,9 @@ public class Game {
         switch (promotionType) {
             case ROOK:
                 replacement = new Rook(color);
+                break;
+            case BISHOP:
+                replacement = new Bishop(color);
                 break;
             default:
                 replacement = new Queen(color);
