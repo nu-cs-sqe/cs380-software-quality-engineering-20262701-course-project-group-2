@@ -13,8 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import static domain.game.GameHelpers.gameWith;
 import static domain.game.GameHelpers.square;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GamePlayableMovesTest {
 
@@ -196,10 +195,9 @@ public class GamePlayableMovesTest {
                 new Location(1, 2),
                 new Location(2, 1)
         );
-        Set<Location> expected = input;
         Set<Location> actual = game.getPlayableMoves(input, new Location(0, 0));
 
-        assertEquals(expected, actual);
+        assertEquals(input, actual);
     }
 
     // PPG33
@@ -219,5 +217,25 @@ public class GamePlayableMovesTest {
         Set<Location> actual = game.getPlayableMoves(legalMoves, from);
 
         assertEquals(Set.of(), actual);
+    }
+
+    // PPG34
+    @Test
+    public void GetPlayableMoves_PromotionBlocksCheck_IncludeDestination() {
+        Game game = gameWith(
+                square(0, 0, new King(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.WHITE)),
+                square(7, 0, new Rook(PieceColor.BLACK)),
+                square(7, 7, new King(PieceColor.BLACK))
+        );
+        assertTrue(game.isInCheck(PieceColor.WHITE));
+        Location from = new Location(3, 1);
+        Set<Location> expected = Set.of(new Location(3, 0));
+        Set<Location> legalMoves = game.getLegalMoves(from);
+        assertEquals(expected, legalMoves);
+
+        Set<Location> actual = game.getPlayableMoves(legalMoves, from);
+
+        assertEquals(expected, actual);
     }
 }
