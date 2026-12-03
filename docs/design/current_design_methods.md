@@ -15,6 +15,7 @@ This document reflects the current source tree.
 
 - `getSnapshot()` — returns an 8×8 array containing copies of the current pieces.
 - `movePiece(Location from, Location to)` — performs raw relocation/replacement after a move has already been approved.
+- `replacePiece(Location location, Piece replacement)` — stores an approved replacement at the location.
 
 Board owns the mutable `Piece[][]`. It does not determine legal moves or switch turns.
 
@@ -24,6 +25,8 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `Game(Board board)` — public dependency injection used by tests.
 - `getCurrentTurn()` — returns WHITE or BLACK.
 - `getBoardSnapshot()` — delegates to Board.
+- `isPromotionRequired(Location location)` — returns whether the square contains a pawn on its color's promotion row.
+- `promotePawn(Location location, PieceType promotionType)` — validates eligibility and piece choice, then delegates replacement to Board without switching turns.
 - `getLegalMoves(Location from)` — returns current board-aware moves: piece geometry plus blockers/friendly-destination/pawn-capture rules. It does not apply king-safety filtering.
 - `movePiece(Location from, Location to)` — delegates an approved move to Board without switching turns.
 - `switchTurn()` — toggles WHITE/BLACK.
@@ -43,17 +46,20 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 
 ## `controller.BoardController`
 
-- `handleSquareClick(Location)` — handles selection, reselection, deselection, and approved-move delegation.
+- `handleSquareClick(Location)` — handles selection and approved moves, defers the turn change for promotion, and ignores clicks while promotion is pending.
 - `getSelectedSquare()` — current controller selection or `null`.
 - `getHighlightedSquares()` — destinations filtered by `Game.getPlayableMoves(...)`.
+- `isPromotionPending()` — reports whether a pawn is awaiting a promotion choice.
+- `promotePawn(PieceType promotionType)` — completes the pending replacement, clears pending state, and switches the turn. Rejects requests when no promotion is pending.
 - `getCurrentTurn()` — delegates to Game.
 - `getBoardSnapshot()` — delegates to Game.
 
 ## Views
 
 - `WelcomeView` selects the locale, validates player names through shared private checks, and creates `MainView`.
-- `MainView` creates one Game, BoardController, BoardView, and GameStatsView, passing the selected locale and wiring the turn-change callback.
-- `BoardView` draws the board, pieces, controller selection, and purple move indicators; forwards clicks; and repaints after controller updates.
+- `MainView` creates the game views and wires the selected-locale promotion chooser and turn-change callback.
+- `BoardView` draws the board and move indicators; forwards clicks; and completes a newly pending promotion after the player chooses a piece.
+- `PromotionChooser` shows a required-choice modal dialog with localized labels and the corresponding piece images above them.
 - `GameStatsView` displays player names and the localized current player/color. `refreshCurrentPlayer()` updates the indicator after a turn change.
 
 ## `domain.GameMode`

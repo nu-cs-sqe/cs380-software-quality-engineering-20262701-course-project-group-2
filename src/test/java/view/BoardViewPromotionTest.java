@@ -1,0 +1,66 @@
+package view;
+
+import controller.BoardController;
+import domain.Board;
+import domain.Game;
+import domain.Location;
+import domain.piece.Piece;
+import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class BoardViewPromotionTest {
+
+    // PPV5, PPV9
+    @Test
+    public void PromoteWhitePawn_MoveBeforeChooserAndCompleteQueen() {
+        BoardController controller = new BoardController(new Game(whitePromotionBoard()));
+        AtomicInteger prompts = new AtomicInteger();
+        BoardView boardView = new BoardView(controller, () -> { }, color -> {
+            prompts.incrementAndGet();
+            assertEquals(PieceColor.WHITE, color);
+            assertTrue(controller.isPromotionPending());
+            assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+            Piece[][] pending = controller.getBoardSnapshot();
+            assertNull(pending[1][4]);
+            assertEquals(PieceType.PAWN, pending[0][4].getType());
+            return PieceType.QUEEN;
+        });
+        boardView.setSize(boardView.getPreferredSize());
+
+        clickSquare(boardView, 4, 1);
+        clickSquare(boardView, 4, 0);
+
+        assertEquals(1, prompts.get());
+        assertEquals(PieceType.QUEEN, controller.getBoardSnapshot()[0][4].getType());
+        assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][4].getColor());
+        assertFalse(controller.isPromotionPending());
+        assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+    }
+
+    private Board whitePromotionBoard() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 0), new Location(5, 2));
+        board.movePiece(new Location(4, 6), new Location(4, 1));
+        return board;
+    }
+
+    private void clickSquare(BoardView boardView, int column, int row) {
+        int tileSize = boardView.getPreferredSize().width / 8;
+        MouseEvent click = new MouseEvent(boardView, MouseEvent.MOUSE_CLICKED,
+                System.currentTimeMillis(), 0, column * tileSize + tileSize / 2,
+                row * tileSize + tileSize / 2, 1, false);
+        for (MouseListener listener : boardView.getMouseListeners()) {
+            listener.mouseClicked(click);
+        }
+    }
+}

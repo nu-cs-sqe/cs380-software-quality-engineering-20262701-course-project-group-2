@@ -15,7 +15,9 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 
@@ -33,6 +35,7 @@ public final class BoardView extends JPanel {
     private final Map<PieceType, Image> blackPieceImages = new HashMap<>();
     private final BoardController boardController;
     private final Runnable turnChangedHandler;
+    private final Function<PieceColor, PieceType> promotionChooser;
 
     public BoardView(BoardController boardController) {
         this(boardController, () -> {
@@ -40,8 +43,15 @@ public final class BoardView extends JPanel {
     }
 
     BoardView(BoardController boardController, Runnable turnChangedHandler) {
+        this(boardController, turnChangedHandler,
+                color -> new PromotionChooser(Locale.ENGLISH, color).showDialog(null));
+    }
+
+    BoardView(BoardController boardController, Runnable turnChangedHandler,
+              Function<PieceColor, PieceType> promotionChooser) {
         this.boardController = boardController;
         this.turnChangedHandler = turnChangedHandler;
+        this.promotionChooser = promotionChooser;
         setPreferredSize(
                 new Dimension(BOARD_SIZE * TILE_SIZE, BOARD_SIZE * TILE_SIZE)
         );
@@ -178,8 +188,13 @@ public final class BoardView extends JPanel {
             }
 
             PieceColor turnBeforeClick = boardController.getCurrentTurn();
-
+            boolean wasPromotionPending = boardController.isPromotionPending();
             boardController.handleSquareClick(new Location(clickedColumn, clickedRow));
+            if (!wasPromotionPending && boardController.isPromotionPending()) {
+                repaint();
+                PieceType choice = promotionChooser.apply(turnBeforeClick);
+                boardController.promotePawn(choice);
+            }
 
             PieceColor turnAfterClick = boardController.getCurrentTurn();
             if (turnAfterClick != turnBeforeClick) {

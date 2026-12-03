@@ -16,13 +16,16 @@ package controller {
         - {static} BOARD_SIZE: int
         - game: Game
         - selectedSquare: Location
+        - pendingPromotionSquare: Location
         - highlightedSquares: Set<Location>
         + BoardController(game: Game)
         + getBoardSnapshot(): Piece[][]
         + getCurrentTurn(): PieceColor
         + getSelectedSquare(): Location
         + getHighlightedSquares(): Set<Location>
+        + isPromotionPending(): boolean
         + handleSquareClick(location: Location): void
+        + promotePawn(promotionType: PieceType): void
         - isInsideBoard(location: Location): boolean
         - moveSelectedPieceTo(destination: Location): void
         - isOwnPiece(location: Location): boolean
@@ -50,6 +53,7 @@ package domain {
         + Board()
         + getSnapshot(): Piece[][]
         + movePiece(from: Location, to: Location): void
+        + replacePiece(location: Location, replacement: Piece): void
         - initializeBoard(): void
         - initializePieces(color: PieceColor, pieceRow: int, pawnRow: int): void
     }
@@ -62,6 +66,8 @@ package domain {
         + Game(board: Board)
         + getCurrentTurn(): PieceColor
         + getBoardSnapshot(): Piece[][]
+        + isPromotionRequired(location: Location): boolean
+        + promotePawn(location: Location, promotionType: PieceType): void
         + movePiece(from: Location, to: Location): void
         + switchTurn(): void
         + getLegalMoves(from: Location): Set<Location>
@@ -241,8 +247,10 @@ package view {
         - blackPieceImages: Map<PieceType, Image>
         - boardController: BoardController
         - turnChangedHandler: Runnable
+        - promotionChooser: Function<PieceColor, PieceType>
         + BoardView(boardController: BoardController)
         ~ BoardView(boardController: BoardController, turnChangedHandler: Runnable)
+        ~ BoardView(boardController: BoardController, turnChangedHandler: Runnable, promotionChooser: Function<PieceColor, PieceType>)
         # paintComponent(graphics: Graphics): void
         - drawBoard(graphics: Graphics): void
         - loadPieceImages(): void
@@ -250,6 +258,16 @@ package view {
         - drawPieces(graphics: Graphics): void
         - drawSelectedSquare(graphics: Graphics): void
         - drawMoveIndicators(graphics: Graphics): void
+    }
+
+    class PromotionChooser <<final>> {
+        - {static} PIECE_ICON_SIZE: int
+        - locale: Locale
+        ~ PromotionChooser(locale: Locale)
+        ~ PromotionChooser(locale: Locale, color: PieceColor)
+        ~ showDialog(parent: Component): PieceType
+        - createOptionButton(labels: ResourceBundle, key: String, type: PieceType, color: PieceColor): JButton
+        - loadPieceIcon(type: PieceType, color: PieceColor): ImageIcon
     }
 
     class "BoardView.BoardMouseListener" as BoardMouseListener <<private, final>> {
@@ -278,6 +296,7 @@ package view {
 package "javax.swing" {
     class JFrame <<library>>
     class JPanel <<library>>
+    class JOptionPane <<library>>
 }
 
 package "java.awt.event" {
@@ -293,10 +312,13 @@ King --|> Piece
 WelcomeView --|> JFrame
 MainView --|> JFrame
 BoardView --|> JPanel
+PromotionChooser --|> JOptionPane
 GameStatsView --|> JPanel
 BoardMouseListener --|> MouseAdapter
 
 Piece --> PieceType
+PromotionChooser ..> PieceType
+PromotionChooser ..> PieceColor
 Piece --> PieceColor
 Piece ..> Location
 Board *-- "0..64" Piece
