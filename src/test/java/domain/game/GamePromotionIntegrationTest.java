@@ -139,6 +139,22 @@ public class GamePromotionIntegrationTest {
         assertPiece(actual[2][1], PieceType.KNIGHT, PieceColor.WHITE);
     }
 
+    // PPG32
+    @Test
+    public void PromotePawn_ExistingWhiteQueen_AllowAnotherQueen() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 0), new Location(5, 2));
+        board.movePiece(new Location(4, 6), new Location(4, 0));
+        Game game = new Game(board);
+        assertPiece(game.getBoardSnapshot()[7][3], PieceType.QUEEN, PieceColor.WHITE);
+
+        game.promotePawn(new Location(4, 0), PieceType.QUEEN);
+
+        Piece[][] actual = game.getBoardSnapshot();
+        assertPiece(actual[0][4], PieceType.QUEEN, PieceColor.WHITE);
+        assertPiece(actual[7][3], PieceType.QUEEN, PieceColor.WHITE);
+    }
+
     private int countPieces(Piece[][] snapshot) {
         int count = 0;
         for (Piece[] row : snapshot) {
