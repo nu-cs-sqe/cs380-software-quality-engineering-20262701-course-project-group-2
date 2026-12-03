@@ -33,7 +33,7 @@ public class Game {
     }
 
     public boolean isPromotionRequired(Location location) {
-        return location.getRow() == 0;
+        return location.getRow() == 0 || location.getRow() == BOARD_SIZE - 1;
     }
 
     public void movePiece(Location from, Location to) {
