@@ -9,14 +9,21 @@ import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.imageio.ImageIO;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -233,6 +240,41 @@ public class BoardViewPromotionTest {
         assertEquals(1, prompts.get());
         assertEquals(PieceType.ROOK, controller.getBoardSnapshot()[0][4].getType());
         assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+    }
+
+    // PPV4
+    @Test
+    public void OpenPromotionDialog_WhenPawnIsPending_ShowFourChoices() throws Exception {
+        Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
+        AtomicBoolean opened = new AtomicBoolean();
+        SwingUtilities.invokeAndWait(() -> {
+            BoardController controller = new BoardController(new Game(whitePromotionBoard()));
+            BoardView boardView = new BoardView(controller, () -> { }, color -> {
+                PromotionChooser chooser = new PromotionChooser(Locale.ENGLISH, color);
+                Timer timer = new Timer(100, event -> {
+                    JDialog dialog = (JDialog) SwingUtilities.getWindowAncestor(chooser);
+                    Object[] options = chooser.getOptions();
+                    String[] names = {"Queen", "Rook", "Bishop", "Knight"};
+                    boolean allChoices = options.length == names.length;
+                    for (int i = 0; i < names.length; i++) {
+                        JButton button = (JButton) options[i];
+                        allChoices &= button.isEnabled() && names[i].equals(button.getText());
+                    }
+                    opened.set(dialog.isVisible() && controller.isPromotionPending()
+                            && allChoices);
+                    ((JButton) options[0]).doClick(0);
+                });
+                timer.setRepeats(false);
+                timer.start();
+                return chooser.showDialog(null);
+            });
+            boardView.setSize(boardView.getPreferredSize());
+            clickSquare(boardView, 4, 1);
+            clickSquare(boardView, 4, 0);
+            assertEquals(PieceType.QUEEN, controller.getBoardSnapshot()[0][4].getType());
+            assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+        });
+        assertTrue(opened.get());
     }
 
     private Board whitePromotionBoard() {
