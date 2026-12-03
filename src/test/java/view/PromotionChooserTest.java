@@ -131,6 +131,34 @@ public class PromotionChooserTest {
         assertTrue(disabled.get());
     }
 
+    // PPV17
+    @Test
+    public void ShowDialog_FrenchLocale_DisplayFrenchTitleAndChoices() throws Exception {
+        Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
+        AtomicBoolean frenchDialog = new AtomicBoolean();
+        SwingUtilities.invokeAndWait(() -> {
+            PromotionChooser chooser = new PromotionChooser(Locale.FRENCH, PieceColor.BLACK);
+            Timer timer = new Timer(100, event -> {
+                JDialog dialog = (JDialog) SwingUtilities.getWindowAncestor(chooser);
+                Object[] options = chooser.getOptions();
+                String[] names = {"Dame", "Tour", "Fou", "Cavalier"};
+                boolean translated = options.length == names.length;
+                for (int i = 0; i < names.length; i++) {
+                    translated &= names[i].equals(((JButton) options[i]).getText());
+                }
+                frenchDialog.set(dialog.isVisible()
+                        && "Promotion du pion".equals(dialog.getTitle())
+                        && "Choisissez une pièce pour votre pion.".equals(chooser.getMessage())
+                        && translated);
+                ((JButton) options[3]).doClick(0);
+            });
+            timer.setRepeats(false);
+            timer.start();
+            assertEquals(PieceType.KNIGHT, chooser.showDialog(null));
+        });
+        assertTrue(frenchDialog.get());
+    }
+
     private void assertOptionIcons(PromotionChooser chooser,
                                    Map<PieceType, String> expectedImages) {
         final Set<PieceType> actualTypes = EnumSet.noneOf(PieceType.class);
