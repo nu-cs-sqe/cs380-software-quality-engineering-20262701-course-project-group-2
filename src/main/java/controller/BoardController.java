@@ -11,6 +11,7 @@ public class BoardController {
 
     private final Game game;
     private Location selectedSquare;
+    private Location pendingPromotionSquare;
     private Set<Location> highlightedSquares = Set.of();
 
     public BoardController(Game game) {
@@ -34,7 +35,7 @@ public class BoardController {
     }
 
     public boolean isPromotionPending() {
-        return false;
+        return pendingPromotionSquare != null;
     }
 
     public void handleSquareClick(Location location) {
@@ -58,7 +59,11 @@ public class BoardController {
 
     private void moveSelectedPieceTo(Location destination) {
         game.movePiece(selectedSquare, destination);
-        game.switchTurn();
+        if (game.isPromotionRequired(destination)) {
+            pendingPromotionSquare = destination;
+        } else {
+            game.switchTurn();
+        }
         deselect();
     }
 

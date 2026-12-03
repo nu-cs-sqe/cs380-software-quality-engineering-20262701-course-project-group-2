@@ -192,6 +192,7 @@ public class BoardControllerTest {
         Location destination = new Location(4, 5);
         expectWhitePawnCanBeSelected();
         mockGame.movePiece(WHITE_PAWN, destination);
+        expect(mockGame.isPromotionRequired(destination)).andReturn(false);
         mockGame.switchTurn();
         replay(mockGame);
         controller.handleSquareClick(WHITE_PAWN);
@@ -214,6 +215,7 @@ public class BoardControllerTest {
         Location blackPawn = new Location(5, 3);
         expectHighlights(whitePawn, Set.of(new Location(4, 3), blackPawn));
         mockGame.movePiece(whitePawn, blackPawn);
+        expect(mockGame.isPromotionRequired(blackPawn)).andReturn(false);
         mockGame.switchTurn();
         replay(mockGame);
         controller.handleSquareClick(whitePawn);

@@ -1,13 +1,16 @@
 package controller;
 
+import domain.Board;
 import domain.Game;
+import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class BoardControllerPromotionTest {
 
@@ -25,6 +28,32 @@ public class BoardControllerPromotionTest {
         assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
     }
 
+    // PPC2
+    @Test
+    public void MoveWhitePawnToLastRank_WaitForPromotion() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 0), new Location(5, 2));
+        board.movePiece(new Location(4, 6), new Location(4, 1));
+        TurnCountingGame game = new TurnCountingGame(board);
+        BoardController controller = new BoardController(game);
+        Location from = new Location(4, 1);
+        Location to = new Location(4, 0);
+        controller.handleSquareClick(from);
+        assertTrue(controller.getHighlightedSquares().contains(to));
+
+        controller.handleSquareClick(to);
+
+        Piece[][] actual = controller.getBoardSnapshot();
+        assertNull(actual[1][4]);
+        assertEquals(PieceType.PAWN, actual[0][4].getType());
+        assertEquals(PieceColor.WHITE, actual[0][4].getColor());
+        assertTrue(controller.isPromotionPending());
+        assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+        assertEquals(0, game.getTurnSwitchCount());
+        assertNull(controller.getSelectedSquare());
+        assertEquals(Set.of(), controller.getHighlightedSquares());
+    }
+
     private void assertBoardUnchanged(Piece[][] expected, Piece[][] actual) {
         for (int row = 0; row < expected.length; row++) {
             for (int column = 0; column < expected[row].length; column++) {
@@ -37,6 +66,24 @@ public class BoardControllerPromotionTest {
                     assertEquals(expectedPiece.getColor(), actualPiece.getColor());
                 }
             }
+        }
+    }
+
+    private static final class TurnCountingGame extends Game {
+        private int turnSwitchCount;
+
+        private TurnCountingGame(Board board) {
+            super(board);
+        }
+
+        @Override
+        public void switchTurn() {
+            super.switchTurn();
+            turnSwitchCount++;
+        }
+
+        private int getTurnSwitchCount() {
+            return turnSwitchCount;
         }
     }
 }
