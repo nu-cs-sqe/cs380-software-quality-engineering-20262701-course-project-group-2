@@ -105,6 +105,37 @@ public class BoardControllerPromotionTest {
         assertEquals(Set.of(), controller.getHighlightedSquares());
     }
 
+    // PPC5
+    @Test
+    public void PromotePawn_WhitePendingQueen_CompleteTurn() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 0), new Location(5, 2));
+        board.movePiece(new Location(4, 6), new Location(4, 1));
+        TurnCountingGame game = new TurnCountingGame(board);
+        BoardController controller = new BoardController(game);
+        controller.handleSquareClick(new Location(4, 1));
+        controller.handleSquareClick(new Location(4, 0));
+        Piece[][] pending = controller.getBoardSnapshot();
+        assertNull(pending[1][4]);
+        assertEquals(PieceType.PAWN, pending[0][4].getType());
+        assertEquals(PieceColor.WHITE, pending[0][4].getColor());
+        assertTrue(controller.isPromotionPending());
+        assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+        assertEquals(0, game.getTurnSwitchCount());
+
+        controller.promotePawn(PieceType.QUEEN);
+
+        Piece[][] actual = controller.getBoardSnapshot();
+        assertNull(actual[1][4]);
+        assertEquals(PieceType.QUEEN, actual[0][4].getType());
+        assertEquals(PieceColor.WHITE, actual[0][4].getColor());
+        assertFalse(controller.isPromotionPending());
+        assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+        assertEquals(1, game.getTurnSwitchCount());
+        assertNull(controller.getSelectedSquare());
+        assertEquals(Set.of(), controller.getHighlightedSquares());
+    }
+
     private void assertBoardUnchanged(Piece[][] expected, Piece[][] actual) {
         for (int row = 0; row < expected.length; row++) {
             for (int column = 0; column < expected[row].length; column++) {

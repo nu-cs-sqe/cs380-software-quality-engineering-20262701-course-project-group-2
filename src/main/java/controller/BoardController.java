@@ -4,6 +4,7 @@ import domain.Game;
 import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
 import java.util.Set;
 
 public class BoardController {
@@ -49,6 +50,12 @@ public class BoardController {
         } else {
             deselect();
         }
+    }
+
+    public void promotePawn(PieceType promotionType) {
+        game.promotePawn(pendingPromotionSquare, promotionType);
+        pendingPromotionSquare = null;
+        game.switchTurn();
     }
 
     private boolean isInsideBoard(Location location) {
