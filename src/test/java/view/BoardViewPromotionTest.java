@@ -185,6 +185,27 @@ public class BoardViewPromotionTest {
         assertRenderedPiece(boardView, 4, 7, "/images/black_knight.png");
     }
 
+    // PPV15
+    @Test
+    public void PromoteWhitePawnCapture_Bishop_RedrawAfterCapture() throws IOException {
+        Board board = new Board();
+        board.movePiece(new Location(4, 6), new Location(4, 1));
+        board.movePiece(new Location(0, 0), new Location(5, 0));
+        BoardController controller = new BoardController(new Game(board));
+        final int occupiedBefore = countPieces(controller.getBoardSnapshot());
+        BoardView boardView = new BoardView(controller, () -> { }, color -> PieceType.BISHOP);
+        boardView.setSize(boardView.getPreferredSize());
+
+        clickSquare(boardView, 4, 1);
+        clickSquare(boardView, 5, 0);
+
+        assertNull(controller.getBoardSnapshot()[1][4]);
+        assertEquals(PieceType.BISHOP, controller.getBoardSnapshot()[0][5].getType());
+        assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][5].getColor());
+        assertEquals(occupiedBefore - 1, countPieces(controller.getBoardSnapshot()));
+        assertRenderedPiece(boardView, 5, 0, "/images/white_bishop.png");
+    }
+
     private Board whitePromotionBoard() {
         Board board = new Board();
         board.movePiece(new Location(4, 0), new Location(5, 2));
@@ -228,6 +249,18 @@ public class BoardViewPromotionTest {
         board.movePiece(new Location(4, 7), new Location(5, 5));
         board.movePiece(new Location(4, 1), new Location(4, 6));
         return board;
+    }
+
+    private int countPieces(Piece[][] board) {
+        int count = 0;
+        for (Piece[] row : board) {
+            for (Piece piece : row) {
+                if (piece != null) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     private void clickSquare(BoardView boardView, int column, int row) {
