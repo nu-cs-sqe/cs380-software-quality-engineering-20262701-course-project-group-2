@@ -47,7 +47,7 @@ public class BoardViewPromotionTest {
         assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
     }
 
-    // PPV10
+    // PPV10, PPV8
     @Test
     public void CompletePromotion_UpdateTurnIndicatorExactlyOnce() {
         BoardController controller = new BoardController(new Game(whitePromotionBoard()));
@@ -68,6 +68,7 @@ public class BoardViewPromotionTest {
         clickSquare(boardView, 4, 0);
 
         assertEquals(PieceType.KNIGHT, controller.getBoardSnapshot()[0][4].getType());
+        assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][4].getColor());
         assertEquals("Bob (Black)", stats.getCurrentPlayerText());
         assertEquals(1, refreshes.get());
     }
