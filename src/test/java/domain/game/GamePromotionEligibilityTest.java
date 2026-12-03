@@ -90,4 +90,15 @@ public class GamePromotionEligibilityTest {
 
         assertEquals(expected, actual);
     }
+
+    // PPG8
+    @Test
+    public void IsPromotionRequired_EmptySquare_ReturnFalse() {
+        Game game = gameWith();
+
+        boolean expected = false;
+        boolean actual = game.isPromotionRequired(new Location(4, 0));
+
+        assertEquals(expected, actual);
+    }
 }
