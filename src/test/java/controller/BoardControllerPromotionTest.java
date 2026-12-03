@@ -82,6 +82,29 @@ public class BoardControllerPromotionTest {
         assertEquals(Set.of(), controller.getHighlightedSquares());
     }
 
+    // PPC4
+    @Test
+    public void HandleSquareClick_PromotionPending_PreserveState() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 0), new Location(5, 2));
+        board.movePiece(new Location(4, 6), new Location(4, 1));
+        TurnCountingGame game = new TurnCountingGame(board);
+        BoardController controller = new BoardController(game);
+        controller.handleSquareClick(new Location(4, 1));
+        controller.handleSquareClick(new Location(4, 0));
+        assertTrue(controller.isPromotionPending());
+        Piece[][] before = controller.getBoardSnapshot();
+
+        controller.handleSquareClick(new Location(1, 7));
+
+        assertBoardUnchanged(before, controller.getBoardSnapshot());
+        assertTrue(controller.isPromotionPending());
+        assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+        assertEquals(0, game.getTurnSwitchCount());
+        assertNull(controller.getSelectedSquare());
+        assertEquals(Set.of(), controller.getHighlightedSquares());
+    }
+
     private void assertBoardUnchanged(Piece[][] expected, Piece[][] actual) {
         for (int row = 0; row < expected.length; row++) {
             for (int column = 0; column < expected[row].length; column++) {

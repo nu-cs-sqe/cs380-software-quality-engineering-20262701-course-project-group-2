@@ -39,7 +39,7 @@ public class BoardController {
     }
 
     public void handleSquareClick(Location location) {
-        if (!isInsideBoard(location)) {
+        if (isPromotionPending() || !isInsideBoard(location)) {
             return;
         }
         if (highlightedSquares.contains(location)) {
