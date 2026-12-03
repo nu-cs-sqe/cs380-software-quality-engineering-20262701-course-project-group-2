@@ -45,4 +45,15 @@ public class GamePromotionEligibilityTest {
 
         assertEquals(expected, actual);
     }
+
+    // PPG4
+    @Test
+    public void IsPromotionRequired_BlackPawnBeforeLastRank_ReturnFalse() {
+        Game game = gameWith(square(4, 6, new Pawn(PieceColor.BLACK)));
+
+        boolean expected = false;
+        boolean actual = game.isPromotionRequired(new Location(4, 6));
+
+        assertEquals(expected, actual);
+    }
 }
