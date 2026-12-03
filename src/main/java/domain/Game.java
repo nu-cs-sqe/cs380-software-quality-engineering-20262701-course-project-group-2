@@ -9,6 +9,7 @@ import java.util.Set;
 import static domain.piece.PieceType.KING;
 import static domain.piece.PieceType.PAWN;
 import domain.piece.PieceType;
+import domain.piece.Rook;
 import domain.piece.Queen;
 
 public class Game {
@@ -45,7 +46,15 @@ public class Game {
 
     public void promotePawn(Location location, PieceType promotionType) {
         PieceColor color = pieceAt(board.getSnapshot(), location).getColor();
-        board.replacePiece(location, new Queen(color));
+        Piece replacement;
+        switch (promotionType) {
+            case ROOK:
+                replacement = new Rook(color);
+                break;
+            default:
+                replacement = new Queen(color);
+        }
+        board.replacePiece(location, replacement);
     }
 
     public void movePiece(Location from, Location to) {
