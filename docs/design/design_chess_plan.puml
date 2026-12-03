@@ -6,7 +6,7 @@ skinparam classAttributeIconSize 0
 ' but not a {final} member modifier. Java final fields are therefore
 ' shown without a special PlantUML modifier.
 
-class Main {
+class Main <<final>> {
     - Main()
     + {static} main(args: String[]): void
 }
@@ -34,6 +34,18 @@ package controller {
 package domain {
     class Board {
         - {static} BOARD_SIZE: int
+        - {static} BLACK_PIECE_ROW: int
+        - {static} BLACK_PAWN_ROW: int
+        - {static} WHITE_PAWN_ROW: int
+        - {static} WHITE_PIECE_ROW: int
+        - {static} LEFT_ROOK_COLUMN: int
+        - {static} LEFT_KNIGHT_COLUMN: int
+        - {static} LEFT_BISHOP_COLUMN: int
+        - {static} QUEEN_COLUMN: int
+        - {static} KING_COLUMN: int
+        - {static} RIGHT_BISHOP_COLUMN: int
+        - {static} RIGHT_KNIGHT_COLUMN: int
+        - {static} RIGHT_ROOK_COLUMN: int
         - pieces: Piece[][]
         + Board()
         + getSnapshot(): Piece[][]
@@ -47,12 +59,19 @@ package domain {
         - board: Board
         - currentTurn: PieceColor
         + Game()
-        ~ Game(board: Board)
+        + Game(board: Board)
         + getCurrentTurn(): PieceColor
         + getBoardSnapshot(): Piece[][]
         + movePiece(from: Location, to: Location): void
         + switchTurn(): void
         + getLegalMoves(from: Location): Set<Location>
+        - {static} getLegalMoves(boardSnapshot: Piece[][], from: Location): Set<Location>
+        + getPlayableMoves(moves: Set<Location>, from: Location): Set<Location>
+        + isInCheck(color: PieceColor): boolean
+        - {static} isInCheck(boardSnapshot: Piece[][], color: PieceColor): boolean
+        + isCheckmate(color: PieceColor): boolean
+        - {static} afterMove(boardSnapshot: Piece[][], from: Location, to: Location): Piece[][]
+        - {static} findKing(boardState: Piece[][], color: PieceColor): Location
         - {static} pieceAt(boardState: Piece[][], location: Location): Piece
         - {static} isPathAvailableForPiece(boardState: Piece[][], piece: Piece, from: Location, destination: Location): boolean
         - {static} isBlockedByFriendly(boardState: Piece[][], piece: Piece, destination: Location): boolean
@@ -92,36 +111,45 @@ package domain {
         }
 
         class Pawn {
+            - {static} WHITE_START_ROW: int
+            - {static} BLACK_START_ROW: int
+            - {static} WHITE_FORWARD: int
+            - {static} BLACK_FORWARD: int
             + Pawn(color: PieceColor)
             + makeCopy(): Piece
             + getValidMoves(from: Location): Set<Location>
         }
 
         class Knight {
+            - {static} JUMP_OFFSETS: int[][]
             + Knight(color: PieceColor)
             + makeCopy(): Piece
             + getValidMoves(from: Location): Set<Location>
         }
 
         class Bishop {
+            - {static} DIRECTIONS: int[][]
             + Bishop(color: PieceColor)
             + makeCopy(): Piece
             + getValidMoves(from: Location): Set<Location>
         }
 
         class Rook {
+            - {static} DIRECTIONS: int[][]
             + Rook(color: PieceColor)
             + makeCopy(): Piece
             + getValidMoves(from: Location): Set<Location>
         }
 
         class Queen {
+            - {static} DIRECTIONS: int[][]
             + Queen(color: PieceColor)
             + makeCopy(): Piece
             + getValidMoves(from: Location): Set<Location>
         }
 
         class King {
+            - {static} DIRECTIONS: int[][]
             + King(color: PieceColor)
             + makeCopy(): Piece
             + getValidMoves(from: Location): Set<Location>
@@ -145,36 +173,115 @@ package domain {
 
 package view {
     class WelcomeView {
+        - {static} MAX_PLAYER_NAME_LENGTH: int
+        - {static} WINDOW_WIDTH: int
+        - {static} WINDOW_HEIGHT: int
+        - {static} BACKGROUND_COLOR: Color
+        - {static} FONT_NAME: String
+        - {static} TITLE_FONT_SIZE: int
+        - {static} NAME_FONT_SIZE: int
+        - {static} TEXT_FIELD_COLUMNS: int
+        - {static} BUTTON_FONT_SIZE: int
+        - {static} LANGUAGE_ROW: int
+        - {static} START_BUTTON_ROW: int
+        - {static} COMPONENT_INSET: int
+        - supportedLocales: List<Locale>
         - player1NameField: JTextField
         - player2NameField: JTextField
+        - welcomeLabel: JLabel
+        - player1NameLabel: JLabel
+        - player2NameLabel: JLabel
+        - languageLabel: JLabel
+        - languageSelector: JComboBox<String>
+        - startGameButton: JButton
         + WelcomeView()
+        - configureWelcomeView(): void
+        - createWelcomeScreenUI(): void
+        - createWelcomePanel(): JPanel
+        - addWelcomeLabel(welcomePanel: JPanel): void
+        - addPlayerNameInput(welcomePanel: JPanel, row: int): JTextField
+        - addLanguageSelector(welcomePanel: JPanel): void
+        - addStartGameButton(welcomePanel: JPanel): void
+        - createConstraints(column: int, row: int, gridWidth: int): GridBagConstraints
+        - updateLocalizedText(): void
         - startGame(): void
         - validatePlayerNames(player1Name: String, player2Name: String): Optional<String>
+        - checkBothPlayerNamesBlank(player1Name: String, player2Name: String, labels: ResourceBundle): Optional<String>
+        - checkPlayerNameBlank(playerName: String, messageKey: String, labels: ResourceBundle): Optional<String>
+        - checkPlayerNameTooLong(playerName: String, messageKey: String, labels: ResourceBundle): Optional<String>
+        - showValidationError(message: String): void
+        - getSelectedLabels(): ResourceBundle
+        ~ {static} getSupportedLocales(): List<Locale>
     }
 
     class MainView {
+        - {static} WINDOW_WIDTH: int
+        - {static} WINDOW_HEIGHT: int
         - player1Name: String
         - player2Name: String
         - boardController: BoardController
-        + MainView(player1Name: String, player2Name: String)
+        - locale: Locale
+        - gameStatsView: GameStatsView
+        + MainView(player1Name: String, player2Name: String, locale: Locale)
+        - configureMainView(): void
+        - addGameStatsView(): void
+        - addBoardView(): void
     }
 
-    class BoardView {
+    class BoardView <<final>> {
+        - {static} BOARD_SIZE: int
+        - {static} TILE_SIZE: int
+        - {static} LIGHT_SQUARE_COLOR: Color
+        - {static} DARK_SQUARE_COLOR: Color
+        - {static} SELECTED_SQUARE_COLOR: Color
+        - {static} MOVE_INDICATOR_COLOR: Color
+        - {static} MOVE_INDICATOR_DIAMETER: int
+        - {static} MOVE_INDICATOR_OFFSET: int
+        - whitePieceImages: Map<PieceType, Image>
+        - blackPieceImages: Map<PieceType, Image>
         - boardController: BoardController
-        - selectedRow: int
-        - selectedColumn: int
+        - turnChangedHandler: Runnable
         + BoardView(boardController: BoardController)
+        ~ BoardView(boardController: BoardController, turnChangedHandler: Runnable)
         # paintComponent(graphics: Graphics): void
         - drawBoard(graphics: Graphics): void
+        - loadPieceImages(): void
+        - loadPieceImage(type: PieceType, color: PieceColor, imagePath: String): void
         - drawPieces(graphics: Graphics): void
         - drawSelectedSquare(graphics: Graphics): void
+        - drawMoveIndicators(graphics: Graphics): void
+    }
+
+    class "BoardView.BoardMouseListener" as BoardMouseListener <<private, final>> {
+        + mouseClicked(event: MouseEvent): void
     }
 
     class GameStatsView {
+        - {static} BACKGROUND_COLOR: Color
+        - {static} FONT_NAME: String
+        - {static} HEADER_FONT_SIZE: int
+        - {static} PLAYER_FONT_SIZE: int
+        - {static} TURN_FONT_SIZE: int
+        - player1Name: String
+        - player2Name: String
+        - boardController: BoardController
+        - locale: Locale
         - currentPlayerLabel: JLabel
-        + GameStatsView(player1Name: String, player2Name: String, boardController: BoardController)
+        + GameStatsView(player1Name: String, player2Name: String, boardController: BoardController, locale: Locale)
+        - createPlayerInfoPanel(): JPanel
+        - createCurrentTurnPanel(): JPanel
+        ~ refreshCurrentPlayer(): void
         + getCurrentPlayerText(): String
     }
+}
+
+package "javax.swing" {
+    class JFrame <<library>>
+    class JPanel <<library>>
+}
+
+package "java.awt.event" {
+    class MouseAdapter <<library>>
 }
 
 Pawn --|> Piece
@@ -183,11 +290,17 @@ Bishop --|> Piece
 Rook --|> Piece
 Queen --|> Piece
 King --|> Piece
+WelcomeView --|> JFrame
+MainView --|> JFrame
+BoardView --|> JPanel
+GameStatsView --|> JPanel
+BoardMouseListener --|> MouseAdapter
 
 Piece --> PieceType
 Piece --> PieceColor
 Piece ..> Location
 Board *-- "0..64" Piece
+Board ..> Location
 Game *-- Board
 Game --> PieceColor
 Game ..> Location
@@ -195,6 +308,8 @@ Game ..> Piece
 BoardController --> Game
 BoardController --> "0..*" Location
 BoardView --> BoardController
+BoardView *-- BoardMouseListener
+BoardView ..> Piece
 GameStatsView --> BoardController
 MainView *-- BoardController
 MainView ..> Game
@@ -206,11 +321,6 @@ Main ..> WelcomeView
 note right of GameMode
   Present in source but not connected
   to the current Game/UI flow.
-end note
-
-note right of Game
-  movePiece(from, to) currently exists but throws
-  UnsupportedOperationException.
 end note
 
 @enduml
