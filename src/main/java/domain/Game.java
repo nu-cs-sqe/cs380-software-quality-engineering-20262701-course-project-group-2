@@ -33,7 +33,9 @@ public class Game {
     }
 
     public boolean isPromotionRequired(Location location) {
-        return location.getRow() == 0 || location.getRow() == BOARD_SIZE - 1;
+        Piece piece = pieceAt(board.getSnapshot(), location);
+        int promotionRow = piece.getColor() == PieceColor.WHITE ? 0 : BOARD_SIZE - 1;
+        return location.getRow() == promotionRow;
     }
 
     public void movePiece(Location from, Location to) {
