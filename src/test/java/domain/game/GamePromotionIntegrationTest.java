@@ -87,6 +87,20 @@ public class GamePromotionIntegrationTest {
         assertTrue(game.isInCheck(PieceColor.BLACK));
     }
 
+    // PPG29
+    @Test
+    public void PromotePawn_KnightAttacksKing_CheckDetectedImmediately() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 0), new Location(5, 2));
+        board.movePiece(new Location(4, 6), new Location(4, 0));
+        Game game = new Game(board);
+        assertFalse(game.isInCheck(PieceColor.BLACK));
+
+        game.promotePawn(new Location(4, 0), PieceType.KNIGHT);
+
+        assertTrue(game.isInCheck(PieceColor.BLACK));
+    }
+
     private int countPieces(Piece[][] snapshot) {
         int count = 0;
         for (Piece[] row : snapshot) {
