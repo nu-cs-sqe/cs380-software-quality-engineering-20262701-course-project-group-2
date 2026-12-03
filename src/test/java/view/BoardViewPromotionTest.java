@@ -15,6 +15,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
@@ -204,6 +205,34 @@ public class BoardViewPromotionTest {
         assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][5].getColor());
         assertEquals(occupiedBefore - 1, countPieces(controller.getBoardSnapshot()));
         assertRenderedPiece(boardView, 5, 0, "/images/white_bishop.png");
+    }
+
+    // PPV18
+    @Test
+    public void PromotionChooserPending_IgnoreAnotherBoardClick() {
+        BoardController controller = new BoardController(new Game(whitePromotionBoard()));
+        AtomicInteger prompts = new AtomicInteger();
+        AtomicReference<BoardView> viewReference = new AtomicReference<>();
+        BoardView boardView = new BoardView(controller, () -> { }, color -> {
+            prompts.incrementAndGet();
+            assertTrue(controller.isPromotionPending());
+            assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+            clickSquare(viewReference.get(), 1, 7);
+            assertNull(controller.getSelectedSquare());
+            assertEquals(PieceType.PAWN, controller.getBoardSnapshot()[0][4].getType());
+            assertTrue(controller.isPromotionPending());
+            assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+            return PieceType.ROOK;
+        });
+        viewReference.set(boardView);
+        boardView.setSize(boardView.getPreferredSize());
+
+        clickSquare(boardView, 4, 1);
+        clickSquare(boardView, 4, 0);
+
+        assertEquals(1, prompts.get());
+        assertEquals(PieceType.ROOK, controller.getBoardSnapshot()[0][4].getType());
+        assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
     }
 
     private Board whitePromotionBoard() {
