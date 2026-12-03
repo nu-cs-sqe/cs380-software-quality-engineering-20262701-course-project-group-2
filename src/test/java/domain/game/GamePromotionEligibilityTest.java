@@ -1,0 +1,25 @@
+package domain.game;
+
+import domain.Game;
+import domain.Location;
+import domain.piece.Pawn;
+import domain.piece.PieceColor;
+import org.junit.jupiter.api.Test;
+
+import static domain.game.GameHelpers.gameWith;
+import static domain.game.GameHelpers.square;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class GamePromotionEligibilityTest {
+
+    // PPG1
+    @Test
+    public void IsPromotionRequired_WhitePawnBeforeLastRank_ReturnFalse() {
+        Game game = gameWith(square(4, 1, new Pawn(PieceColor.WHITE)));
+
+        boolean expected = false;
+        boolean actual = game.isPromotionRequired(new Location(4, 1));
+
+        assertEquals(expected, actual);
+    }
+}

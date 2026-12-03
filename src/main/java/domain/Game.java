@@ -32,6 +32,10 @@ public class Game {
         return board.getSnapshot();
     }
 
+    public boolean isPromotionRequired(Location location) {
+        return false;
+    }
+
     public void movePiece(Location from, Location to) {
         board.movePiece(from, to);
     }
