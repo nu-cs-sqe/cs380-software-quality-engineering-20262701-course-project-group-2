@@ -14,7 +14,6 @@ import java.awt.event.MouseListener;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
@@ -164,6 +163,28 @@ public class BoardViewPromotionTest {
         assertRenderedPiece(boardView, 4, 0, "/images/white_queen.png");
     }
 
+    // PPV14
+    @Test
+    public void PromoteBlackPawn_Knight_RedrawCorrectImage() throws IOException {
+        Game game = new Game(blackPromotionBoard());
+        game.switchTurn();
+        BoardController controller = new BoardController(game);
+        BoardView boardView = new BoardView(controller, () -> { }, color -> {
+            assertEquals(PieceColor.BLACK, color);
+            return PieceType.KNIGHT;
+        });
+        boardView.setSize(boardView.getPreferredSize());
+
+        clickSquare(boardView, 4, 6);
+        clickSquare(boardView, 4, 7);
+
+        assertNull(controller.getBoardSnapshot()[6][4]);
+        assertEquals(PieceType.KNIGHT, controller.getBoardSnapshot()[7][4].getType());
+        assertEquals(PieceColor.BLACK, controller.getBoardSnapshot()[7][4].getColor());
+        assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+        assertRenderedPiece(boardView, 4, 7, "/images/black_knight.png");
+    }
+
     private Board whitePromotionBoard() {
         Board board = new Board();
         board.movePiece(new Location(4, 0), new Location(5, 2));
@@ -183,7 +204,7 @@ public class BoardViewPromotionTest {
         Graphics2D graphics = expected.createGraphics();
         graphics.setColor(new Color(rendered.getRGB(referenceX, referenceY), true));
         graphics.fillRect(0, 0, tileSize, tileSize);
-        graphics.drawImage(ImageIO.read(Objects.requireNonNull(getClass().getResource(imagePath))),
+        graphics.drawImage(ImageIO.read(getClass().getResource(imagePath)),
                 0, 0, tileSize, tileSize, null);
         graphics.dispose();
 
@@ -200,6 +221,13 @@ public class BoardViewPromotionTest {
         boardView.paint(graphics);
         graphics.dispose();
         return image;
+    }
+
+    private Board blackPromotionBoard() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 7), new Location(5, 5));
+        board.movePiece(new Location(4, 1), new Location(4, 6));
+        return board;
     }
 
     private void clickSquare(BoardView boardView, int column, int row) {
