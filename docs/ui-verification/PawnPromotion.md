@@ -27,7 +27,7 @@ The chooser has no Cancel action and cannot be dismissed with its close control 
 | PPV18 | A promotion chooser is open and the player attempts another board interaction.                                           | The board cannot accept another selection or move before promotion is completed.                           | :x:               |
 | PPV19 | The game explicitly requests English while the JVM default locale is French.                                             | All six promotion messages are English; the default locale is restored after the test.                     | :x:               |
 | PPV20 | The promotion chooser displays the corresponding images for a white pawn.                                                | Shows white Queen, Rook, Knight, and Bishop                                                                | :white_checkmark: |
-| PPV21 | The promotion chooser displays the corresponding images for a black pawn.                                                | Shows black Queen, Rook, Knight, and Bishop                                                                | :x:               |
+| PPV21 | The promotion chooser displays the corresponding images for a black pawn.                                                | Shows black Queen, Rook, Knight, and Bishop                                                                | :white_checkmark: |
 
 
 ## Planned resource keys

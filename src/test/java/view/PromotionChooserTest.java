@@ -1,5 +1,6 @@
 package view;
 
+import domain.piece.PieceColor;
 import domain.piece.PieceType;
 
 import java.awt.*;
@@ -48,6 +49,21 @@ public class PromotionChooserTest {
                     PieceType.ROOK, "/images/white_rook.png",
                     PieceType.BISHOP, "/images/white_bishop.png",
                     PieceType.KNIGHT, "/images/white_knight.png"
+            );
+            assertOptionIcons(chooser, expectedImages);
+        });
+    }
+
+    // PPV21
+    @Test
+    public void PromotionChooser_BlackPawn_ShowCorrespondingIconsAboveLabels() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            PromotionChooser chooser = new PromotionChooser(Locale.FRENCH, PieceColor.BLACK);
+            Map<PieceType, String> expectedImages = Map.of(
+                    PieceType.QUEEN, "/images/black_queen.png",
+                    PieceType.ROOK, "/images/black_rook.png",
+                    PieceType.BISHOP, "/images/black_bishop.png",
+                    PieceType.KNIGHT, "/images/black_knight.png"
             );
             assertOptionIcons(chooser, expectedImages);
         });
