@@ -56,8 +56,11 @@ public class Game {
             case KNIGHT:
                 replacement = new Knight(color);
                 break;
-            default:
+            case QUEEN:
                 replacement = new Queen(color);
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid promotion piece: " + promotionType);
         }
         board.replacePiece(location, replacement);
     }

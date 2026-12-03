@@ -15,7 +15,7 @@ import static org.easymock.EasyMock.expectLastCall;
 import static org.easymock.EasyMock.newCapture;
 import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GamePromotionTest {
 
@@ -211,6 +211,27 @@ public class GamePromotionTest {
         assertEquals(PieceType.KNIGHT, actual.getType());
         assertEquals(PieceColor.BLACK, actual.getColor());
         assertEquals(PieceColor.BLACK, game.getCurrentTurn());
+        verify(board);
+    }
+
+    // PPG21
+    @Test
+    public void PromotePawn_KingChoice_RejectWithoutMutation() {
+        Piece[][] snapshot = new Piece[8][8];
+        Pawn pawn = new Pawn(PieceColor.WHITE);
+        snapshot[0][4] = pawn;
+        Board board = createMock(Board.class);
+        expect(board.getSnapshot()).andReturn(snapshot).anyTimes();
+        replay(board);
+        Game game = new Game(board);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> game.promotePawn(new Location(4, 0), PieceType.KING)
+        );
+
+        assertSame(pawn, snapshot[0][4]);
+        assertEquals(PieceColor.WHITE, game.getCurrentTurn());
         verify(board);
     }
 }
