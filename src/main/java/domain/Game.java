@@ -44,6 +44,9 @@ public class Game {
     }
 
     public void promotePawn(Location location, PieceType promotionType) {
+        if (!isPromotionRequired(location)) {
+            throw new IllegalStateException("No pawn eligible for promotion at this location");
+        }
         PieceColor color = pieceAt(board.getSnapshot(), location).getColor();
         Piece replacement;
         switch (promotionType) {
