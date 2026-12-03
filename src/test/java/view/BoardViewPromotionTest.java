@@ -47,6 +47,31 @@ public class BoardViewPromotionTest {
         assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
     }
 
+    // PPV10
+    @Test
+    public void CompletePromotion_UpdateTurnIndicatorExactlyOnce() {
+        BoardController controller = new BoardController(new Game(whitePromotionBoard()));
+        GameStatsView stats = new GameStatsView("Alice", "Bob", controller, Locale.ENGLISH);
+        AtomicInteger refreshes = new AtomicInteger();
+        BoardView boardView = new BoardView(controller, () -> {
+            refreshes.incrementAndGet();
+            stats.refreshCurrentPlayer();
+        }, color -> {
+            assertEquals("Alice (White)", stats.getCurrentPlayerText());
+            assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+            return PieceType.KNIGHT;
+        });
+        boardView.setSize(boardView.getPreferredSize());
+
+        clickSquare(boardView, 4, 1);
+        assertEquals(0, refreshes.get());
+        clickSquare(boardView, 4, 0);
+
+        assertEquals(PieceType.KNIGHT, controller.getBoardSnapshot()[0][4].getType());
+        assertEquals("Bob (Black)", stats.getCurrentPlayerText());
+        assertEquals(1, refreshes.get());
+    }
+
     private Board whitePromotionBoard() {
         Board board = new Board();
         board.movePiece(new Location(4, 0), new Location(5, 2));
