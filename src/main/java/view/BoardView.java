@@ -5,10 +5,13 @@ import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.RadialGradientPaint;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -20,6 +23,7 @@ import java.util.Map;
 import java.util.function.Function;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 
 public final class BoardView extends JPanel {
     private static final int BOARD_SIZE = 8;
@@ -30,12 +34,22 @@ public final class BoardView extends JPanel {
     private static final Color MOVE_INDICATOR_COLOR = new Color(128, 0, 128);
     private static final int MOVE_INDICATOR_DIAMETER = TILE_SIZE / 4;
     private static final int MOVE_INDICATOR_OFFSET = (TILE_SIZE - MOVE_INDICATOR_DIAMETER) / 2;
+    private static final Color CHECK_GLOW_COLOR = new Color(235, 45, 55);
+    private static final int CHECK_PULSE_DELAY = 50;
+    private static final float MIN_CHECK_ALPHA = 0.35f;
+    private static final float MAX_CHECK_ALPHA = 0.85f;
+    private static final float CHECK_ALPHA_STEP = 0.025f;
+    private static final float CHECK_GLOW_FADE_START = 0.65f;
+    private static final float CHECK_GLOW_RADIUS_SCALE = 0.7f;
 
     private final Map<PieceType, Image> whitePieceImages = new HashMap<>();
     private final Map<PieceType, Image> blackPieceImages = new HashMap<>();
     private final BoardController boardController;
     private final Runnable turnChangedHandler;
     private final Function<PieceColor, PieceType> promotionChooser;
+    private final Timer checkPulseTimer;
+    private float checkAlpha = MIN_CHECK_ALPHA;
+    private float checkAlphaStep = CHECK_ALPHA_STEP;
 
     public BoardView(BoardController boardController) {
         this(boardController, () -> {
@@ -52,6 +66,7 @@ public final class BoardView extends JPanel {
         this.boardController = boardController;
         this.turnChangedHandler = turnChangedHandler;
         this.promotionChooser = promotionChooser;
+        checkPulseTimer = new Timer(CHECK_PULSE_DELAY, event -> pulseCheckGlow());
         setPreferredSize(
                 new Dimension(BOARD_SIZE * TILE_SIZE, BOARD_SIZE * TILE_SIZE)
         );
@@ -60,12 +75,68 @@ public final class BoardView extends JPanel {
     }
 
     @Override
+    public void addNotify() {
+        super.addNotify();
+        updateCheckPulse();
+    }
+
+    @Override
+    public void removeNotify() {
+        checkPulseTimer.stop();
+        super.removeNotify();
+    }
+
+    @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
         drawBoard(graphics);
         drawSelectedSquare(graphics);
+        drawCheckGlow(graphics);
         drawPieces(graphics);
         drawMoveIndicators(graphics);
+    }
+
+    private void drawCheckGlow(Graphics graphics) {
+        Location checkedKing = boardController.getCheckedKingLocation();
+        if (checkedKing == null) {
+            return;
+        }
+
+        int x = checkedKing.getColumn() * TILE_SIZE;
+        int y = checkedKing.getRow() * TILE_SIZE;
+        Graphics2D glow = (Graphics2D) graphics.create();
+        try {
+            glow.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, checkAlpha));
+            glow.setPaint(new RadialGradientPaint(
+                    x + TILE_SIZE / 2.0f, y + TILE_SIZE / 2.0f, TILE_SIZE * CHECK_GLOW_RADIUS_SCALE,
+                    new float[] {0.0f, CHECK_GLOW_FADE_START, 1.0f},
+                    new Color[] {CHECK_GLOW_COLOR, CHECK_GLOW_COLOR,
+                            new Color(235, 45, 55, 0)}));
+            glow.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        } finally {
+            glow.dispose();
+        }
+    }
+
+    private void updateCheckPulse() {
+        if (isDisplayable() && boardController.getCheckedKingLocation() != null) {
+            if (!checkPulseTimer.isRunning()) {
+                checkPulseTimer.start();
+            }
+        } else {
+            checkPulseTimer.stop();
+            checkAlpha = MIN_CHECK_ALPHA;
+            checkAlphaStep = CHECK_ALPHA_STEP;
+        }
+    }
+
+    private void pulseCheckGlow() {
+        checkAlpha += checkAlphaStep;
+        if (checkAlpha >= MAX_CHECK_ALPHA || checkAlpha <= MIN_CHECK_ALPHA) {
+            checkAlpha = Math.max(MIN_CHECK_ALPHA, Math.min(MAX_CHECK_ALPHA, checkAlpha));
+            checkAlphaStep = -checkAlphaStep;
+        }
+        repaint();
     }
 
     private void drawBoard(Graphics graphics) {
@@ -201,6 +272,7 @@ public final class BoardView extends JPanel {
                 turnChangedHandler.run();
             }
 
+            updateCheckPulse();
             repaint();
         }
     }

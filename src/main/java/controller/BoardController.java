@@ -27,6 +27,24 @@ public class BoardController {
         return game.getCurrentTurn();
     }
 
+    public Location getCheckedKingLocation() {
+        PieceColor color = game.getCurrentTurn();
+        if (!game.isInCheck(color)) {
+            return null;
+        }
+        Piece[][] snapshot = game.getBoardSnapshot();
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                Piece piece = snapshot[row][column];
+                if (piece != null && piece.getType() == PieceType.KING
+                        && piece.getColor() == color) {
+                    return new Location(column, row);
+                }
+            }
+        }
+        throw new IllegalStateException("Checked king not found");
+    }
+
     public Location getSelectedSquare() {
         return selectedSquare;
     }
