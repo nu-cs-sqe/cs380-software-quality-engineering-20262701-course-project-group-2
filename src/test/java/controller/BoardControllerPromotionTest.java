@@ -290,6 +290,44 @@ public class BoardControllerPromotionTest {
         assertEquals(Set.of(), controller.getHighlightedSquares());
     }
 
+    // PPC12
+    @Test
+    public void CaptureOnPromotionRank_CompleteOnlyAfterChoice() {
+        Board board = new Board();
+        board.movePiece(new Location(4, 6), new Location(4, 1));
+        board.movePiece(new Location(0, 0), new Location(5, 0));
+        TurnCountingGame game = new TurnCountingGame(board);
+        BoardController controller = new BoardController(game);
+        Location from = new Location(4, 1);
+        Location to = new Location(5, 0);
+        assertPiece(controller.getBoardSnapshot()[0][5], PieceType.ROOK, PieceColor.BLACK);
+        final int beforeCount = countPieces(controller.getBoardSnapshot());
+        controller.handleSquareClick(from);
+        assertTrue(controller.getHighlightedSquares().contains(to));
+
+        controller.handleSquareClick(to);
+
+        Piece[][] pending = controller.getBoardSnapshot();
+        assertNull(pending[1][4]);
+        assertPiece(pending[0][5], PieceType.PAWN, PieceColor.WHITE);
+        assertEquals(beforeCount - 1, countPieces(pending));
+        assertTrue(controller.isPromotionPending());
+        assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+        assertEquals(0, game.getTurnSwitchCount());
+
+        controller.promotePawn(PieceType.BISHOP);
+
+        Piece[][] actual = controller.getBoardSnapshot();
+        assertNull(actual[1][4]);
+        assertPiece(actual[0][5], PieceType.BISHOP, PieceColor.WHITE);
+        assertEquals(beforeCount - 1, countPieces(actual));
+        assertFalse(controller.isPromotionPending());
+        assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+        assertEquals(1, game.getTurnSwitchCount());
+        assertNull(controller.getSelectedSquare());
+        assertEquals(Set.of(), controller.getHighlightedSquares());
+    }
+
     private void assertBoardUnchanged(Piece[][] expected, Piece[][] actual) {
         for (int row = 0; row < expected.length; row++) {
             for (int column = 0; column < expected[row].length; column++) {
@@ -303,6 +341,23 @@ public class BoardControllerPromotionTest {
                 }
             }
         }
+    }
+
+    private int countPieces(Piece[][] snapshot) {
+        int count = 0;
+        for (Piece[] row : snapshot) {
+            for (Piece piece : row) {
+                if (piece != null) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private void assertPiece(Piece actual, PieceType expectedType, PieceColor expectedColor) {
+        assertEquals(expectedType, actual.getType());
+        assertEquals(expectedColor, actual.getColor());
     }
 
     private static final class TurnCountingGame extends Game {
