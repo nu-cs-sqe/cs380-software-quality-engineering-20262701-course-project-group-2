@@ -8,6 +8,8 @@ import java.util.Set;
 
 import static domain.piece.PieceType.KING;
 import static domain.piece.PieceType.PAWN;
+import domain.piece.PieceType;
+import domain.piece.Queen;
 
 public class Game {
     private static final int BOARD_SIZE = 8;
@@ -39,6 +41,10 @@ public class Game {
         }
         int promotionRow = piece.getColor() == PieceColor.WHITE ? 0 : BOARD_SIZE - 1;
         return location.getRow() == promotionRow;
+    }
+
+    public void promotePawn(Location location, PieceType promotionType) {
+        board.replacePiece(location, new Queen(PieceColor.WHITE));
     }
 
     public void movePiece(Location from, Location to) {

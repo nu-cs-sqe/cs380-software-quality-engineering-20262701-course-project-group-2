@@ -1,0 +1,49 @@
+package domain.game;
+
+import domain.Board;
+import domain.Game;
+import domain.Location;
+import domain.piece.Pawn;
+import domain.piece.Piece;
+import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import domain.piece.Queen;
+import org.easymock.Capture;
+import org.junit.jupiter.api.Test;
+
+import static org.easymock.EasyMock.capture;
+import static org.easymock.EasyMock.createMock;
+import static org.easymock.EasyMock.eq;
+import static org.easymock.EasyMock.expect;
+import static org.easymock.EasyMock.expectLastCall;
+import static org.easymock.EasyMock.newCapture;
+import static org.easymock.EasyMock.replay;
+import static org.easymock.EasyMock.verify;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class GamePromotionTest {
+
+    // PPG13
+    @Test
+    public void PromotePawn_WhitePawnToQueen_ReplaceWithSameColor() {
+        Piece[][] snapshot = new Piece[8][8];
+        snapshot[0][4] = new Pawn(PieceColor.WHITE);
+        Board board = createMock(Board.class);
+        expect(board.getSnapshot()).andReturn(snapshot).anyTimes();
+        Location location = new Location(4, 0);
+        Capture<Piece> replacement = newCapture();
+        board.replacePiece(eq(location), capture(replacement));
+        expectLastCall().once();
+        replay(board);
+        Game game = new Game(board);
+
+        game.promotePawn(location, PieceType.QUEEN);
+
+        Piece actual = replacement.getValue();
+        assertEquals(Queen.class, actual.getClass());
+        assertEquals(PieceType.QUEEN, actual.getType());
+        assertEquals(PieceColor.WHITE, actual.getColor());
+        assertEquals(PieceColor.WHITE, game.getCurrentTurn());
+        verify(board);
+    }
+}

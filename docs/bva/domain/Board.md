@@ -50,7 +50,7 @@
 
 ---
 
-## Method under test (planned): `replacePiece(Location location, Piece replacement)`
+## Method under test: `replacePiece(Location location, Piece replacement)`
 
 **Purpose / use:** Performs an approved pawn replacement.
 
