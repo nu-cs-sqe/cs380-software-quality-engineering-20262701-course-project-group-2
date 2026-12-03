@@ -274,4 +274,25 @@ public class GamePromotionTest {
         assertEquals(PieceColor.WHITE, game.getCurrentTurn());
         verify(board);
     }
+
+    // PPG24
+    @Test
+    public void PromotePawn_NonPawn_RejectWithoutMutation() {
+        Piece[][] snapshot = new Piece[8][8];
+        Rook rook = new Rook(PieceColor.WHITE);
+        snapshot[0][4] = rook;
+        Board board = createMock(Board.class);
+        expect(board.getSnapshot()).andReturn(snapshot).anyTimes();
+        replay(board);
+        Game game = new Game(board);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> game.promotePawn(new Location(4, 0), PieceType.QUEEN)
+        );
+
+        assertSame(rook, snapshot[0][4]);
+        assertEquals(PieceColor.WHITE, game.getCurrentTurn());
+        verify(board);
+    }
 }
