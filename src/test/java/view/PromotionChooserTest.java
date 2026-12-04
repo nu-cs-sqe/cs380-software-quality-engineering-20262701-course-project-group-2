@@ -8,7 +8,12 @@ import java.awt.Image;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
-import java.util.*;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.Icon;
@@ -175,7 +180,8 @@ public class PromotionChooserTest {
             assertEquals(64, icon.getIconHeight());
             assertEquals(SwingConstants.CENTER, button.getHorizontalTextPosition());
             assertEquals(SwingConstants.BOTTOM, button.getVerticalTextPosition());
-            ImageIcon expected = new ImageIcon(Objects.requireNonNull(getClass().getResource(expectedImages.get(type))));
+            ImageIcon expected = new ImageIcon(
+                    Objects.requireNonNull(getClass().getResource(expectedImages.get(type))));
             expected.setImage(expected.getImage().getScaledInstance(64, 64, Image.SCALE_SMOOTH));
             assertArrayEquals(iconPixels(expected), iconPixels(icon), type + " icon");
         }

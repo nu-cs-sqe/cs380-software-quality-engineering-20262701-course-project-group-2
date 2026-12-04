@@ -35,6 +35,7 @@ public final class BoardView extends JPanel {
     private static final int MOVE_INDICATOR_DIAMETER = TILE_SIZE / 4;
     private static final int MOVE_INDICATOR_OFFSET = (TILE_SIZE - MOVE_INDICATOR_DIAMETER) / 2;
     private static final Color CHECK_GLOW_COLOR = new Color(235, 45, 55);
+    private static final Color CHECK_GLOW_TRANSPARENT_COLOR = new Color(235, 45, 55, 0);
     private static final int CHECK_PULSE_DELAY = 50;
     private static final float MIN_CHECK_ALPHA = 0.35f;
     private static final float MAX_CHECK_ALPHA = 0.85f;
@@ -111,7 +112,7 @@ public final class BoardView extends JPanel {
                     x + TILE_SIZE / 2.0f, y + TILE_SIZE / 2.0f, TILE_SIZE * CHECK_GLOW_RADIUS_SCALE,
                     new float[] {0.0f, CHECK_GLOW_FADE_START, 1.0f},
                     new Color[] {CHECK_GLOW_COLOR, CHECK_GLOW_COLOR,
-                            new Color(235, 45, 55, 0)}));
+                            CHECK_GLOW_TRANSPARENT_COLOR}));
             glow.fillRect(x, y, TILE_SIZE, TILE_SIZE);
         } finally {
             glow.dispose();

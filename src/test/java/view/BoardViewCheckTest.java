@@ -17,15 +17,16 @@ public class BoardViewCheckTest {
     public void Render_WhiteKingInCheck_ShowGlowAndClearWhenSafe() {
         Board board = new Board();
         board.movePiece(new Location(4, 6), new Location(4, 4));
-        BoardView view = new BoardView(new BoardController(new Game(board)));
+        Game game = new Game(board);
+        BoardView view = new BoardView(new BoardController(game));
         view.setSize(view.getPreferredSize());
-        int before = pixelAtKingCorner(view, 4, 7);
+        int before = pixelAtKingCorner(view, 7);
 
-        board.movePiece(new Location(0, 0), new Location(4, 5));
-        int duringCheck = pixelAtKingCorner(view, 4, 7);
+        game.movePiece(new Location(0, 0), new Location(4, 5));
+        int duringCheck = pixelAtKingCorner(view, 7);
 
-        board.movePiece(new Location(4, 5), new Location(0, 5));
-        int after = pixelAtKingCorner(view, 4, 7);
+        game.movePiece(new Location(4, 5), new Location(0, 5));
+        int after = pixelAtKingCorner(view, 7);
 
         assertNotEquals(before, duringCheck);
         assertEquals(before, after);
@@ -39,16 +40,16 @@ public class BoardViewCheckTest {
         game.switchTurn();
         BoardView view = new BoardView(new BoardController(game));
         view.setSize(view.getPreferredSize());
-        int blackKingBefore = pixelAtKingCorner(view, 4, 0);
-        int whiteKingBefore = pixelAtKingCorner(view, 4, 7);
+        int blackKingBefore = pixelAtKingCorner(view, 0);
+        int whiteKingBefore = pixelAtKingCorner(view, 7);
 
-        board.movePiece(new Location(0, 7), new Location(4, 2));
+        game.movePiece(new Location(0, 7), new Location(4, 2));
 
-        assertNotEquals(blackKingBefore, pixelAtKingCorner(view, 4, 0));
-        assertEquals(whiteKingBefore, pixelAtKingCorner(view, 4, 7));
+        assertNotEquals(blackKingBefore, pixelAtKingCorner(view, 0));
+        assertEquals(whiteKingBefore, pixelAtKingCorner(view, 7));
     }
 
-    private int pixelAtKingCorner(BoardView view, int column, int row) {
+    private int pixelAtKingCorner(BoardView view, int row) {
         BufferedImage image = new BufferedImage(
                 view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
@@ -58,6 +59,6 @@ public class BoardViewCheckTest {
             graphics.dispose();
         }
         int size = view.getPreferredSize().width / 8;
-        return image.getRGB(column * size + 12, row * size + 12);
+        return image.getRGB(4 * size + 12, row * size + 12);
     }
 }

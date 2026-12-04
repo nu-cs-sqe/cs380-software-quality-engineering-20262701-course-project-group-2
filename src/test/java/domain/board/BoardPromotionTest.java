@@ -2,7 +2,11 @@ package domain.board;
 
 import domain.Board;
 import domain.Location;
-import domain.piece.*;
+import domain.piece.Piece;
+import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import domain.piece.Queen;
+import domain.piece.Rook;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

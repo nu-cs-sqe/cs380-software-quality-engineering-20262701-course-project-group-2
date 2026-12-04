@@ -5,10 +5,6 @@ import domain.Game;
 import domain.Location;
 import domain.piece.Piece;
 
-import static org.easymock.EasyMock.createMock;
-import static org.easymock.EasyMock.expect;
-import static org.easymock.EasyMock.replay;
-
 final class GameHelpers {
     private GameHelpers() {
     }
@@ -34,9 +30,12 @@ final class GameHelpers {
     }
 
     static Game gameOn(Piece[][] boardState) {
-        Board board = createMock(Board.class);
-        expect(board.getSnapshot()).andReturn(boardState).anyTimes();
-        replay(board);
+        Board board = new Board();
+        for (int row = 0; row < boardState.length; row++) {
+            for (int column = 0; column < boardState[row].length; column++) {
+                board.replacePiece(new Location(column, row), boardState[row][column]);
+            }
+        }
         return new Game(board);
     }
 

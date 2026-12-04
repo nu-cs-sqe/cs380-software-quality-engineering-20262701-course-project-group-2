@@ -3,13 +3,24 @@ package controller;
 import domain.Board;
 import domain.Game;
 import domain.Location;
-import domain.piece.*;
+import domain.piece.Bishop;
+import domain.piece.King;
+import domain.piece.Pawn;
+import domain.piece.Piece;
+import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import domain.piece.Rook;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-import java.util.Set;
-
-import static org.easymock.EasyMock.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.easymock.EasyMock.createMock;
+import static org.easymock.EasyMock.replay;
+import static org.easymock.EasyMock.verify;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class BoardControllerPromotionTest {
 
@@ -339,9 +350,12 @@ public class BoardControllerPromotionTest {
         for (int row = 0; row < expected.length; row++) {
             snapshot[row] = expected[row].clone();
         }
-        Board board = createMock(Board.class);
-        expect(board.getSnapshot()).andReturn(snapshot).anyTimes();
-        replay(board);
+        Board board = new Board();
+        for (int row = 0; row < snapshot.length; row++) {
+            for (int column = 0; column < snapshot[row].length; column++) {
+                board.replacePiece(new Location(column, row), snapshot[row][column]);
+            }
+        }
         TurnCountingGame game = new TurnCountingGame(board);
         Location from = new Location(4, 1);
         Location to = new Location(5, 0);
@@ -360,7 +374,6 @@ public class BoardControllerPromotionTest {
         assertEquals(0, game.getTurnSwitchCount());
         assertNull(controller.getSelectedSquare());
         assertEquals(Set.of(), controller.getHighlightedSquares());
-        verify(board);
     }
 
     private void assertBoardUnchanged(Piece[][] expected, Piece[][] actual) {

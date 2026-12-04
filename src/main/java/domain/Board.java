@@ -34,6 +34,10 @@ public class Board {
         initializeBoard();
     }
 
+    public Board(Board other) {
+        pieces = other.getSnapshot();
+    }
+
     private void initializeBoard() {
         initializePieces(BLACK, BLACK_PIECE_ROW, BLACK_PAWN_ROW);
         initializePieces(WHITE, WHITE_PIECE_ROW, WHITE_PAWN_ROW);

@@ -1,15 +1,18 @@
 package domain;
 
+import domain.piece.Bishop;
+import domain.piece.Knight;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import domain.piece.Queen;
+import domain.piece.Rook;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
 import static domain.piece.PieceType.KING;
 import static domain.piece.PieceType.PAWN;
-import domain.piece.PieceType;
-import domain.piece.*;
 
 public class Game {
     private static final int BOARD_SIZE = 8;
@@ -22,7 +25,7 @@ public class Game {
     }
 
     public Game(Board board) {
-        this.board = board;
+        this.board = new Board(board);
         currentTurn = PieceColor.WHITE;
     }
 
