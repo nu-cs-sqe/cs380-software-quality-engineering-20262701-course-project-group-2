@@ -3,10 +3,11 @@ package controller;
 import domain.Board;
 import domain.Game;
 import domain.Location;
+import domain.piece.PieceColor;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.easymock.EasyMock.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class BoardControllerCheckTest {
 
@@ -37,5 +38,23 @@ public class BoardControllerCheckTest {
         BoardController controller = new BoardController(game);
 
         assertEquals(new Location(4, 0), controller.getCheckedKingLocation());
+    }
+
+    @Test
+    public void GetCheckedKingLocation_CheckReportedButKingMissing_ThrowException() {
+        Board board = new Board();
+        board.replacePiece(new Location(4, 7), null);
+        Game game = createMock(Game.class);
+        expect(game.getCurrentTurn()).andReturn(PieceColor.WHITE);
+        expect(game.isInCheck(PieceColor.WHITE)).andReturn(true);
+        expect(game.getBoardSnapshot()).andReturn(board.getSnapshot());
+        replay(game);
+        BoardController controller = new BoardController(game);
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class, controller::getCheckedKingLocation);
+
+        assertEquals("Checked king not found", exception.getMessage());
+        verify(game);
     }
 }
