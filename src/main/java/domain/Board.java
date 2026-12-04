@@ -34,6 +34,10 @@ public class Board {
         initializeBoard();
     }
 
+    public Board(Board other) {
+        pieces = other.getSnapshot();
+    }
+
     private void initializeBoard() {
         initializePieces(BLACK, BLACK_PIECE_ROW, BLACK_PAWN_ROW);
         initializePieces(WHITE, WHITE_PIECE_ROW, WHITE_PAWN_ROW);
@@ -71,5 +75,9 @@ public class Board {
 
         pieces[from.getRow()][from.getColumn()] = null;
         pieces[to.getRow()][to.getColumn()] = movingPiece;
+    }
+
+    public void replacePiece(Location location, Piece replacement) {
+        pieces[location.getRow()][location.getColumn()] = replacement;
     }
 }

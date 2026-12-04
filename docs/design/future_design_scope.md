@@ -1,17 +1,14 @@
 # Deferred / Future Design Scope
 
-The items below appeared in earlier planning documents or are required for full chess behavior. They are **not current methods**, **not active BVA targets**, and must not be implemented incidentally while finishing basic Move Piece.
+The items below are not yet implemented.
 
-## King safety and end-of-game behavior
+## End-of-game behavior
 
 Potential capabilities:
 
-- determine whether a color is in check;
-- filter board-aware moves that leave the moving player's king in check;
-- determine checkmate;
 - expose a winner after a game-ending condition.
 
-Candidate APIs such as `isInCheck`, `isCheckmate`, `getPlayableMoves`, or `getWinner` must be redesigned and accepted before BVA/TDD begins. In particular, the project should settle whether `getLegalMoves` itself becomes fully legal or whether a separate method remains.
+A candidate `getWinner` API requires a defined game-ending state.
 
 ## Special chess moves
 
@@ -31,10 +28,6 @@ Earlier documents proposed `getPieceAt`, `getValidMovesByPiece`, and `findKing`.
 
 ## UI synchronization
 
-Deferred but directly relevant after basic movement works:
+Planned:
 
-- draw selection from `BoardController.getSelectedSquare()`;
-- draw `getHighlightedSquares()`;
-- repaint after controller state changes;
-- update the current-player label after a turn switch;
 - display a winner when winner behavior exists.

@@ -1,6 +1,6 @@
 # BVA Analysis: `Piece`
 
-`getType()` and `getColor()` are simple immutable-field getters. Their WHITE/BLACK and type values are already asserted throughout the concrete piece tests; no separate BVA table is required.
+`getType()` returns the stored `PieceType`; `getColor()` returns the stored `PieceColor`.
 
 `makeCopy()` is abstract and is documented in each concrete piece file.
 

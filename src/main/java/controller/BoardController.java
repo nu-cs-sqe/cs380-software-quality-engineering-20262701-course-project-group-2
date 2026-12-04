@@ -4,6 +4,7 @@ import domain.Game;
 import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
 import java.util.Set;
 
 public class BoardController {
@@ -11,6 +12,7 @@ public class BoardController {
 
     private final Game game;
     private Location selectedSquare;
+    private Location pendingPromotionSquare;
     private Set<Location> highlightedSquares = Set.of();
 
     public BoardController(Game game) {
@@ -25,6 +27,24 @@ public class BoardController {
         return game.getCurrentTurn();
     }
 
+    public Location getCheckedKingLocation() {
+        PieceColor color = game.getCurrentTurn();
+        if (!game.isInCheck(color)) {
+            return null;
+        }
+        Piece[][] snapshot = game.getBoardSnapshot();
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                Piece piece = snapshot[row][column];
+                if (piece != null && piece.getType() == PieceType.KING
+                        && piece.getColor() == color) {
+                    return new Location(column, row);
+                }
+            }
+        }
+        throw new IllegalStateException("Checked king not found");
+    }
+
     public Location getSelectedSquare() {
         return selectedSquare;
     }
@@ -33,8 +53,12 @@ public class BoardController {
         return highlightedSquares;
     }
 
+    public boolean isPromotionPending() {
+        return pendingPromotionSquare != null;
+    }
+
     public void handleSquareClick(Location location) {
-        if (!isInsideBoard(location)) {
+        if (isPromotionPending() || !isInsideBoard(location)) {
             return;
         }
         if (highlightedSquares.contains(location)) {
@@ -46,6 +70,15 @@ public class BoardController {
         }
     }
 
+    public void promotePawn(PieceType promotionType) {
+        if (!isPromotionPending()) {
+            throw new IllegalStateException("No pawn is pending promotion");
+        }
+        game.promotePawn(pendingPromotionSquare, promotionType);
+        pendingPromotionSquare = null;
+        game.switchTurn();
+    }
+
     private boolean isInsideBoard(Location location) {
         int column = location.getColumn();
         int row = location.getRow();
@@ -54,7 +87,11 @@ public class BoardController {
 
     private void moveSelectedPieceTo(Location destination) {
         game.movePiece(selectedSquare, destination);
-        game.switchTurn();
+        if (game.isPromotionRequired(destination)) {
+            pendingPromotionSquare = destination;
+        } else {
+            game.switchTurn();
+        }
         deselect();
     }
 

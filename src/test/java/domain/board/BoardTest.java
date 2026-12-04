@@ -1,5 +1,7 @@
-package domain;
+package domain.board;
 
+import domain.Board;
+import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;

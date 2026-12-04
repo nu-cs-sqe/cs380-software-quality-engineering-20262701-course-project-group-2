@@ -8,9 +8,6 @@ import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import org.junit.jupiter.api.Test;
 
-import static org.easymock.EasyMock.createMock;
-import static org.easymock.EasyMock.replay;
-import static org.easymock.EasyMock.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -49,23 +46,36 @@ public class GameTest {
 
     // G2
     @Test
-    public void MovePiece_ApprovedMove_DelegateToBoardAndKeepTurn() {
-        Board board = createMock(Board.class);
+    public void MovePiece_ApprovedMove_UpdateGameBoardAndKeepTurn() {
+        Board board = new Board();
         Location from = new Location(4, 6);
         Location to = new Location(4, 4);
-
-        board.movePiece(from, to);
-        replay(board);
-
         Game game = new Game(board);
 
         game.movePiece(from, to);
 
-        PieceColor expectedTurn = PieceColor.WHITE;
-        PieceColor actualTurn = game.getCurrentTurn();
+        Piece[][] snapshot = game.getBoardSnapshot();
+        assertNull(snapshot[6][4]);
+        assertEquals(PieceType.PAWN, snapshot[4][4].getType());
+        assertEquals(PieceColor.WHITE, game.getCurrentTurn());
+    }
 
-        assertEquals(expectedTurn, actualTurn);
-        verify(board);
+    @Test
+    public void Constructor_ExternalBoardChanges_DoNotChangeGame() {
+        Board board = new Board();
+        Game game = new Game(board);
+        Location from = new Location(4, 6);
+        Location to = new Location(4, 4);
+
+        board.movePiece(from, to);
+
+        Piece[][] snapshot = game.getBoardSnapshot();
+        assertNotNull(snapshot[6][4]);
+        assertNull(snapshot[4][4]);
+
+        game.movePiece(from, to);
+        assertNotNull(board.getSnapshot()[4][4]);
+        assertNull(game.getBoardSnapshot()[6][4]);
     }
 
     // G3

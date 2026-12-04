@@ -1,7 +1,12 @@
 package domain;
 
+import domain.piece.Bishop;
+import domain.piece.Knight;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import domain.piece.Queen;
+import domain.piece.Rook;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -20,7 +25,7 @@ public class Game {
     }
 
     public Game(Board board) {
-        this.board = board;
+        this.board = new Board(board);
         currentTurn = PieceColor.WHITE;
     }
 
@@ -30,6 +35,40 @@ public class Game {
 
     public Piece[][] getBoardSnapshot() {
         return board.getSnapshot();
+    }
+
+    public boolean isPromotionRequired(Location location) {
+        Piece piece = pieceAt(board.getSnapshot(), location);
+        if (piece == null || piece.getType() != PAWN) {
+            return false;
+        }
+        int promotionRow = piece.getColor() == PieceColor.WHITE ? 0 : BOARD_SIZE - 1;
+        return location.getRow() == promotionRow;
+    }
+
+    public void promotePawn(Location location, PieceType promotionType) {
+        if (!isPromotionRequired(location)) {
+            throw new IllegalStateException("No pawn eligible for promotion at this location");
+        }
+        PieceColor color = pieceAt(board.getSnapshot(), location).getColor();
+        Piece replacement;
+        switch (promotionType) {
+            case ROOK:
+                replacement = new Rook(color);
+                break;
+            case BISHOP:
+                replacement = new Bishop(color);
+                break;
+            case KNIGHT:
+                replacement = new Knight(color);
+                break;
+            case QUEEN:
+                replacement = new Queen(color);
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid promotion piece: " + promotionType);
+        }
+        board.replacePiece(location, replacement);
     }
 
     public void movePiece(Location from, Location to) {
