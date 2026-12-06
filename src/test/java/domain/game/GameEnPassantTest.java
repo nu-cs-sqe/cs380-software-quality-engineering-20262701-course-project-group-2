@@ -386,4 +386,24 @@ public class GameEnPassantTest {
         game.movePiece(from, to);
         assertFalse(game.isInCheck(PieceColor.BLACK));
     }
+
+    // GEP5
+    @Test
+    public void EnPassant_WhiteOnAFile_OnlyInBoundsCapture() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(0, 3, new Pawn(PieceColor.WHITE)),
+                square(1, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(1, 1), new Location(1, 3));
+        game.switchTurn();
+        Location from = new Location(0, 3);
+        Set<Location> moves = game.getPlayableMoves(game.getLegalMoves(from), from);
+        assertTrue(moves.contains(new Location(1, 2)));
+        for (Location move : moves) {
+            assertTrue(move.getColumn() >= 0 && move.getColumn() < 8);
+        }
+    }
 }
