@@ -2,6 +2,8 @@ package view;
 
 import domain.GameResult;
 import java.util.Locale;
+import javax.swing.JButton;
+import javax.swing.JLabel;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +17,7 @@ public class GameOverDialogTest {
                 Locale.ENGLISH, "Alice", "Bob", GameResult.WHITE_WINS);
 
         String expected = "Checkmate! Alice (White) wins.";
-        Object actual = dialog.getMessage();
+        Object actual = ((JLabel) dialog.getMessage()).getText();
 
         assertEquals(expected, actual);
     }
@@ -26,7 +28,7 @@ public class GameOverDialogTest {
                 Locale.ENGLISH, "Alice", "Bob", GameResult.BLACK_WINS);
 
         String expected = "Checkmate! Bob (Black) wins.";
-        Object actual = dialog.getMessage();
+        Object actual = ((JLabel) dialog.getMessage()).getText();
 
         assertEquals(expected, actual);
     }
@@ -37,7 +39,7 @@ public class GameOverDialogTest {
                 Locale.forLanguageTag("es"), "Alice", "Bob", GameResult.WHITE_WINS);
 
         String expected = "¡Jaque mate! Alice (Blanco) gana.";
-        Object actual = dialog.getMessage();
+        Object actual = ((JLabel) dialog.getMessage()).getText();
 
         assertEquals(expected, actual);
     }
@@ -48,7 +50,7 @@ public class GameOverDialogTest {
                 Locale.FRENCH, "Alice", "Bob", GameResult.BLACK_WINS);
 
         String expected = "Échec et mat ! Bob (Noir) gagne.";
-        Object actual = dialog.getMessage();
+        Object actual = ((JLabel) dialog.getMessage()).getText();
 
         assertEquals(expected, actual);
     }
@@ -57,5 +59,57 @@ public class GameOverDialogTest {
     public void GameOverDialog_GameInProgress_ThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> new GameOverDialog(
                 Locale.ENGLISH, "Alice", "Bob", GameResult.IN_PROGRESS));
+    }
+    @Test
+    public void GameOverDialog_EnglishOptions_ShowNewGameAndExit() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.WHITE_WINS);
+        JButton newGame = (JButton) dialog.getOptions()[0];
+        JButton exitGame = (JButton) dialog.getOptions()[1];
+
+        assertEquals("New Game", newGame.getText());
+        assertEquals("Exit Game", exitGame.getText());
+    }
+
+    @Test
+    public void GameOverDialog_SpanishOptions_UseSpanishText() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.forLanguageTag("es"), "Alice", "Bob", GameResult.WHITE_WINS);
+        JButton newGame = (JButton) dialog.getOptions()[0];
+        JButton exitGame = (JButton) dialog.getOptions()[1];
+
+        assertEquals("Nueva partida", newGame.getText());
+        assertEquals("Salir del juego", exitGame.getText());
+    }
+
+    @Test
+    public void GameOverDialog_FrenchOptions_UseFrenchText() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.FRENCH, "Alice", "Bob", GameResult.BLACK_WINS);
+        JButton newGame = (JButton) dialog.getOptions()[0];
+        JButton exitGame = (JButton) dialog.getOptions()[1];
+
+        assertEquals("Nouvelle partie", newGame.getText());
+        assertEquals("Quitter le jeu", exitGame.getText());
+    }
+
+    @Test
+    public void GameOverDialog_NewGameButton_RecordsNewGameChoice() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.WHITE_WINS);
+
+        ((JButton) dialog.getOptions()[0]).doClick();
+
+        assertEquals("newGame", dialog.getValue());
+    }
+
+    @Test
+    public void GameOverDialog_ExitButton_RecordsExitChoice() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.WHITE_WINS);
+
+        ((JButton) dialog.getOptions()[1]).doClick();
+
+        assertEquals("exitGame", dialog.getValue());
     }
 }
