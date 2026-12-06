@@ -89,3 +89,11 @@ These cases use a real Game and Board. They are intentionally separate from C5/C
 | PPC11<br><sub>MoveOrdinaryPawn_SwitchTurnWithoutPendingPromotion</sub>        | `handleSquareClick()`; `isPromotionPending()` (planned)   | Ordinary approved pawn move below the final rank                                                                                                | Existing movement/turn/selection behavior remains; pending false                                                 | :white_check_mark: |
 | PPC12<br><sub>CaptureOnPromotionRank_CompleteOnlyAfterChoice</sub>            | `handleSquareClick()`; `promotePawn(PieceType)` (planned) | WHITE pawn (4,1) captures BLACK ROOK (5,0) on the final row, then chooses BISHOP                                                                | Before choice, turn WHITE and pending; after choice WHITE BISHOP, turn BLACK; exactly one captured piece removed | :white_check_mark: |
 | PPC13<br><sub>ClickSelfCheckingPromotionDestination_DoNotStartPromotion</sub> | `handleSquareClick()`                                     | Otherwise empty board: pinned WHITE pawn (4,1), WHITE king (4,7), BLACK rook (4,0), BLACK bishop (5,0), BLACK king (7,0); attempt capture (5,0) | Self-checking destination is not highlighted; no mutation, turn change, or pending promotion                     | :white_check_mark: |
+
+## Method under test: `getResult()`
+
+**Purpose / use:** Lets `BoardView` ask whether the game is over without holding the `Game`.
+
+| Test Case ID                                                      | Method(s) under test | State of the System                                  | Expected Output                              | Implemented?       |
+|-------------------------------------------------------------------|----------------------|------------------------------------------------------|----------------------------------------------|--------------------|
+| GRC1<br><sub>GetResult_GameReportsBlackWins_ReturnBlackWins</sub> | `getResult()`        | Mock `Game` whose `getResult()` returns `BLACK_WINS` | `BLACK_WINS`; `Game.getResult()` called once | :white_check_mark:    |

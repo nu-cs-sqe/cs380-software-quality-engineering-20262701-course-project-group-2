@@ -227,3 +227,24 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 | PPG32<br><sub>PromotePawn_ExistingWhiteQueen_AllowAnotherQueen</sub>             | `promotePawn(Location, PieceType)`                                                                     | Standard Board; move BLACK king `(4,0) -> (5,2)` and WHITE pawn `(4,6) -> (4,0)`; the original WHITE queen remains `(3,7)`; promote `(4,0)` to QUEEN                                                       | Both `(3,7)` and `(4,0)` contain WHITE QUEENs; the original queen is unchanged                                                                                             | :white_checkmark: |
 | PPG33<br><sub>GetPlayableMoves_PromotionWouldExposeKing_ExcludeDestination</sub> | `getLegalMoves(Location)`, `getPlayableMoves(Set, Location)`                                           | Synthetic position: WHITE king `(0,1)`, WHITE pawn `(3,1)`, BLACK rook `(7,1)`, BLACK king `(7,7)`; query `getPlayableMoves(getLegalMoves((3,1)), (3,1))`                                                  | `getLegalMoves` contains `(3,0)`, but playable moves are `{}` because moving the pawn exposes the WHITE king to the rook                                                   | :white_checkmark: |
 | PPG34<br><sub>GetPlayableMoves_PromotionBlocksCheck_IncludeDestination</sub>     | `getLegalMoves(Location)`, `getPlayableMoves(Set, Location)`                                           | Synthetic position: WHITE king `(0,0)`, WHITE pawn `(3,1)`, BLACK rook `(7,0)`, BLACK king `(7,7)`; query playable moves for `(3,1)`                                                                       | WHITE initially is in check; playable moves include exactly `{(3,0)}`, where the pawn can interpose before promotion is completed                                          | :white_checkmark: |
+
+---
+
+## Method under test: `getResult()`
+
+**Purpose / use:** Tells the controller and view whether the game is still being played or how it ended.
+
+**Expected behavior:**
+
+- the player to move is checkmated → the other color wins (`WHITE_WINS` / `BLACK_WINS`);
+- otherwise → `IN_PROGRESS`.
+
+**Inputs:** current state of the board and the current turn
+
+**Output:** `GameResult`
+
+| Test Case ID                                                           | Method(s) under test | State of the System                                                                                                             | Expected Output | Implemented?       |
+|------------------------------------------------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------|-----------------|--------------------|
+| GR1<br><sub>GetResult_NewGame_ReturnInProgress</sub>                   | `getResult()`        | Standard starting board, WHITE to move                                                                                          | `IN_PROGRESS`   | :white_check_mark:             |
+| GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub> | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`    | :white_check_mark:                |
+| GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub> | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`    | :white_check_mark:              |
