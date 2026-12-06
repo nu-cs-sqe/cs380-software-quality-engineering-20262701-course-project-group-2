@@ -225,4 +225,23 @@ public class BoardTest {
         }
         assertEquals(beforeCount - 1, afterCount);
     }
+
+    // BEP2
+    @Test
+    public void RemovePiece_AlreadyEmptySquare_LeavesBoardUnchanged() {
+        Board board = new Board();
+        board.removePiece(new Location(3, 3));
+        board.removePiece(new Location(3, 3));
+        Piece[][] snapshot = board.getSnapshot();
+        assertNull(snapshot[3][3]);
+        int count = 0;
+        for (Piece[] row : snapshot) {
+            for (Piece piece : row) {
+                if (piece != null) {
+                    count++;
+                }
+            }
+        }
+        assertEquals(32, count);
+    }
 }
