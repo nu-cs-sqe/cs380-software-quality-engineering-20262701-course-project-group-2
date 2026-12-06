@@ -218,4 +218,19 @@ public class GameEnPassantTest {
         }
         assertTrue(game.getLegalMoves(from).contains(target));
     }
+
+    // GEP9
+    @Test
+    public void EnPassant_AdjacentOneSquareAdvance_NoCandidate() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 2, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 2), new Location(3, 3));
+        game.switchTurn();
+        assertFalse(game.getLegalMoves(new Location(4, 3)).contains(new Location(3, 2)));
+    }
 }
