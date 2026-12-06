@@ -199,7 +199,7 @@ public class Game {
     }
 
     public boolean isStalemate(PieceColor color) {
-        return true;
+        return !hasPlayableMove(color);
     }
 
     private boolean hasPlayableMove(PieceColor color) {
