@@ -40,4 +40,15 @@ public class GameOverDialogTest {
 
         assertEquals(expected, actual);
     }
+
+    @Test
+    public void GameOverDialog_FrenchBlackWins_ShowFrenchMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.FRENCH, "Alice", "Bob", GameResult.BLACK_WINS);
+
+        String expected = "Échec et mat ! Bob (Noir) gagne.";
+        Object actual = dialog.getMessage();
+
+        assertEquals(expected, actual);
+    }
 }
