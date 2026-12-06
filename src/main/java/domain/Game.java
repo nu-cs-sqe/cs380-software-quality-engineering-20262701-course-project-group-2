@@ -169,6 +169,9 @@ public class Game {
     }
 
     public GameResult getResult() {
+        if (isCheckmate(currentTurn)) {
+            return GameResult.WHITE_WINS;
+        }
         return GameResult.IN_PROGRESS;
     }
 

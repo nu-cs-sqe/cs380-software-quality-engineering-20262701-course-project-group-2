@@ -1,5 +1,6 @@
 package domain;
 
 public enum GameResult {
-    IN_PROGRESS
+    IN_PROGRESS,
+    WHITE_WINS
 }
