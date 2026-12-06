@@ -32,6 +32,19 @@ public class BoardViewGameOverTest {
         assertEquals(expected, reported);
     }
 
+    @Test
+    public void MouseClicked_ClickAfterCheckmate_ReportNothingNew() {
+        List<GameResult> reported = new ArrayList<>();
+        BoardView boardView = boardViewOnBackRankMate(reported);
+        clickSquare(boardView, 0, 5);
+        clickSquare(boardView, 0, 0);
+
+        clickSquare(boardView, 3, 1);
+
+        List<GameResult> expected = List.of(GameResult.WHITE_WINS);
+        assertEquals(expected, reported);
+    }
+
     private BoardView boardViewOnBackRankMate(List<GameResult> reported) {
         Board board = new Board();
         for (int row = 0; row < 8; row++) {

@@ -276,6 +276,10 @@ public final class BoardView extends JPanel {
                 return;
             }
 
+            if (boardController.getResult() != GameResult.IN_PROGRESS) {
+                return;
+            }
+
             PieceColor turnBeforeClick = boardController.getCurrentTurn();
             boolean wasPromotionPending = boardController.isPromotionPending();
             boardController.handleSquareClick(new Location(clickedColumn, clickedRow));
