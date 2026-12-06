@@ -58,6 +58,14 @@ public class GameHistoryFivefoldTest {
         assertTrue(history.isFivefoldRepetition());
     }
 
+    // GHR5
+    @Test
+    public void RecordPosition_SixOccurrences_StillDraw() {
+        GameHistory history = new GameHistory();
+        record(history, "A", SIX_OCCURRENCES);
+        assertTrue(history.isFivefoldRepetition());
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
