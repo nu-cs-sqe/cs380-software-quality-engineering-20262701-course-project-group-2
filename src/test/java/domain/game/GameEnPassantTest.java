@@ -154,4 +154,30 @@ public class GameEnPassantTest {
         game.movePiece(from, to);
         assertFalse(game.isInCheck(PieceColor.WHITE));
     }
+
+    // GEP21
+    @Test
+    public void IsCheckmate_EnPassantOnlyEscape_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 4, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK)),
+                square(3, 0, new Rook(PieceColor.BLACK)),
+                square(3, 5, new Pawn(PieceColor.WHITE)),
+                square(3, 4, new Pawn(PieceColor.WHITE)),
+                square(4, 5, new Pawn(PieceColor.WHITE)),
+                square(5, 5, new Pawn(PieceColor.WHITE)),
+                square(5, 4, new Pawn(PieceColor.WHITE)),
+                square(5, 3, new Pawn(PieceColor.WHITE))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+
+        assertTrue(game.isInCheck(PieceColor.WHITE));
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(new Location(4, 3)),
+                new Location(4, 3)).contains(new Location(3, 2)));
+        assertFalse(game.isCheckmate(PieceColor.WHITE));
+    }
 }

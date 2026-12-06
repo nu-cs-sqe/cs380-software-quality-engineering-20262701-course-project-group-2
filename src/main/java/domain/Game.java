@@ -202,7 +202,7 @@ public class Game {
 
                 Location from = new Location(column, row);
 
-                for (Location to : getLegalMoves(boardSnapshot, from)) {
+                for (Location to : getLegalMovesWithEnPassant(boardSnapshot, from)) {
                     if (!isInCheck(afterMove(boardSnapshot, from, to), color)) {
                         return false;
                     }
