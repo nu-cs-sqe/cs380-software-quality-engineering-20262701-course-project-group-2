@@ -16,9 +16,13 @@ final class GameOverDialog extends JOptionPane {
 
     private static String messageFor(ResourceBundle labels, String whitePlayerName,
                                      String blackPlayerName, GameResult result) {
-        if (result == GameResult.WHITE_WINS) {
-            return MessageFormat.format(labels.getString("whiteWins"), whitePlayerName);
+        switch (result) {
+            case WHITE_WINS:
+                return MessageFormat.format(labels.getString("whiteWins"), whitePlayerName);
+            case BLACK_WINS:
+                return MessageFormat.format(labels.getString("blackWins"), blackPlayerName);
+            default:
+                throw new IllegalArgumentException("Game is not over: " + result);
         }
-        return MessageFormat.format(labels.getString("blackWins"), blackPlayerName);
     }
 }
