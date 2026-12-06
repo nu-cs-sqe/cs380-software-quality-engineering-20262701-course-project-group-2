@@ -1,7 +1,6 @@
 package controller;
 
 import domain.Game;
-import domain.GameResult;
 import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
@@ -26,10 +25,6 @@ public class BoardController {
 
     public PieceColor getCurrentTurn() {
         return game.getCurrentTurn();
-    }
-
-    public GameResult getResult() {
-        return game.getResult();
     }
 
     public Location getCheckedKingLocation() {
