@@ -58,4 +58,16 @@ public class GameHistoryTest {
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
     }
+
+    // GH6
+    @Test
+    public void RecordMove_DifferentNextMove_ExpiresTarget() {
+        GameHistory history = new GameHistory();
+        history.recordMove(PieceType.PAWN, PieceColor.BLACK,
+                new Location(3, 1), new Location(3, 3));
+        history.recordMove(PieceType.KNIGHT, PieceColor.WHITE,
+                new Location(6, 7), new Location(5, 5));
+        assertNull(history.getEnPassantTarget(PieceColor.WHITE));
+        assertNull(history.getEnPassantTarget(PieceColor.BLACK));
+    }
 }
