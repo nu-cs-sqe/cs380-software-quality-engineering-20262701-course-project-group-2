@@ -113,4 +113,24 @@ public class GameEnPassantTest {
         assertNull(board[4][4]);
         assertNull(board[4][3]);
     }
+
+    // GEP19
+    @Test
+    public void EnPassant_ExposesWhiteKingToRook_NotPlayable() {
+        Game game = gameWith(
+                square(7, 3, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(0, 3, new Rook(PieceColor.BLACK)),
+                square(6, 3, new Pawn(PieceColor.WHITE)),
+                square(5, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(5, 1), new Location(5, 3));
+        game.switchTurn();
+        Location from = new Location(6, 3);
+        Location to = new Location(5, 2);
+
+        assertTrue(game.getLegalMoves(from).contains(to));
+        assertFalse(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+    }
 }

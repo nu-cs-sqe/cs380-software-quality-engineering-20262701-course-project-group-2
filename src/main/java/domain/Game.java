@@ -213,7 +213,7 @@ public class Game {
         return true;
     }
 
-    private static Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {
+    private Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {
         Piece[][] movedBoard = new Piece[BOARD_SIZE][];
 
         for (int row = 0; row < BOARD_SIZE; row++) {
@@ -222,6 +222,9 @@ public class Game {
 
         movedBoard[to.getRow()][to.getColumn()] = movedBoard[from.getRow()][from.getColumn()];
         movedBoard[from.getRow()][from.getColumn()] = null;
+        if (isEnPassantMove(boardSnapshot, from, to)) {
+            movedBoard[from.getRow()][to.getColumn()] = null;
+        }
 
         return movedBoard;
     }
