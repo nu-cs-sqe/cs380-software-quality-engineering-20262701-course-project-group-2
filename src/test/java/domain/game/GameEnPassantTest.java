@@ -180,4 +180,42 @@ public class GameEnPassantTest {
                 new Location(4, 3)).contains(new Location(3, 2)));
         assertFalse(game.isCheckmate(PieceColor.WHITE));
     }
+
+    // GEP18
+    @Test
+    public void EnPassant_MoveQueries_DoNotChangeBoardOrHistory() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+        Location from = new Location(4, 3);
+        Location target = new Location(3, 2);
+        Piece[][] before = game.getBoardSnapshot();
+
+        for (int i = 0; i < 3; i++) {
+            assertTrue(game.getLegalMoves(from).contains(target));
+            assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(target));
+            game.isInCheck(PieceColor.WHITE);
+            game.getBoardSnapshot();
+        }
+
+        assertEquals(PieceColor.WHITE, game.getCurrentTurn());
+        Piece[][] after = game.getBoardSnapshot();
+        for (int r = 0; r < 8; r++) {
+            for (int c = 0; c < 8; c++) {
+                if (before[r][c] == null) {
+                    assertNull(after[r][c]);
+                } else {
+                    assertEquals(before[r][c].getType(), after[r][c].getType());
+                    assertEquals(before[r][c].getColor(), after[r][c].getColor());
+                }
+            }
+        }
+        assertTrue(game.getLegalMoves(from).contains(target));
+    }
 }
