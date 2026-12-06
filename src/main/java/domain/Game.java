@@ -22,6 +22,7 @@ public class Game {
     private final Board board;
     private final GameHistory history;
     private PieceColor currentTurn;
+    private boolean movePending;
 
     public Game() {
         this(new Board());
@@ -31,6 +32,7 @@ public class Game {
         this.board = new Board(board);
         history = new GameHistory();
         currentTurn = PieceColor.WHITE;
+        history.recordPosition(positionKey());
     }
 
     public PieceColor getCurrentTurn() {
@@ -87,10 +89,15 @@ public class Game {
             board.removePiece(new Location(to.getColumn(), from.getRow()));
         }
         history.recordMove(movingPiece, from, to);
+        movePending = true;
     }
 
     public void switchTurn() {
         currentTurn = currentTurn == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
+        if (movePending) {
+            history.recordPosition(positionKey());
+            movePending = false;
+        }
     }
 
     public Set<Location> getLegalMoves(Location from) {
@@ -229,6 +236,23 @@ public class Game {
                     : GameResult.WHITE_WINS;
         }
         return GameResult.IN_PROGRESS;
+    }
+
+    private String positionKey() {
+        Piece[][] snapshot = board.getSnapshot();
+        StringBuilder position = new StringBuilder();
+        for (Piece[] row : snapshot) {
+            for (Piece piece : row) {
+                if (piece == null) {
+                    position.append("-;");
+                } else {
+                    position.append(piece.getColor()).append('_')
+                            .append(piece.getType()).append(';');
+                }
+            }
+        }
+        position.append(currentTurn);
+        return position.toString();
     }
 
     private Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {

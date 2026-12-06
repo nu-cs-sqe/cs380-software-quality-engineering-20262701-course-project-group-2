@@ -15,9 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import static domain.game.GameHelpers.gameWith;
 import static domain.game.GameHelpers.square;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GameHistoryFivefoldTest {
     private static final int FOUR_OCCURRENCES = 4;
@@ -87,9 +85,42 @@ public class GameHistoryFivefoldTest {
         assertFalse(history.isFivefoldRepetition());
     }
 
+    // GHR8
+    @Test
+    public void PositionKey_DifferentPieceSquare_DifferentPosition() {
+        Game left = simpleBoard(new Knight(PieceColor.WHITE), 1, 7);
+        Game right = simpleBoard(new Knight(PieceColor.WHITE), 2, 5);
+        assertNotEquals(currentPosition(left), currentPosition(right));
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
+        }
+    }
+
+    private static Game simpleBoard(domain.piece.Piece piece, int column, int row) {
+        return gameWith(square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)), square(column, row, piece));
+    }
+
+    static GameHistory history(Game game) {
+        try {
+            Field field = Game.class.getDeclaredField("history");
+            field.setAccessible(true);
+            return (GameHistory) field.get(game);
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError(exception);
+        }
+    }
+
+    static String currentPosition(Game game) {
+        try {
+            Field field = GameHistory.class.getDeclaredField("currentPosition");
+            field.setAccessible(true);
+            return (String) field.get(history(game));
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError(exception);
         }
     }
 }
