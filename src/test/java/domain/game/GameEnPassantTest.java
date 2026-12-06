@@ -513,4 +513,24 @@ public class GameEnPassantTest {
         assertNull(game.getBoardSnapshot()[3][5]);
         assertTrue(game.isInCheck(PieceColor.BLACK));
     }
+
+    // GEP23
+    @Test
+    public void EnPassant_MoveThenSwitchTurn_ExactlyOnce() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+        game.movePiece(new Location(4, 3), new Location(3, 2));
+        assertEquals(PieceColor.WHITE, game.getCurrentTurn());
+        assertEquals(PieceColor.WHITE, game.getBoardSnapshot()[2][3].getColor());
+        assertNull(game.getBoardSnapshot()[3][3]);
+        game.switchTurn();
+        assertEquals(PieceColor.BLACK, game.getCurrentTurn());
+    }
 }
