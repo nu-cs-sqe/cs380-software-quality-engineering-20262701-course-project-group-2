@@ -91,4 +91,26 @@ public class GameEnPassantTest {
         assertNull(board[4][3]);
         assertNull(board[4][4]);
     }
+
+    // GEP4
+    @Test
+    public void BlackEnPassant_CapturesRight() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(3, 4, new Pawn(PieceColor.BLACK)),
+                square(4, 6, new Pawn(PieceColor.WHITE))
+        );
+        game.movePiece(new Location(4, 6), new Location(4, 4));
+        game.switchTurn();
+        Location from = new Location(3, 4);
+        Location to = new Location(4, 5);
+
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        game.movePiece(from, to);
+        Piece[][] board = game.getBoardSnapshot();
+        assertEquals(PieceColor.BLACK, board[5][4].getColor());
+        assertNull(board[4][4]);
+        assertNull(board[4][3]);
+    }
 }
