@@ -38,4 +38,14 @@ public class GameHistoryTest {
         assertEquals(new Location(3, 2), history.getEnPassantTarget(PieceColor.WHITE));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
     }
+
+    // GH4
+    @Test
+    public void RecordMove_OneSquarePawnAdvance_NoTarget() {
+        GameHistory history = new GameHistory();
+        history.recordMove(PieceType.PAWN, PieceColor.BLACK,
+                new Location(3, 2), new Location(3, 3));
+        assertNull(history.getEnPassantTarget(PieceColor.WHITE));
+        assertNull(history.getEnPassantTarget(PieceColor.BLACK));
+    }
 }
