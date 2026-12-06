@@ -1,0 +1,16 @@
+# Game Over UI Verification Plan
+
+When a move ends the game, a dialog announces the result in the language chosen on the welcome screen. Clicks do not work after.
+
+## Verification cases
+
+| ID   | Scenario                                                                                               | Expected result                                                                              | Status             |
+|------|--------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|--------------------|
+| GOV1 | Build the dialog for `WHITE_WINS` in English, White = Alice, Black = Bob.                              | The message is `Checkmate! Alice (White) wins.`                                              | :x:                |
+| GOV2 | Build the dialog for `BLACK_WINS` in English.                                                          | The message is `Checkmate! Bob (Black) wins.`                                                | :x:                |
+| GOV3 | Build the dialog for `WHITE_WINS` in Spanish.                                                          | The message is `¡Jaque mate! Alice (Blanco) gana.`                                           | :x:                |
+| GOV4 | Build the dialog for `BLACK_WINS` in French.                                                           | The message is `Échec et mat ! Bob (Noir) gagne.`                                            | :x:                |
+| GOV5 | Build the dialog for `IN_PROGRESS`.                                                                    | `IllegalArgumentException`; there is nothing to announce.                                    | :x:                |
+| GOV6 | Back-rank position; White clicks rook `(0,5)`, then `(0,0)` (checkmate).                               | The game-over callback runs once with `WHITE_WINS`.                                          | :x:                |
+| GOV7 | Same checkmate, then a click on black pawn `(3,1)`.                                                    | The callback is not called again.                                                            | :x:                |
+| GOV8 | Manual: start a game and play Fool's mate: `(5,6)→(5,5)`, `(4,1)→(4,3)`, `(6,6)→(6,4)`, `(3,0)→(7,4)`. | A "Game Over" dialog says Player 2 (Black) wins; after closing it, board ignores clicks.     | :x:                |
