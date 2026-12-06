@@ -492,4 +492,25 @@ public class GameEnPassantTest {
         assertEquals(PieceColor.BLACK, game.getBoardSnapshot()[3][3].getColor());
         assertFalse(game.getLegalMoves(new Location(4, 3)).contains(new Location(3, 2)));
     }
+
+    // GEP22
+    @Test
+    public void EnPassant_OpensRookLine_ReportsCheck() {
+        Game game = gameWith(
+                square(6, 7, new King(PieceColor.WHITE)),
+                square(7, 3, new King(PieceColor.BLACK)),
+                square(0, 3, new Rook(PieceColor.WHITE)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(5, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(5, 1), new Location(5, 3));
+        game.switchTurn();
+        assertFalse(game.isInCheck(PieceColor.BLACK));
+
+        game.movePiece(new Location(4, 3), new Location(5, 2));
+
+        assertNull(game.getBoardSnapshot()[3][5]);
+        assertTrue(game.isInCheck(PieceColor.BLACK));
+    }
 }
