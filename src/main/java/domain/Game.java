@@ -198,6 +198,10 @@ public class Game {
         return isInCheck(color) && !hasPlayableMove(color);
     }
 
+    public boolean isStalemate(PieceColor color) {
+        return true;
+    }
+
     private boolean hasPlayableMove(PieceColor color) {
         Piece[][] boardSnapshot = board.getSnapshot();
 

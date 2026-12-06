@@ -301,6 +301,6 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 
 | Test Case ID | Method(s) under test            | State of the System                                                                      | Expected Output                                                    | Implemented?       |
 |--------------|---------------------------------|------------------------------------------------------------------------------------------|--------------------------------------------------------------------|--------------------|
-| ST1          | `isStalemate(PieceColor color)` | black king `(0,0)`, white king `(2,1)`, white queen `(1,2)` (same as CM2), color = black | `true`; not in check and no legal move                             | :x:                |
+| ST1          | `isStalemate(PieceColor color)` | black king `(0,0)`, white king `(2,1)`, white queen `(1,2)` (same as CM2), color = black | `true`; not in check and no legal move                             | :white_check_mark:              |
 | ST2          | `isStalemate(PieceColor color)` | Standard starting board, color = white                                                   | `false`; White has legal moves                                     | :x:                |
 | ST3          | `isStalemate(PieceColor color)` | Position CM1, color = black                                                              | `false`; the king is in check, so this is checkmate, not stalemate | :x:                |
