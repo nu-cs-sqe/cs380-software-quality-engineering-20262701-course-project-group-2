@@ -133,4 +133,25 @@ public class GameEnPassantTest {
         assertTrue(game.getLegalMoves(from).contains(to));
         assertFalse(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
     }
+
+    // GEP20
+    @Test
+    public void EnPassant_RemovesCheckingPawn_Playable() {
+        Game game = gameWith(
+                square(4, 4, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+        Location from = new Location(4, 3);
+        Location to = new Location(3, 2);
+
+        assertTrue(game.isInCheck(PieceColor.WHITE));
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        game.movePiece(from, to);
+        assertFalse(game.isInCheck(PieceColor.WHITE));
+    }
 }
