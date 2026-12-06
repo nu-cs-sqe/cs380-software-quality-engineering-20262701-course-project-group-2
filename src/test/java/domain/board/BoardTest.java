@@ -255,4 +255,15 @@ public class BoardTest {
         assertEquals(PieceType.ROOK, snapshot[0][7].getType());
         assertEquals(PieceType.ROOK, snapshot[7][0].getType());
     }
+
+    // BEP4
+    @Test
+    public void RemovePiece_BottomRightCorner_ClearsWhiteRook() {
+        Board board = new Board();
+        board.removePiece(new Location(7, 7));
+        Piece[][] snapshot = board.getSnapshot();
+        assertNull(snapshot[7][7]);
+        assertEquals(PieceType.ROOK, snapshot[7][0].getType());
+        assertEquals(PieceType.ROOK, snapshot[0][7].getType());
+    }
 }
