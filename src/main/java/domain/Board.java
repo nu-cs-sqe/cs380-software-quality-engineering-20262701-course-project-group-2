@@ -77,6 +77,10 @@ public class Board {
         pieces[to.getRow()][to.getColumn()] = movingPiece;
     }
 
+    public void removePiece(Location location) {
+        pieces[location.getRow()][location.getColumn()] = null;
+    }
+
     public void replacePiece(Location location, Piece replacement) {
         pieces[location.getRow()][location.getColumn()] = replacement;
     }

@@ -191,4 +191,79 @@ public class BoardTest {
         int expectedOccupiedSquares = 31;
         assertEquals(expectedOccupiedSquares, occupiedSquares);
     }
+
+    // BEP1
+    @Test
+    public void RemovePiece_OccupiedPawnSquare_ClearsOnlyTarget() {
+        Board board = new Board();
+        board.movePiece(new Location(3, 1), new Location(3, 3));
+        Piece[][] before = board.getSnapshot();
+
+        board.removePiece(new Location(3, 3));
+
+        Piece[][] after = board.getSnapshot();
+        assertNull(after[3][3]);
+        int beforeCount = 0;
+        int afterCount = 0;
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                if (before[row][column] != null) {
+                    beforeCount++;
+                }
+                if (after[row][column] != null) {
+                    afterCount++;
+                }
+                if (row != 3 || column != 3) {
+                    if (before[row][column] == null) {
+                        assertNull(after[row][column]);
+                    } else {
+                        assertEquals(before[row][column].getType(), after[row][column].getType());
+                        assertEquals(before[row][column].getColor(), after[row][column].getColor());
+                    }
+                }
+            }
+        }
+        assertEquals(beforeCount - 1, afterCount);
+    }
+
+    // BEP2
+    @Test
+    public void RemovePiece_AlreadyEmptySquare_LeavesBoardUnchanged() {
+        Board board = new Board();
+        board.removePiece(new Location(3, 3));
+        board.removePiece(new Location(3, 3));
+        Piece[][] snapshot = board.getSnapshot();
+        assertNull(snapshot[3][3]);
+        int count = 0;
+        for (Piece[] row : snapshot) {
+            for (Piece piece : row) {
+                if (piece != null) {
+                    count++;
+                }
+            }
+        }
+        assertEquals(32, count);
+    }
+
+    // BEP3
+    @Test
+    public void RemovePiece_TopLeftCorner_ClearsBlackRook() {
+        Board board = new Board();
+        board.removePiece(new Location(0, 0));
+        Piece[][] snapshot = board.getSnapshot();
+        assertNull(snapshot[0][0]);
+        assertEquals(PieceType.ROOK, snapshot[0][7].getType());
+        assertEquals(PieceType.ROOK, snapshot[7][0].getType());
+    }
+
+    // BEP4
+    @Test
+    public void RemovePiece_BottomRightCorner_ClearsWhiteRook() {
+        Board board = new Board();
+        board.removePiece(new Location(7, 7));
+        Piece[][] snapshot = board.getSnapshot();
+        assertNull(snapshot[7][7]);
+        assertEquals(PieceType.ROOK, snapshot[7][0].getType());
+        assertEquals(PieceType.ROOK, snapshot[0][7].getType());
+    }
 }

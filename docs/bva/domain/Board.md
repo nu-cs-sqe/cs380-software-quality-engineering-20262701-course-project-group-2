@@ -52,11 +52,11 @@
 
 ## Method under test: `replacePiece(Location location, Piece replacement)`
 
-**Purpose / use:** Performs an approved pawn replacement.
+**Purpose / use:** Performs an approved piece replacement for pawn promotion.
 
-**Inputs:** A non-null, in-board location containing the pawn and a non-null replacement approved by Game.
+**Inputs:** An in-board location and a non-null replacement piece approved by Game.
 
-**Expected behavior:** Stores the supplied piece at the location. The occupied count and other squares remain unchanged. Board does not validate promotion eligibility or piece choice.
+**Expected behavior:** Stores the supplied piece at the location. Other squares remain unchanged. Board does not validate promotion eligibility or piece choice.
 
 | Test Case ID                                                      | Method(s) under test            | State of the System                                                                                                            | Expected Output                                                                                     | Implemented?       |
 |-------------------------------------------------------------------|---------------------------------|--------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|--------------------|
@@ -64,3 +64,18 @@
 | PPB2<br><sub>ReplacePiece_LastSquare_StoreBlackRook</sub>         | `replacePiece(Location, Piece)` | Standard Board; stage a BLACK pawn with raw `movePiece((7,1),(7,7))`; replace it with `new Rook(BLACK)`                        | `getSnapshot()[7][7]` contains a BLACK ROOK                                                         | :white_check_mark: |
 | PPB3<br><sub>ReplacePiece_OccupiedSquare_PreservePieceCount</sub> | `replacePiece(Location, Piece)` | Stage a WHITE pawn at `(0,0)` as in PPB1; count occupied squares before replacing it with a WHITE QUEEN                        | Occupied count is unchanged by replacement (31 before and after in this fixture)                    | :white_check_mark: |
 | PPB4<br><sub>ReplacePiece_OneSquare_PreserveOtherSquares</sub>    | `replacePiece(Location, Piece)` | Standard Board; stage WHITE pawn `(7,6) -> (7,0)`; snapshot before replacement; replace at `(7,0)` with a WHITE QUEEN          | `snapshot[0][7]` contains the replacement; the other 63 squares retain their null/type/color values | :white_check_mark: |
+
+---
+
+## Method under test: `removePiece(Location location)` (planned)
+
+**Purpose / use:** Clears the indicated square, including the pawn captured by en passant. `Game` checks whether the capture is legal; `Board` only removes the piece, without changing turns or other squares.
+
+**Inputs:** An in-board location, whether currently occupied or empty.
+
+| Test Case ID                                                       | Method(s) under test                     | State of the System                                                                         | Expected Output                                                                                  | Implemented?       |
+|--------------------------------------------------------------------|------------------------------------------|---------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|--------------------|
+| BEP1<br><sub>RemovePiece_OccupiedPawnSquare_ClearsOnlyTarget</sub> | `removePiece(Location)`, `getSnapshot()` | BLACK pawn has moved d7 (3,1) to d5 (3,3); snapshot all 64 squares; call `removePiece(d5)`. | d5 is `null`; occupied-square count decreases by one; all other 63 squares are unchanged.        | :white_check_mark: |
+| BEP2<br><sub>RemovePiece_AlreadyEmptySquare_NoOtherChanges</sub>   | `removePiece(Location)`, `getSnapshot()` | Start with empty d5 (3,3); call `removePiece(d5)` once, then again.                         | d5 remains `null`; occupied-square count and all other squares remain unchanged after each call. | :white_check_mark: |
+| BEP3<br><sub>RemovePiece_FirstSquare_ClearsBlackRook</sub>         | `removePiece(Location)`, `getSnapshot()` | Standard Board; BLACK ROOK occupies a8 (0,0); call `removePiece(a8)`.                       | a8 becomes empty; occupied-square count changes from 32 to 31; other 63 squares are unchanged.   | :white_check_mark: |
+| BEP4<br><sub>RemovePiece_LastSquare_ClearsWhiteRook</sub>          | `removePiece(Location)`, `getSnapshot()` | Standard Board; WHITE ROOK occupies h1 (7,7); call `removePiece(h1)`.                       | h1 becomes empty; occupied-square count changes from 32 to 31; other 63 squares are unchanged.   | :white_check_mark: |

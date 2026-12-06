@@ -2,7 +2,6 @@ package view;
 
 import controller.BoardController;
 import domain.Game;
-import domain.GameResult;
 import java.awt.BorderLayout;
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -61,13 +60,8 @@ public class MainView extends JFrame {
         BoardView boardView = new BoardView(
                 boardController,
                 gameStatsView::refreshCurrentPlayer,
-                color -> new PromotionChooser(locale, color).showDialog(this),
-                this::showGameOverDialog
+                color -> new PromotionChooser(locale, color).showDialog(this)
         );
         add(boardView, BorderLayout.CENTER);
-    }
-
-    private void showGameOverDialog(GameResult result) {
-        new GameOverDialog(locale, player1Name, player2Name, result).showDialog(this);
     }
 }
