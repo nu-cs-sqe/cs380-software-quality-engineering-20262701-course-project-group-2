@@ -11,12 +11,12 @@ public class GameHistory {
     private static final int BLACK_PAWN_START_ROW = 1;
     private static final int WHITE_DOUBLE_ADVANCE = -2;
     private static final int BLACK_DOUBLE_ADVANCE = 2;
+    private static final int FIVEFOLD_THRESHOLD = 5;
 
     private Location enPassantTarget;
     private PieceColor eligibleCapturer;
     private final Map<String, Integer> positionCounts = new HashMap<>();
     private String currentPosition;
-    private static final int FIVEFOLD_THRESHOLD = 5;
 
     public void recordMove(Piece piece, Location from, Location to) {
         PieceColor color = piece.getColor();
@@ -37,6 +37,7 @@ public class GameHistory {
     public Location getEnPassantTarget(PieceColor capturingColor) {
         return capturingColor == eligibleCapturer ? enPassantTarget : null;
     }
+
     public void recordPosition(String positionKey) {
         currentPosition = positionKey;
         positionCounts.merge(positionKey, 1, Integer::sum);

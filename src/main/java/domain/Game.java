@@ -251,8 +251,30 @@ public class Game {
                 }
             }
         }
-        position.append(currentTurn);
+        position.append(currentTurn).append(':');
+        Location target = history.getEnPassantTarget(currentTurn);
+        if (target != null && canCaptureEnPassant(snapshot, target)) {
+            position.append(target.getColumn()).append(',').append(target.getRow());
+        }
         return position.toString();
+    }
+
+    private boolean canCaptureEnPassant(Piece[][] snapshot, Location target) {
+        int row = currentTurn == PieceColor.WHITE ? WHITE_EN_PASSANT_ROW : BLACK_EN_PASSANT_ROW;
+        for (int offset = -1; offset <= 1; offset += 2) {
+            int column = target.getColumn() + offset;
+            if (column < 0 || column >= BOARD_SIZE) {
+                continue;
+            }
+            Location from = new Location(column, row);
+            Piece pawn = pieceAt(snapshot, from);
+            if (pawn != null && pawn.getType() == PAWN && pawn.getColor() == currentTurn
+                    && isEnPassantMove(snapshot, from, target)
+                    && !isInCheck(afterMove(snapshot, from, target), currentTurn)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {
