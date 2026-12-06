@@ -93,6 +93,14 @@ public class GameHistoryFivefoldTest {
         assertNotEquals(currentPosition(left), currentPosition(right));
     }
 
+    // GHR9
+    @Test
+    public void PositionKey_DifferentPieceType_DifferentPosition() {
+        Game knight = simpleBoard(new Knight(PieceColor.WHITE), 1, 7);
+        Game rook = simpleBoard(new Rook(PieceColor.WHITE), 1, 7);
+        assertNotEquals(currentPosition(knight), currentPosition(rook));
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
