@@ -33,6 +33,7 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `getPlayableMoves(Set<Location> moves, Location from)` — filters candidate moves that leave the moving player's king in check.
 - `isInCheck(PieceColor color)` — determines whether the specified color's king is attacked.
 - `isCheckmate(PieceColor color)` — determines whether that color is in check with no move that escapes it.
+- `getResult()` — returns `IN_PROGRESS`, or the winner when the player to move is checkmated.
 
 ## `domain.piece.Piece`
 
@@ -53,14 +54,20 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `promotePawn(PieceType promotionType)` — completes the pending replacement, clears pending state, and switches the turn. Rejects requests when no promotion is pending.
 - `getCurrentTurn()` — delegates to Game.
 - `getBoardSnapshot()` — delegates to Game.
+- `getResult()` — delegates to Game.
 
 ## Views
 
 - `WelcomeView` selects the locale, validates player names through shared private checks, and creates `MainView`.
-- `MainView` creates the game views and wires the selected-locale promotion chooser and turn-change callback.
-- `BoardView` draws the board and move indicators; forwards clicks; and completes a newly pending promotion after the player chooses a piece.
+- `MainView` creates the game views and wires the selected-locale promotion chooser, the turn-change callback, and the game-over dialog.
+- `BoardView` draws the board and move indicators, forwards clicks, and completes a newly pending promotion after the player chooses a piece - once the game is over it reports the result through a callback and ignores later clicks.
+- `GameOverDialog` shows the localized game-over message: the winner's name and color, or the kind of draw.
 - `PromotionChooser` shows a required-choice modal dialog with localized labels and the corresponding piece images above them.
 - `GameStatsView` displays player names and the localized current player/color. `refreshCurrentPlayer()` updates the indicator after a turn change.
+
+## `domain.GameResult`
+
+Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, or `BLACK_WINS`.
 
 ## `domain.GameMode`
 

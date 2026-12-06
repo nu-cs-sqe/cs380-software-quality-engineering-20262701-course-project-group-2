@@ -222,7 +222,16 @@ public class Game {
         return true;
     }
 
-    private Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {
+    public GameResult getResult() {
+        if (isCheckmate(currentTurn)) {
+            return currentTurn == PieceColor.WHITE
+                    ? GameResult.BLACK_WINS
+                    : GameResult.WHITE_WINS;
+        }
+        return GameResult.IN_PROGRESS;
+    }
+
+    private static Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {
         Piece[][] movedBoard = new Piece[BOARD_SIZE][];
 
         for (int row = 0; row < BOARD_SIZE; row++) {
