@@ -18,4 +18,14 @@ public class GameHistoryTest {
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
     }
+
+    // GH2
+    @Test
+    public void RecordMove_WhitePawnDoubleAdvance_BlackCanCaptureOnly() {
+        GameHistory history = new GameHistory();
+        history.recordMove(PieceType.PAWN, PieceColor.WHITE,
+                new Location(4, 6), new Location(4, 4));
+        assertEquals(new Location(4, 5), history.getEnPassantTarget(PieceColor.BLACK));
+        assertNull(history.getEnPassantTarget(PieceColor.WHITE));
+    }
 }
