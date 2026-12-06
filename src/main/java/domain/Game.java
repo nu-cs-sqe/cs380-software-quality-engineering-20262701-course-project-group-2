@@ -86,7 +86,7 @@ public class Game {
         if (enPassant) {
             board.removePiece(new Location(to.getColumn(), from.getRow()));
         }
-        history.recordMove(movingPiece.getType(), movingPiece.getColor(), from, to);
+        history.recordMove(movingPiece, from, to);
     }
 
     public void switchTurn() {

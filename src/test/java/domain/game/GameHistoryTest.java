@@ -2,8 +2,9 @@ package domain.game;
 
 import domain.GameHistory;
 import domain.Location;
+import domain.piece.Knight;
+import domain.piece.Pawn;
 import domain.piece.PieceColor;
-import domain.piece.PieceType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,7 +24,7 @@ public class GameHistoryTest {
     @Test
     public void RecordMove_WhitePawnDoubleAdvance_BlackCanCaptureOnly() {
         GameHistory history = new GameHistory();
-        history.recordMove(PieceType.PAWN, PieceColor.WHITE,
+        history.recordMove(new Pawn(PieceColor.WHITE),
                 new Location(4, 6), new Location(4, 4));
         assertEquals(new Location(4, 5), history.getEnPassantTarget(PieceColor.BLACK));
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
@@ -33,7 +34,7 @@ public class GameHistoryTest {
     @Test
     public void RecordMove_BlackPawnDoubleAdvance_WhiteCanCaptureOnly() {
         GameHistory history = new GameHistory();
-        history.recordMove(PieceType.PAWN, PieceColor.BLACK,
+        history.recordMove(new Pawn(PieceColor.BLACK),
                 new Location(3, 1), new Location(3, 3));
         assertEquals(new Location(3, 2), history.getEnPassantTarget(PieceColor.WHITE));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
@@ -43,7 +44,7 @@ public class GameHistoryTest {
     @Test
     public void RecordMove_OneSquarePawnAdvance_NoTarget() {
         GameHistory history = new GameHistory();
-        history.recordMove(PieceType.PAWN, PieceColor.BLACK,
+        history.recordMove(new Pawn(PieceColor.BLACK),
                 new Location(3, 2), new Location(3, 3));
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
@@ -53,7 +54,7 @@ public class GameHistoryTest {
     @Test
     public void RecordMove_KnightTwoRowMove_NoTarget() {
         GameHistory history = new GameHistory();
-        history.recordMove(PieceType.KNIGHT, PieceColor.WHITE,
+        history.recordMove(new Knight(PieceColor.WHITE),
                 new Location(6, 7), new Location(5, 5));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
@@ -63,9 +64,9 @@ public class GameHistoryTest {
     @Test
     public void RecordMove_DifferentNextMove_ExpiresTarget() {
         GameHistory history = new GameHistory();
-        history.recordMove(PieceType.PAWN, PieceColor.BLACK,
+        history.recordMove(new Pawn(PieceColor.BLACK),
                 new Location(3, 1), new Location(3, 3));
-        history.recordMove(PieceType.KNIGHT, PieceColor.WHITE,
+        history.recordMove(new Knight(PieceColor.WHITE),
                 new Location(6, 7), new Location(5, 5));
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
@@ -75,9 +76,9 @@ public class GameHistoryTest {
     @Test
     public void RecordMove_NewPawnJump_ReplacesEarlierTarget() {
         GameHistory history = new GameHistory();
-        history.recordMove(PieceType.PAWN, PieceColor.BLACK,
+        history.recordMove(new Pawn(PieceColor.BLACK),
                 new Location(3, 1), new Location(3, 3));
-        history.recordMove(PieceType.PAWN, PieceColor.WHITE,
+        history.recordMove(new Pawn(PieceColor.WHITE),
                 new Location(4, 6), new Location(4, 4));
         assertEquals(new Location(4, 5), history.getEnPassantTarget(PieceColor.BLACK));
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
@@ -87,7 +88,7 @@ public class GameHistoryTest {
     @Test
     public void RecordMove_DoubleAdvanceOutsideStartRank_NoTarget() {
         GameHistory history = new GameHistory();
-        history.recordMove(PieceType.PAWN, PieceColor.WHITE,
+        history.recordMove(new Pawn(PieceColor.WHITE),
                 new Location(4, 5), new Location(4, 3));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
     }
@@ -96,7 +97,7 @@ public class GameHistoryTest {
     @Test
     public void RecordMove_PawnDiagonalDoubleAdvance_NoTarget() {
         GameHistory history = new GameHistory();
-        history.recordMove(PieceType.PAWN, PieceColor.BLACK,
+        history.recordMove(new Pawn(PieceColor.BLACK),
                 new Location(3, 1), new Location(4, 3));
 
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
@@ -106,7 +107,7 @@ public class GameHistoryTest {
     @Test
     public void RecordMove_PawnFromStartRankSingleAdvance_NoTarget() {
         GameHistory history = new GameHistory();
-        history.recordMove(PieceType.PAWN, PieceColor.WHITE,
+        history.recordMove(new Pawn(PieceColor.WHITE),
                 new Location(4, 6), new Location(4, 5));
 
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));

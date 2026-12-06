@@ -1,5 +1,6 @@
 package domain;
 
+import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 
@@ -12,14 +13,15 @@ public class GameHistory {
     private Location enPassantTarget;
     private PieceColor eligibleCapturer;
 
-    public void recordMove(PieceType piece, PieceColor color, Location from, Location to) {
+    public void recordMove(Piece piece, Location from, Location to) {
+        PieceColor color = piece.getColor();
         enPassantTarget = null;
         eligibleCapturer = null;
         int startRow = color == PieceColor.WHITE
                 ? WHITE_PAWN_START_ROW : BLACK_PAWN_START_ROW;
         int advance = color == PieceColor.WHITE
                 ? WHITE_DOUBLE_ADVANCE : BLACK_DOUBLE_ADVANCE;
-        if (piece == PieceType.PAWN && from.getRow() == startRow
+        if (piece.getType() == PieceType.PAWN && from.getRow() == startRow
                 && from.getColumn() == to.getColumn()
                 && to.getRow() - from.getRow() == advance) {
             enPassantTarget = new Location(from.getColumn(), (from.getRow() + to.getRow()) / 2);
