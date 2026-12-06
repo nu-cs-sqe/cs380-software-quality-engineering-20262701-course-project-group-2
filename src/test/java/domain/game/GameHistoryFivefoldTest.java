@@ -77,6 +77,16 @@ public class GameHistoryFivefoldTest {
         assertTrue(history.isFivefoldRepetition());
     }
 
+    // GHR7
+    @Test
+    public void RecordPosition_SameBoardDifferentTurn_DifferentPosition() {
+        GameHistory history = new GameHistory();
+        record(history, "board:WHITE", FOUR_OCCURRENCES);
+        history.recordPosition("board:BLACK");
+        assertEquals(1, history.getCurrentPositionCount());
+        assertFalse(history.isFivefoldRepetition());
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
