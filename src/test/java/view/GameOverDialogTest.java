@@ -1,0 +1,21 @@
+package view;
+
+import domain.GameResult;
+import java.util.Locale;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class GameOverDialogTest {
+
+    @Test
+    public void GameOverDialog_EnglishWhiteWins_ShowWhiteWinnerMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.WHITE_WINS);
+
+        String expected = "Checkmate! Alice (White) wins.";
+        Object actual = dialog.getMessage();
+
+        assertEquals(expected, actual);
+    }
+}
