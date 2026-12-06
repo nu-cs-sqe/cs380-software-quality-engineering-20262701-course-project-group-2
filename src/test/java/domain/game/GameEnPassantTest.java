@@ -1,0 +1,49 @@
+package domain.game;
+
+import domain.Game;
+import domain.Location;
+import domain.piece.Bishop;
+import domain.piece.King;
+import domain.piece.Pawn;
+import domain.piece.Piece;
+import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import domain.piece.Rook;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+import static domain.game.GameHelpers.gameWith;
+import static domain.game.GameHelpers.square;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class GameEnPassantTest {
+
+    // GEP1
+    @Test
+    public void WhiteEnPassant_CapturesLeft() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+        Location from = new Location(4, 3);
+        Location to = new Location(3, 2);
+
+        assertTrue(game.getLegalMoves(from).contains(to));
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        game.movePiece(from, to);
+
+        Piece[][] board = game.getBoardSnapshot();
+        assertEquals(PieceType.PAWN, board[2][3].getType());
+        assertEquals(PieceColor.WHITE, board[2][3].getColor());
+        assertNull(board[3][3]);
+        assertNull(board[3][4]);
+    }
+}
