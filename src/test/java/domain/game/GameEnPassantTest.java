@@ -406,4 +406,23 @@ public class GameEnPassantTest {
             assertTrue(move.getColumn() >= 0 && move.getColumn() < 8);
         }
     }
+
+    // GEP6
+    @Test
+    public void EnPassant_BlackOnHFile_OnlyInBoundsCapture() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(7, 4, new Pawn(PieceColor.BLACK)),
+                square(6, 6, new Pawn(PieceColor.WHITE))
+        );
+        game.movePiece(new Location(6, 6), new Location(6, 4));
+        game.switchTurn();
+        Location from = new Location(7, 4);
+        Set<Location> moves = game.getPlayableMoves(game.getLegalMoves(from), from);
+        assertTrue(moves.contains(new Location(6, 5)));
+        for (Location move : moves) {
+            assertTrue(move.getColumn() >= 0 && move.getColumn() < 8);
+        }
+    }
 }
