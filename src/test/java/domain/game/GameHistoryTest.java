@@ -70,4 +70,16 @@ public class GameHistoryTest {
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
     }
+
+    // GH7
+    @Test
+    public void RecordMove_NewPawnJump_ReplacesEarlierTarget() {
+        GameHistory history = new GameHistory();
+        history.recordMove(PieceType.PAWN, PieceColor.BLACK,
+                new Location(3, 1), new Location(3, 3));
+        history.recordMove(PieceType.PAWN, PieceColor.WHITE,
+                new Location(4, 6), new Location(4, 4));
+        assertEquals(new Location(4, 5), history.getEnPassantTarget(PieceColor.BLACK));
+        assertNull(history.getEnPassantTarget(PieceColor.WHITE));
+    }
 }
