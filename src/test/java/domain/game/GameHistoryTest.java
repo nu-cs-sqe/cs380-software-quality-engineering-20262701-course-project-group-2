@@ -82,4 +82,13 @@ public class GameHistoryTest {
         assertEquals(new Location(4, 5), history.getEnPassantTarget(PieceColor.BLACK));
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
     }
+
+    // GH8
+    @Test
+    public void RecordMove_DoubleAdvanceOutsideStartRank_NoTarget() {
+        GameHistory history = new GameHistory();
+        history.recordMove(PieceType.PAWN, PieceColor.WHITE,
+                new Location(4, 5), new Location(4, 3));
+        assertNull(history.getEnPassantTarget(PieceColor.BLACK));
+    }
 }
