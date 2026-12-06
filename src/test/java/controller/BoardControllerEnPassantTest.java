@@ -108,4 +108,28 @@ public class BoardControllerEnPassantTest {
         assertEquals(PieceColor.BLACK, controller.getBoardSnapshot()[3][3].getColor());
         assertNull(controller.getBoardSnapshot()[2][3]);
     }
+
+    // CEP4
+    @Test
+    public void Controller_PinnedPawn_DoesNotHighlightIllegalEnPassant() {
+        Board board = emptyBoard();
+        board.replacePiece(new Location(7, 3), new King(PieceColor.WHITE));
+        board.replacePiece(new Location(7, 0), new King(PieceColor.BLACK));
+        board.replacePiece(new Location(0, 3), new Rook(PieceColor.BLACK));
+        board.replacePiece(new Location(6, 3), new Pawn(PieceColor.WHITE));
+        board.replacePiece(new Location(5, 1), new Pawn(PieceColor.BLACK));
+        Game game = new Game(board);
+        game.switchTurn();
+        game.movePiece(new Location(5, 1), new Location(5, 3));
+        game.switchTurn();
+        BoardController controller = new BoardController(game);
+        controller.handleSquareClick(new Location(6, 3));
+        assertFalse(controller.getHighlightedSquares().contains(new Location(5, 2)));
+
+        controller.handleSquareClick(new Location(5, 2));
+
+        assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+        assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[3][6].getColor());
+        assertEquals(PieceColor.BLACK, controller.getBoardSnapshot()[3][5].getColor());
+    }
 }
