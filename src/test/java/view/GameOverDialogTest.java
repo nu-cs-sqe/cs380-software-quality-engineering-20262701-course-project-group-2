@@ -29,4 +29,15 @@ public class GameOverDialogTest {
 
         assertEquals(expected, actual);
     }
+
+    @Test
+    public void GameOverDialog_SpanishWhiteWins_ShowSpanishMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.forLanguageTag("es"), "Alice", "Bob", GameResult.WHITE_WINS);
+
+        String expected = "¡Jaque mate! Alice (Blanco) gana.";
+        Object actual = dialog.getMessage();
+
+        assertEquals(expected, actual);
+    }
 }
