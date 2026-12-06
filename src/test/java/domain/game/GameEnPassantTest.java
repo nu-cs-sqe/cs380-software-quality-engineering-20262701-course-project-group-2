@@ -233,4 +233,16 @@ public class GameEnPassantTest {
         game.switchTurn();
         assertFalse(game.getLegalMoves(new Location(4, 3)).contains(new Location(3, 2)));
     }
+
+    // GEP10
+    @Test
+    public void EnPassant_NoRecordedJump_NoCandidate() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 3, new Pawn(PieceColor.BLACK))
+        );
+        assertFalse(game.getLegalMoves(new Location(4, 3)).contains(new Location(3, 2)));
+    }
 }
