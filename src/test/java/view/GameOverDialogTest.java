@@ -18,4 +18,15 @@ public class GameOverDialogTest {
 
         assertEquals(expected, actual);
     }
+
+    @Test
+    public void GameOverDialog_EnglishBlackWins_ShowBlackWinnerMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.BLACK_WINS);
+
+        String expected = "Checkmate! Bob (Black) wins.";
+        Object actual = dialog.getMessage();
+
+        assertEquals(expected, actual);
+    }
 }

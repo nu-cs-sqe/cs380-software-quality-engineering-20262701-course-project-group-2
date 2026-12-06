@@ -11,6 +11,14 @@ final class GameOverDialog extends JOptionPane {
     GameOverDialog(Locale locale, String whitePlayerName, String blackPlayerName,
                    GameResult result) {
         ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
-        setMessage(MessageFormat.format(labels.getString("whiteWins"), whitePlayerName));
+        setMessage(messageFor(labels, whitePlayerName, blackPlayerName, result));
+    }
+
+    private static String messageFor(ResourceBundle labels, String whitePlayerName,
+                                     String blackPlayerName, GameResult result) {
+        if (result == GameResult.WHITE_WINS) {
+            return MessageFormat.format(labels.getString("whiteWins"), whitePlayerName);
+        }
+        return MessageFormat.format(labels.getString("blackWins"), blackPlayerName);
     }
 }
