@@ -230,6 +230,27 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 
 ---
 
+## Method under test: `getResult()`
+
+**Purpose / use:** Tells the controller and view whether the game is still being played or how it ended.
+
+**Expected behavior:**
+
+- the player to move is checkmated → the other color wins (`WHITE_WINS` / `BLACK_WINS`);
+- otherwise → `IN_PROGRESS`.
+
+**Inputs:** current state of the board and the current turn
+
+**Output:** `GameResult`
+
+| Test Case ID                                                           | Method(s) under test | State of the System                                                                                                             | Expected Output | Implemented?       |
+|------------------------------------------------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------|-----------------|--------------------|
+| GR1<br><sub>GetResult_NewGame_ReturnInProgress</sub>                   | `getResult()`        | Standard starting board, WHITE to move                                                                                          | `IN_PROGRESS`   | :white_check_mark: |
+| GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub> | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`    | :white_check_mark: |
+| GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub> | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`    | :white_check_mark: |
+
+---
+
 ## En passant (User Story 8 — planned)
 
 Coordinates use `Location(column, row)` with row 0 at BLACK's starting rank. WHITE captures from row 3 into row 2; BLACK captures from row 4 into row 5. The opponent must have advanced a pawn two squares from its starting rank on the immediately preceding move, and the capturing pawn must stand alongside it on an adjacent file. The capturing pawn lands on the empty square the other pawn crossed; `Game` uses `Board.movePiece(...)` to relocate it and the planned `Board.removePiece(...)` to remove the jumped pawn (not `replacePiece(..., null)`).

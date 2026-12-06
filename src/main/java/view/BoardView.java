@@ -1,6 +1,7 @@
 package view;
 
 import controller.BoardController;
+import domain.GameResult;
 import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
@@ -20,6 +21,7 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
@@ -48,6 +50,7 @@ public final class BoardView extends JPanel {
     private final BoardController boardController;
     private final Runnable turnChangedHandler;
     private final Function<PieceColor, PieceType> promotionChooser;
+    private final Consumer<GameResult> gameOverHandler;
     private final Timer checkPulseTimer;
     private float checkAlpha = MIN_CHECK_ALPHA;
     private float checkAlphaStep = CHECK_ALPHA_STEP;
@@ -64,9 +67,16 @@ public final class BoardView extends JPanel {
 
     BoardView(BoardController boardController, Runnable turnChangedHandler,
               Function<PieceColor, PieceType> promotionChooser) {
+        this(boardController, turnChangedHandler, promotionChooser, result -> { });
+    }
+
+    BoardView(BoardController boardController, Runnable turnChangedHandler,
+              Function<PieceColor, PieceType> promotionChooser,
+              Consumer<GameResult> gameOverHandler) {
         this.boardController = boardController;
         this.turnChangedHandler = turnChangedHandler;
         this.promotionChooser = promotionChooser;
+        this.gameOverHandler = gameOverHandler;
         checkPulseTimer = new Timer(CHECK_PULSE_DELAY, event -> pulseCheckGlow());
         setPreferredSize(
                 new Dimension(BOARD_SIZE * TILE_SIZE, BOARD_SIZE * TILE_SIZE)
@@ -128,6 +138,13 @@ public final class BoardView extends JPanel {
             checkPulseTimer.stop();
             checkAlpha = MIN_CHECK_ALPHA;
             checkAlphaStep = CHECK_ALPHA_STEP;
+        }
+    }
+
+    private void reportGameOver() {
+        GameResult result = boardController.getResult();
+        if (result != GameResult.IN_PROGRESS) {
+            gameOverHandler.accept(result);
         }
     }
 
@@ -259,6 +276,10 @@ public final class BoardView extends JPanel {
                 return;
             }
 
+            if (boardController.getResult() != GameResult.IN_PROGRESS) {
+                return;
+            }
+
             PieceColor turnBeforeClick = boardController.getCurrentTurn();
             boolean wasPromotionPending = boardController.isPromotionPending();
             boardController.handleSquareClick(new Location(clickedColumn, clickedRow));
@@ -275,6 +296,7 @@ public final class BoardView extends JPanel {
 
             updateCheckPulse();
             repaint();
+            reportGameOver();
         }
     }
 }
