@@ -458,4 +458,19 @@ public class GameEnPassantTest {
         assertFalse(moves.contains(new Location(4, 5)));
         assertTrue(moves.contains(new Location(4, 4)));
     }
+
+    // GEP11
+    @Test
+    public void EnPassant_JumpingPawnTwoFilesAway_NoEnPassant() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(2, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(2, 1), new Location(2, 3));
+        game.switchTurn();
+        assertFalse(game.getLegalMoves(new Location(4, 3)).contains(new Location(2, 2)));
+    }
 }
