@@ -48,4 +48,14 @@ public class GameHistoryTest {
         assertNull(history.getEnPassantTarget(PieceColor.WHITE));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
     }
+
+    // GH5
+    @Test
+    public void RecordMove_KnightTwoRowMove_NoTarget() {
+        GameHistory history = new GameHistory();
+        history.recordMove(PieceType.KNIGHT, PieceColor.WHITE,
+                new Location(6, 7), new Location(5, 5));
+        assertNull(history.getEnPassantTarget(PieceColor.BLACK));
+        assertNull(history.getEnPassantTarget(PieceColor.WHITE));
+    }
 }
