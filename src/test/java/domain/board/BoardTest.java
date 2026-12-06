@@ -244,4 +244,15 @@ public class BoardTest {
         }
         assertEquals(32, count);
     }
+
+    // BEP3
+    @Test
+    public void RemovePiece_TopLeftCorner_ClearsBlackRook() {
+        Board board = new Board();
+        board.removePiece(new Location(0, 0));
+        Piece[][] snapshot = board.getSnapshot();
+        assertNull(snapshot[0][0]);
+        assertEquals(PieceType.ROOK, snapshot[0][7].getType());
+        assertEquals(PieceType.ROOK, snapshot[7][0].getType());
+    }
 }
