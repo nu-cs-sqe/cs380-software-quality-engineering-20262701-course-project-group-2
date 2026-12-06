@@ -328,4 +328,25 @@ public class GameEnPassantTest {
         assertEquals(PieceColor.WHITE, board[2][5].getColor());
         assertNull(board[3][4]);
     }
+
+    // GEP17
+    @Test
+    public void EnPassant_BishopMovesToCrossedSquare_DoesNotCapture() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Bishop(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+        Location from = new Location(4, 3);
+        Location to = new Location(3, 2);
+        assertTrue(game.getLegalMoves(from).contains(to));
+        game.movePiece(from, to);
+        Piece[][] board = game.getBoardSnapshot();
+        assertEquals(PieceType.BISHOP, board[2][3].getType());
+        assertEquals(PieceColor.BLACK, board[3][3].getColor());
+    }
 }
