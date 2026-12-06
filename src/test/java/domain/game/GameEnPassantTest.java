@@ -442,4 +442,20 @@ public class GameEnPassantTest {
         assertFalse(moves.contains(new Location(3, 2)));
         assertTrue(moves.contains(new Location(3, 3)));
     }
+
+    // GEP8
+    @Test
+    public void EnPassant_BlackPawnOnFifthRank_NoEnPassant() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(3, 3, new Pawn(PieceColor.BLACK)),
+                square(4, 6, new Pawn(PieceColor.WHITE))
+        );
+        game.movePiece(new Location(4, 6), new Location(4, 4));
+        game.switchTurn();
+        Set<Location> moves = game.getLegalMoves(new Location(3, 3));
+        assertFalse(moves.contains(new Location(4, 5)));
+        assertTrue(moves.contains(new Location(4, 4)));
+    }
 }
