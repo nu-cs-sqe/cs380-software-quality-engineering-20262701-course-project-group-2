@@ -310,4 +310,22 @@ public class GameEnPassantTest {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(leftFrom), leftFrom).contains(target));
         assertTrue(game.getPlayableMoves(game.getLegalMoves(rightFrom), rightFrom).contains(target));
     }
+
+    // GEP16
+    @Test
+    public void EnPassant_NormalDiagonalCapture_NotChanged() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(5, 2, new Bishop(PieceColor.BLACK))
+        );
+        Location from = new Location(4, 3);
+        Location to = new Location(5, 2);
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        game.movePiece(from, to);
+        Piece[][] board = game.getBoardSnapshot();
+        assertEquals(PieceColor.WHITE, board[2][5].getColor());
+        assertNull(board[3][4]);
+    }
 }
