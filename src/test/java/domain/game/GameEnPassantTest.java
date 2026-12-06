@@ -290,4 +290,24 @@ public class GameEnPassantTest {
         assertEquals(PieceColor.BLACK, board[3][3].getColor());
         assertNull(board[3][5]);
     }
+
+    // GEP14
+    @Test
+    public void EnPassant_TwoWhitePawns_BothCanCaptureSameJump() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(2, 3, new Pawn(PieceColor.WHITE)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+        Location target = new Location(3, 2);
+        Location leftFrom = new Location(2, 3);
+        Location rightFrom = new Location(4, 3);
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(leftFrom), leftFrom).contains(target));
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(rightFrom), rightFrom).contains(target));
+    }
 }
