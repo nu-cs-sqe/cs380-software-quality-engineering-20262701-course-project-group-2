@@ -191,4 +191,38 @@ public class BoardTest {
         int expectedOccupiedSquares = 31;
         assertEquals(expectedOccupiedSquares, occupiedSquares);
     }
+
+    // BEP1
+    @Test
+    public void RemovePiece_OccupiedPawnSquare_ClearsOnlyTarget() {
+        Board board = new Board();
+        board.movePiece(new Location(3, 1), new Location(3, 3));
+        Piece[][] before = board.getSnapshot();
+
+        board.removePiece(new Location(3, 3));
+
+        Piece[][] after = board.getSnapshot();
+        assertNull(after[3][3]);
+        int beforeCount = 0;
+        int afterCount = 0;
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                if (before[row][column] != null) {
+                    beforeCount++;
+                }
+                if (after[row][column] != null) {
+                    afterCount++;
+                }
+                if (row != 3 || column != 3) {
+                    if (before[row][column] == null) {
+                        assertNull(after[row][column]);
+                    } else {
+                        assertEquals(before[row][column].getType(), after[row][column].getType());
+                        assertEquals(before[row][column].getColor(), after[row][column].getColor());
+                    }
+                }
+            }
+        }
+        assertEquals(beforeCount - 1, afterCount);
+    }
 }
