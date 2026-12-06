@@ -245,4 +245,26 @@ public class GameEnPassantTest {
         );
         assertFalse(game.getLegalMoves(new Location(4, 3)).contains(new Location(3, 2)));
     }
+
+    // GEP12
+    @Test
+    public void EnPassant_DelayedAttempt_IsExpired() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+        assertTrue(game.getLegalMoves(new Location(4, 3)).contains(new Location(3, 2)));
+
+        game.movePiece(new Location(4, 7), new Location(5, 7));
+        game.switchTurn();
+        game.movePiece(new Location(4, 0), new Location(5, 0));
+        game.switchTurn();
+
+        assertFalse(game.getLegalMoves(new Location(4, 3)).contains(new Location(3, 2)));
+    }
 }
