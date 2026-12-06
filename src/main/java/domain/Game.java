@@ -136,9 +136,7 @@ public class Game {
         }
         PieceColor color = moving.getColor();
         Location target = history.getEnPassantTarget(color);
-        int startRow = color == PieceColor.WHITE ? WHITE_EN_PASSANT_ROW : BLACK_EN_PASSANT_ROW;
-        int direction = color == PieceColor.WHITE ? -1 : 1;
-        if (!isValidEnPassantTarget(snapshot, from, to, target, startRow, direction)) {
+        if (!isValidEnPassantTarget(snapshot, from, to, target)) {
             return false;
         }
         Piece captured = snapshot[from.getRow()][to.getColumn()];
@@ -147,7 +145,10 @@ public class Game {
     }
 
     private static boolean isValidEnPassantTarget(Piece[][] snapshot, Location from,
-            Location to, Location target, int startRow, int direction) {
+                                                  Location to, Location target) {
+        PieceColor color = pieceAt(snapshot, from).getColor();
+        int startRow = color == PieceColor.WHITE ? WHITE_EN_PASSANT_ROW : BLACK_EN_PASSANT_ROW;
+        int direction = color == PieceColor.WHITE ? -1 : 1;
         return target != null && target.equals(to) && from.getRow() == startRow
                 && to.getRow() == from.getRow() + direction
                 && Math.abs(to.getColumn() - from.getColumn()) == 1
