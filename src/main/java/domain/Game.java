@@ -16,6 +16,8 @@ import static domain.piece.PieceType.PAWN;
 
 public class Game {
     private static final int BOARD_SIZE = 8;
+    private static final int WHITE_EN_PASSANT_ROW = 3;
+    private static final int BLACK_EN_PASSANT_ROW = 4;
 
     private final Board board;
     private final GameHistory history;
@@ -94,6 +96,25 @@ public class Game {
         return getLegalMovesWithEnPassant(board.getSnapshot(), from);
     }
 
+    private static Set<Location> getLegalMoves(Piece[][] boardSnapshot, Location from) {
+        Piece currentPiece = pieceAt(boardSnapshot, from);
+        Set<Location> legalMoves = new HashSet<>();
+
+        for (Location candidate : currentPiece.getValidMoves(from)) {
+            boolean pathAvailable = isPathAvailableForPiece(
+                    boardSnapshot, currentPiece, from, candidate);
+            if (!isBlockedByFriendly(boardSnapshot, currentPiece, candidate) && pathAvailable) {
+                legalMoves.add(candidate);
+            }
+        }
+
+        if (currentPiece.getType() == PAWN) {
+            legalMoves.addAll(getPawnCaptures(boardSnapshot, currentPiece, from));
+        }
+
+        return Collections.unmodifiableSet(legalMoves);
+    }
+
     private Set<Location> getLegalMovesWithEnPassant(Piece[][] snapshot, Location from) {
         Set<Location> moves = getLegalMoves(snapshot, from);
         Piece piece = pieceAt(snapshot, from);
@@ -115,12 +136,9 @@ public class Game {
         }
         PieceColor color = moving.getColor();
         Location target = history.getEnPassantTarget(color);
-        int startRow = color == PieceColor.WHITE ? 3 : 4;
+        int startRow = color == PieceColor.WHITE ? WHITE_EN_PASSANT_ROW : BLACK_EN_PASSANT_ROW;
         int direction = color == PieceColor.WHITE ? -1 : 1;
-        if (target == null || !target.equals(to) || from.getRow() != startRow
-                || to.getRow() != from.getRow() + direction
-                || Math.abs(to.getColumn() - from.getColumn()) != 1
-                || pieceAt(snapshot, to) != null) {
+        if (!isValidEnPassantTarget(snapshot, from, to, target, startRow, direction)) {
             return false;
         }
         Piece captured = snapshot[from.getRow()][to.getColumn()];
@@ -128,23 +146,12 @@ public class Game {
                 && captured.getColor() != color;
     }
 
-    private static Set<Location> getLegalMoves(Piece[][] boardSnapshot, Location from) {
-        Piece currentPiece = pieceAt(boardSnapshot, from);
-        Set<Location> legalMoves = new HashSet<>();
-
-        for (Location candidate : currentPiece.getValidMoves(from)) {
-            boolean pathAvailable = isPathAvailableForPiece(
-                    boardSnapshot, currentPiece, from, candidate);
-            if (!isBlockedByFriendly(boardSnapshot, currentPiece, candidate) && pathAvailable) {
-                legalMoves.add(candidate);
-            }
-        }
-
-        if (currentPiece.getType() == PAWN) {
-            legalMoves.addAll(getPawnCaptures(boardSnapshot, currentPiece, from));
-        }
-
-        return Collections.unmodifiableSet(legalMoves);
+    private static boolean isValidEnPassantTarget(Piece[][] snapshot, Location from,
+            Location to, Location target, int startRow, int direction) {
+        return target != null && target.equals(to) && from.getRow() == startRow
+                && to.getRow() == from.getRow() + direction
+                && Math.abs(to.getColumn() - from.getColumn()) == 1
+                && pieceAt(snapshot, to) == null;
     }
 
     public Set<Location> getPlayableMoves(Set<Location> moves, Location from) {
