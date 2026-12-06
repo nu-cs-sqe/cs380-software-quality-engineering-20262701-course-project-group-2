@@ -15,9 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import static domain.game.GameHelpers.gameWith;
 import static domain.game.GameHelpers.square;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GameHistoryFivefoldTest {
     private static final int FOUR_OCCURRENCES = 4;
@@ -92,7 +90,7 @@ public class GameHistoryFivefoldTest {
     public void PositionKey_DifferentPieceSquare_DifferentPosition() {
         Game left = simpleBoard(new Knight(PieceColor.WHITE), 1, 7);
         Game right = simpleBoard(new Knight(PieceColor.WHITE), 2, 5);
-        assertFalse(currentPosition(left).equals(currentPosition(right)));
+        assertNotEquals(currentPosition(left), currentPosition(right));
     }
 
     // GHR9
@@ -100,7 +98,7 @@ public class GameHistoryFivefoldTest {
     public void PositionKey_DifferentPieceType_DifferentPosition() {
         Game knight = simpleBoard(new Knight(PieceColor.WHITE), 1, 7);
         Game rook = simpleBoard(new Rook(PieceColor.WHITE), 1, 7);
-        assertFalse(currentPosition(knight).equals(currentPosition(rook)));
+        assertNotEquals(currentPosition(knight), currentPosition(rook));
     }
 
     // GHR10
@@ -108,7 +106,7 @@ public class GameHistoryFivefoldTest {
     public void PositionKey_DifferentPieceColor_DifferentPosition() {
         Game white = simpleBoard(new Knight(PieceColor.WHITE), 1, 7);
         Game black = simpleBoard(new Knight(PieceColor.BLACK), 1, 7);
-        assertFalse(currentPosition(white).equals(currentPosition(black)));
+        assertNotEquals(currentPosition(white), currentPosition(black));
     }
 
     private static void record(GameHistory history, String key, int count) {
