@@ -232,6 +232,13 @@ public class Game {
                     ? GameResult.BLACK_WINS
                     : GameResult.WHITE_WINS;
         }
+        return checkDraw();
+    }
+
+    private GameResult checkDraw() {
+        if (isStalemate(currentTurn)) {
+            return GameResult.DRAW_STALEMATE;
+        }
         return GameResult.IN_PROGRESS;
     }
 

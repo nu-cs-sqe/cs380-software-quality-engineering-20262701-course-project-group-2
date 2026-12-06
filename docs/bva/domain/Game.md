@@ -249,7 +249,7 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 | GR1<br><sub>GetResult_NewGame_ReturnInProgress</sub>                       | `getResult()`        | Standard starting board, WHITE to move                                                                                          | `IN_PROGRESS`    | :white_check_mark: |
 | GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub>     | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`     | :white_check_mark: |
 | GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub>     | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`     | :white_check_mark: |
-| GR4<br><sub>GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate</sub> | `getResult()`        | Position ST1 (black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`), BLACK to move                                       | `DRAW_STALEMATE` | :x:                |
+| GR4<br><sub>GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate</sub> | `getResult()`        | Position ST1 (black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`), BLACK to move                                       | `DRAW_STALEMATE` | :white_check_mark: |
 
 ---
 
