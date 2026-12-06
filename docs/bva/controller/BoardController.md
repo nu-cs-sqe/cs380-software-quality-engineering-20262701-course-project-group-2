@@ -96,4 +96,4 @@ These cases use a real Game and Board. They are intentionally separate from C5/C
 
 | Test Case ID                                                      | Method(s) under test | State of the System                                  | Expected Output                              | Implemented?       |
 |-------------------------------------------------------------------|----------------------|------------------------------------------------------|----------------------------------------------|--------------------|
-| GRC1<br><sub>GetResult_GameReportsBlackWins_ReturnBlackWins</sub> | `getResult()`        | Mock `Game` whose `getResult()` returns `BLACK_WINS` | `BLACK_WINS`; `Game.getResult()` called once | :x:                |
+| GRC1<br><sub>GetResult_GameReportsBlackWins_ReturnBlackWins</sub> | `getResult()`        | Mock `Game` whose `getResult()` returns `BLACK_WINS` | `BLACK_WINS`; `Game.getResult()` called once | :white_check_mark:    |
