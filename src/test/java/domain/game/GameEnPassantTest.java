@@ -425,4 +425,21 @@ public class GameEnPassantTest {
             assertTrue(move.getColumn() >= 0 && move.getColumn() < 8);
         }
     }
+
+    // GEP7
+    @Test
+    public void EnPassant_WhitePawnOnFourthRank_NoEnPassant() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 4, new Pawn(PieceColor.WHITE)),
+                square(3, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+        Set<Location> moves = game.getLegalMoves(new Location(4, 4));
+        assertFalse(moves.contains(new Location(3, 2)));
+        assertTrue(moves.contains(new Location(3, 3)));
+    }
 }
