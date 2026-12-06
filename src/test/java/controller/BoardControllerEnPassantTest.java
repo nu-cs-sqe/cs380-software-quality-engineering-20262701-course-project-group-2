@@ -53,4 +53,31 @@ public class BoardControllerEnPassantTest {
         assertTrue(controller.getHighlightedSquares().isEmpty());
         assertFalse(controller.isPromotionPending());
     }
+
+    // CEP2
+    @Test
+    public void Controller_BlackEnPassant_HighlightCaptureAndAdvanceTurn() {
+        Board board = emptyBoard();
+        board.replacePiece(new Location(4, 7), new King(PieceColor.WHITE));
+        board.replacePiece(new Location(4, 0), new King(PieceColor.BLACK));
+        board.replacePiece(new Location(4, 4), new Pawn(PieceColor.BLACK));
+        board.replacePiece(new Location(3, 6), new Pawn(PieceColor.WHITE));
+        Game game = new Game(board);
+        game.movePiece(new Location(3, 6), new Location(3, 4));
+        game.switchTurn();
+        BoardController controller = new BoardController(game);
+        controller.handleSquareClick(new Location(4, 4));
+        assertTrue(controller.getHighlightedSquares().contains(new Location(3, 5)));
+
+        controller.handleSquareClick(new Location(3, 5));
+
+        Piece[][] snapshot = controller.getBoardSnapshot();
+        assertEquals(PieceColor.BLACK, snapshot[5][3].getColor());
+        assertNull(snapshot[4][3]);
+        assertNull(snapshot[4][4]);
+        assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+        assertNull(controller.getSelectedSquare());
+        assertTrue(controller.getHighlightedSquares().isEmpty());
+        assertFalse(controller.isPromotionPending());
+    }
 }
