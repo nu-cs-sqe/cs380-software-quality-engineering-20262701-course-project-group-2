@@ -78,14 +78,15 @@ public class Game {
     public void movePiece(Location from, Location to) {
         Piece[][] snapshot = board.getSnapshot();
         Piece movingPiece = pieceAt(snapshot, from);
+        if (movingPiece == null) {
+            throw new IllegalArgumentException("No piece at source square");
+        }
         boolean enPassant = isEnPassantMove(snapshot, from, to);
         board.movePiece(from, to);
         if (enPassant) {
             board.removePiece(new Location(to.getColumn(), from.getRow()));
         }
-        if (movingPiece != null) {
-            history.recordMove(movingPiece.getType(), movingPiece.getColor(), from, to);
-        }
+        history.recordMove(movingPiece.getType(), movingPiece.getColor(), from, to);
     }
 
     public void switchTurn() {
@@ -118,7 +119,7 @@ public class Game {
     private Set<Location> getLegalMovesWithEnPassant(Piece[][] snapshot, Location from) {
         Set<Location> moves = getLegalMoves(snapshot, from);
         Piece piece = pieceAt(snapshot, from);
-        if (piece != null && piece.getType() == PAWN) {
+        if (piece.getType() == PAWN) {
             Location target = history.getEnPassantTarget(piece.getColor());
             if (target != null && isEnPassantMove(snapshot, from, target)) {
                 Set<Location> withEnPassant = new HashSet<>(moves);
@@ -131,7 +132,7 @@ public class Game {
 
     private boolean isEnPassantMove(Piece[][] snapshot, Location from, Location to) {
         Piece moving = pieceAt(snapshot, from);
-        if (moving == null || moving.getType() != PAWN) {
+        if (moving.getType() != PAWN) {
             return false;
         }
         PieceColor color = moving.getColor();
@@ -145,7 +146,7 @@ public class Game {
     }
 
     private static boolean isValidEnPassantTarget(Piece[][] snapshot, Location from,
-                                                  Location to, Location target) {
+            Location to, Location target) {
         PieceColor color = pieceAt(snapshot, from).getColor();
         int startRow = color == PieceColor.WHITE ? WHITE_EN_PASSANT_ROW : BLACK_EN_PASSANT_ROW;
         int direction = color == PieceColor.WHITE ? -1 : 1;

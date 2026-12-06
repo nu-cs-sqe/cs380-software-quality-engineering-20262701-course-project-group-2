@@ -91,4 +91,24 @@ public class GameHistoryTest {
                 new Location(4, 5), new Location(4, 3));
         assertNull(history.getEnPassantTarget(PieceColor.BLACK));
     }
+
+    // GH9 - A diagonal two-rank move cannot establish an en passant target.
+    @Test
+    public void RecordMove_PawnDiagonalDoubleAdvance_NoTarget() {
+        GameHistory history = new GameHistory();
+        history.recordMove(PieceType.PAWN, PieceColor.BLACK,
+                new Location(3, 1), new Location(4, 3));
+
+        assertNull(history.getEnPassantTarget(PieceColor.WHITE));
+    }
+
+    // GH10 - The pawn must move exactly two ranks, even from its start rank.
+    @Test
+    public void RecordMove_PawnFromStartRankSingleAdvance_NoTarget() {
+        GameHistory history = new GameHistory();
+        history.recordMove(PieceType.PAWN, PieceColor.WHITE,
+                new Location(4, 6), new Location(4, 5));
+
+        assertNull(history.getEnPassantTarget(PieceColor.BLACK));
+    }
 }
