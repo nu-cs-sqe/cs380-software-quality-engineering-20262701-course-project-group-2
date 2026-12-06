@@ -1,0 +1,56 @@
+package controller;
+
+import domain.Board;
+import domain.Game;
+import domain.Location;
+import domain.piece.King;
+import domain.piece.Pawn;
+import domain.piece.Piece;
+import domain.piece.PieceColor;
+import domain.piece.Rook;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class BoardControllerEnPassantTest {
+    private Board emptyBoard() {
+        Board board = new Board();
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                board.removePiece(new Location(column, row));
+            }
+        }
+        return board;
+    }
+
+    // CEP1
+    @Test
+    public void Controller_WhiteEnPassant_HighlightCaptureAndAdvanceTurn() {
+        Board board = emptyBoard();
+        board.replacePiece(new Location(4, 7), new King(PieceColor.WHITE));
+        board.replacePiece(new Location(4, 0), new King(PieceColor.BLACK));
+        board.replacePiece(new Location(4, 3), new Pawn(PieceColor.WHITE));
+        board.replacePiece(new Location(3, 1), new Pawn(PieceColor.BLACK));
+        Game game = new Game(board);
+        game.switchTurn();
+        game.movePiece(new Location(3, 1), new Location(3, 3));
+        game.switchTurn();
+        BoardController controller = new BoardController(game);
+        controller.handleSquareClick(new Location(4, 3));
+        assertTrue(controller.getHighlightedSquares().contains(new Location(3, 2)));
+
+        controller.handleSquareClick(new Location(3, 2));
+
+        Piece[][] snapshot = controller.getBoardSnapshot();
+        assertEquals(PieceColor.WHITE, snapshot[2][3].getColor());
+        assertNull(snapshot[3][3]);
+        assertNull(snapshot[3][4]);
+        assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
+        assertNull(controller.getSelectedSquare());
+        assertTrue(controller.getHighlightedSquares().isEmpty());
+        assertFalse(controller.isPromotionPending());
+    }
+}
