@@ -267,4 +267,27 @@ public class GameEnPassantTest {
 
         assertFalse(game.getLegalMoves(new Location(4, 3)).contains(new Location(3, 2)));
     }
+
+    // GEP15
+    @Test
+    public void EnPassant_TwoAdjacentPawns_OnlyLatestJumpEligible() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(4, 3, new Pawn(PieceColor.WHITE)),
+                square(3, 3, new Pawn(PieceColor.BLACK)),
+                square(5, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(5, 1), new Location(5, 3));
+        game.switchTurn();
+        Location from = new Location(4, 3);
+        assertFalse(game.getLegalMoves(from).contains(new Location(3, 2)));
+        assertTrue(game.getLegalMoves(from).contains(new Location(5, 2)));
+
+        game.movePiece(from, new Location(5, 2));
+        Piece[][] board = game.getBoardSnapshot();
+        assertEquals(PieceColor.BLACK, board[3][3].getColor());
+        assertNull(board[3][5]);
+    }
 }
