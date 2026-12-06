@@ -170,7 +170,9 @@ public class Game {
 
     public GameResult getResult() {
         if (isCheckmate(currentTurn)) {
-            return GameResult.WHITE_WINS;
+            return currentTurn == PieceColor.WHITE
+                    ? GameResult.BLACK_WINS
+                    : GameResult.WHITE_WINS;
         }
         return GameResult.IN_PROGRESS;
     }

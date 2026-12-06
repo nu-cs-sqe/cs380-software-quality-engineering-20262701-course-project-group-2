@@ -42,4 +42,21 @@ public class GameResultTest {
 
         assertEquals(expected, actual);
     }
+
+    @Test
+    public void GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(3, 6, new Pawn(PieceColor.WHITE)),
+                square(4, 6, new Pawn(PieceColor.WHITE)),
+                square(5, 6, new Pawn(PieceColor.WHITE)),
+                square(7, 7, new Rook(PieceColor.BLACK)),
+                square(7, 0, new King(PieceColor.BLACK))
+        );
+
+        GameResult expected = GameResult.BLACK_WINS;
+        GameResult actual = game.getResult();
+
+        assertEquals(expected, actual);
+    }
 }
