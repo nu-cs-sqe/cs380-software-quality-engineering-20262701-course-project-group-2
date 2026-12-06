@@ -3,6 +3,8 @@ package domain;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
+import java.util.HashMap;
+import java.util.Map;
 
 public class GameHistory {
     private static final int WHITE_PAWN_START_ROW = 6;
@@ -12,6 +14,9 @@ public class GameHistory {
 
     private Location enPassantTarget;
     private PieceColor eligibleCapturer;
+    private final Map<String, Integer> positionCounts = new HashMap<>();
+    private String currentPosition;
+    private static final int FIVEFOLD_THRESHOLD = 5;
 
     public void recordMove(Piece piece, Location from, Location to) {
         PieceColor color = piece.getColor();
@@ -31,5 +36,17 @@ public class GameHistory {
 
     public Location getEnPassantTarget(PieceColor capturingColor) {
         return capturingColor == eligibleCapturer ? enPassantTarget : null;
+    }
+    public void recordPosition(String positionKey) {
+        currentPosition = positionKey;
+        positionCounts.merge(positionKey, 1, Integer::sum);
+    }
+
+    public int getCurrentPositionCount() {
+        return positionCounts.getOrDefault(currentPosition, 0);
+    }
+
+    public boolean isFivefoldRepetition() {
+        return getCurrentPositionCount() >= FIVEFOLD_THRESHOLD;
     }
 }

@@ -1,0 +1,41 @@
+package domain.game;
+
+import domain.Board;
+import domain.Game;
+import domain.GameHistory;
+import domain.Location;
+import domain.piece.King;
+import domain.piece.Knight;
+import domain.piece.Pawn;
+import domain.piece.PieceColor;
+import domain.piece.Queen;
+import domain.piece.Rook;
+import java.lang.reflect.Field;
+import org.junit.jupiter.api.Test;
+
+import static domain.game.GameHelpers.gameWith;
+import static domain.game.GameHelpers.square;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class GameHistoryFivefoldTest {
+    private static final int FOUR_OCCURRENCES = 4;
+    private static final int FIVE_OCCURRENCES = 5;
+    private static final int SIX_OCCURRENCES = 6;
+
+    // GHR1
+    @Test
+    public void RecordPosition_InitialPosition_RecordedOnce() {
+        GameHistory history = new GameHistory();
+        history.recordPosition("starting board:white");
+        assertEquals(1, history.getCurrentPositionCount());
+        assertFalse(history.isFivefoldRepetition());
+    }
+
+    private static void record(GameHistory history, String key, int count) {
+        for (int i = 0; i < count; i++) {
+            history.recordPosition(key);
+        }
+    }
+}
