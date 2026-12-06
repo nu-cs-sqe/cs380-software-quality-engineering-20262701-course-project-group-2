@@ -86,7 +86,7 @@ public class Game {
         if (enPassant) {
             board.removePiece(new Location(to.getColumn(), from.getRow()));
         }
-        history.recordMove(movingPiece.getType(), movingPiece.getColor(), from, to);
+        history.recordMove(movingPiece, from, to);
     }
 
     public void switchTurn() {
@@ -146,7 +146,7 @@ public class Game {
     }
 
     private static boolean isValidEnPassantTarget(Piece[][] snapshot, Location from,
-            Location to, Location target) {
+                                                  Location to, Location target) {
         PieceColor color = pieceAt(snapshot, from).getColor();
         int startRow = color == PieceColor.WHITE ? WHITE_EN_PASSANT_ROW : BLACK_EN_PASSANT_ROW;
         int direction = color == PieceColor.WHITE ? -1 : 1;
