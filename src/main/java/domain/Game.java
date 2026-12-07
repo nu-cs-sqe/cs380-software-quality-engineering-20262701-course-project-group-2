@@ -262,6 +262,9 @@ public class Game {
     }
 
     public Location calculateCastleRookLocation(Location kingDestination) {
+        if (kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN) {
+            return new Location(KING_SIDE_ROOK_COLUMN, kingDestination.getRow());
+        }
         return null;
     }
 
