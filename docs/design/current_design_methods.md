@@ -38,8 +38,6 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `rookLocationForCastle(Location kingDestination)` — the rook home square for a castling king destination, or `null` when the destination column is not a castling column.
 - `isRookOfColor(Piece[][] snapshot, Location location, PieceColor color)` — whether that square holds a rook of that color.
 
-The three castling methods above are the approved design and are not yet in the source tree. Castling covers both colors and both sides; the king may not castle out of, through, or into check, and the squares between king and rook must be empty. `isCastleMove` keeps castling into check out of the `getLegalMoves` contract only for the through-square case that `getPlayableMoves` cannot see; landing in check is still filtered by `getPlayableMoves` like any other king move. The instance move generator offers the castle when `isCastleMove` holds and is renamed `getLegalMovesWithEnPassant` → `getLegalMovesWithSpecialMoves`; `movePiece` and the simulation copy `afterMove` relocate the rook to the square the king crossed, `(from.getColumn() + to.getColumn()) / 2`, so simulation-based check filtering sees the rook move too.
-
 ## `domain.GameHistory`
 
 - `recordMove(Piece piece, Location from, Location to)` — records an approved move and derives the en passant target or the castling rights it revokes.
