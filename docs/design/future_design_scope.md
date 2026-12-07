@@ -1,25 +1,26 @@
 # Deferred / Future Design Scope
 
-The items below are not yet implemented.
+This file lists work not present (or not fully complete) in the current source. The implemented behavior is described in `current_design_methods.md`.
 
-## End-of-game behavior
+## Fivefold repetition: castling-rights position identity
 
-Potential capabilities:
+`GameHistory` already tracks castling eligibility for the implemented castling feature. However, `Game.positionKey()` currently compares piece locations, player to move, and legal en passant availability **without including castling rights**. Repetition counting therefore needs an integration update so positions with different available castling rights do not share a key. Coordinate with the existing castling/history implementation; no new castling move implementation is proposed here.
 
-- expose a winner after a game-ending condition.
+## Additional automatic draw rules
 
-A candidate `getWinner` API requires a defined game-ending state.
+- **75-move rule:** not yet tracked or detected. It requires a half-move counter that resets on pawn movement or capture and an automatic draw at 150 half-moves, except where the last move checkmates.
+- **Broader dead-position recognition:** `Game.isDeadPosition()` currently checks only bare kings and bare kings plus exactly one bishop or knight. More complex dead positions are not covered by the current heuristic.
 
-## Game modes
+Stalemate, fivefold-repetition counting, and basic dead-position handling already exist. The claim-based threefold repetition and 50-move rule are outside the team's current automatic-draw-only scope.
 
-`GameMode` exists but is unused. Integrating Classic versus King of the Hill requires explicit requirements, constructor/UI changes, win rules, BVA, and tests.
+## King of the Hill game mode
+
+`GameMode` defines `CLASSIC` and `KING_OF_THE_HILL`, but the enum is not used by `Game` or the UI. Future integration would need game-mode selection, center-square win detection, tests, and game-result/UI handling.
 
 ## Possible Board queries
 
-Earlier documents proposed `getPieceAt`, `getValidMovesByPiece`, and `findKing`. These methods are not in the current source and are not automatically approved. Reintroduce only if a future feature demonstrates a clear responsibility that cannot be expressed cleanly through the current architecture.
+Earlier documents proposed `getPieceAt`, `getValidMovesByPiece`, and `findKing`. These methods are not in the current `Board` API. Add them only if a future requirement justifies moving a responsibility into `Board`.
 
-## UI synchronization
+## Already implemented (no longer deferred)
 
-Planned:
-
-- display a winner when winner behavior exists.
+The game now exposes a `GameResult` for checkmate and the implemented draw conditions, shows localized results in `GameOverDialog`, and offers New Game/Exit Game. These do not require a proposed `getWinner()` API or a future winner screen.
