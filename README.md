@@ -45,6 +45,10 @@ The following mutants were reviewed and determined to be equivalent:
   the same set for the same reason.
 - `Pawn#getValidMoves`: replacing the newly created empty set with another 
   empty set does not change the specified collection contents.
+- `Game#getLegalMoves`: changing isCastleCandidate to true doesn't do anything because the real castle check still runs afterwards in canCastle
+and rejects the extra squares, so the legal moves are the same. isCastleCandidate is only there to determine whether the check needs to be run to save work.
+- `Game#positionKey`: checking {target.getColumn()-1, target.getColumn()+1} is the same as checking {target.getColumn()+1, target.getColumn()-1}
+- `Game#getPawnCaptures`: checking {from.getColumn() -1, from.getColumn() +1} is the same as checking {from.getColumn() +1, from.getColumn() -1}
 
 ### Others
 N/A
