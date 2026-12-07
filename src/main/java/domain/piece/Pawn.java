@@ -19,6 +19,26 @@ public class Pawn extends Piece {
         return new Pawn(getColor());
     }
 
+    @Override
+    public boolean mustLandOnEmptySquare() {
+        return true;
+    }
+
+    @Override
+    public Set<Location> getCaptureMoves(Location from) {
+        Set<Location> moves = new HashSet<>();
+        int direction = getColor() == PieceColor.WHITE ? WHITE_FORWARD : BLACK_FORWARD;
+        int row = from.getRow() + direction;
+
+        for (int columnOffset = -1; columnOffset <= 1; columnOffset += 2) {
+            int column = from.getColumn() + columnOffset;
+            if (isInsideBoard(column, row)) {
+                moves.add(new Location(column, row));
+            }
+        }
+        return moves;
+    }
+
     public Set<Location> getValidMoves(Location from) {
         Set<Location> moves = new HashSet<>();
         int column = from.getColumn();

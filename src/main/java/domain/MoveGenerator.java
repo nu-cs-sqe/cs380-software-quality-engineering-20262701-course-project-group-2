@@ -153,46 +153,25 @@ final class MoveGenerator {
     }
 
     private static Set<Location> legalMoves(Piece[][] snapshot, Location from) {
-        Piece currentPiece = Board.pieceAt(snapshot, from);
+        Piece piece = Board.pieceAt(snapshot, from);
         Set<Location> legalMoves = new HashSet<>();
 
-        for (Location candidate : currentPiece.getValidMoves(from)) {
-            boolean pathAvailable = isPathAvailableForPiece(snapshot, from, candidate);
-            if (!Board.isBlockedByFriendly(snapshot, currentPiece, candidate)
+        for (Location candidate : piece.getValidMoves(from)) {
+            boolean pathAvailable = isPathAvailable(snapshot, piece, from, candidate);
+            if (!Board.isBlockedByFriendly(snapshot, piece, candidate)
                     && pathAvailable) {
                 legalMoves.add(candidate);
             }
         }
 
-        if (currentPiece.getType() == PAWN) {
-            legalMoves.addAll(getPawnCaptures(snapshot, currentPiece, from));
+        for (Location candidate : piece.getCaptureMoves(from)) {
+            Piece target = Board.pieceAt(snapshot, candidate);
+            if (target != null && target.getColor() != piece.getColor()) {
+                legalMoves.add(candidate);
+            }
         }
 
         return Collections.unmodifiableSet(legalMoves);
-    }
-
-    private static Set<Location> getPawnCaptures(Piece[][] snapshot, Piece pawn, Location from) {
-        int direction = pawn.getColor() == PieceColor.WHITE ? -1 : 1;
-        int row = from.getRow() + direction;
-        Set<Location> captureSet = new HashSet<>();
-
-        for (int columnOffset = -1; columnOffset <= 1; columnOffset += 2) {
-            int column = from.getColumn() + columnOffset;
-
-            if (column < 0 || column >= snapshot.length
-                    || row < 0 || row >= snapshot.length) {
-                continue;
-            }
-
-            Location destination = new Location(column, row);
-            Piece destinationPiece = Board.pieceAt(snapshot, destination);
-
-            if (destinationPiece != null && destinationPiece.getColor() != pawn.getColor()) {
-                captureSet.add(destination);
-            }
-        }
-
-        return captureSet;
     }
 
     private static boolean isCastleCandidate(Piece[][] snapshot, Location from) {
@@ -231,18 +210,14 @@ final class MoveGenerator {
                 && !isInCheck(simulateMove(snapshot, from, transit), color);
     }
 
-    private static boolean isPathAvailableForPiece(
-            Piece[][] boardState, Location from, Location destination) {
-        Piece piece = Board.pieceAt(boardState, from);
-        switch (piece.getType()) {
-            case KNIGHT:
-                return true;
-            case PAWN:
-                return Board.isPathClear(boardState, from, destination)
-                        && Board.pieceAt(boardState, destination) == null;
-            default:
-                return Board.isPathClear(boardState, from, destination);
+    private static boolean isPathAvailable(
+            Piece[][] boardState, Piece piece, Location from, Location destination) {
+        if (piece.jumpsOverPieces()) {
+            return true;
         }
+        return Board.isPathClear(boardState, from, destination)
+                && (!piece.mustLandOnEmptySquare()
+                        || Board.pieceAt(boardState, destination) == null);
     }
 
     private static int side(Location corner) {

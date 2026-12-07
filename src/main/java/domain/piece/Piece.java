@@ -1,6 +1,7 @@
 package domain.piece;
 
 import domain.Location;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,6 +27,18 @@ public abstract class Piece {
     public abstract Piece makeCopy();
 
     public abstract Set<Location> getValidMoves(Location from);
+
+    public Set<Location> getCaptureMoves(Location from) {
+        return Collections.emptySet();
+    }
+
+    public boolean jumpsOverPieces() {
+        return false;
+    }
+
+    public boolean mustLandOnEmptySquare() {
+        return false;
+    }
 
     protected Set<Location> getDirectionalMoves(Location from, int[][] directions) {
         Set<Location> moves = new HashSet<>();
