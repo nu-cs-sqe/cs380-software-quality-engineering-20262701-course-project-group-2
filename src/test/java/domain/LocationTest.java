@@ -22,8 +22,9 @@ public class LocationTest {
     @Test
     public void Equals_Null_ReturnFalse() {
         Location location = new Location(3, 4);
+        Object other = null;
 
-        boolean actual = location.equals(null);
+        boolean actual = location.equals(other);
 
         assertFalse(actual);
     }
