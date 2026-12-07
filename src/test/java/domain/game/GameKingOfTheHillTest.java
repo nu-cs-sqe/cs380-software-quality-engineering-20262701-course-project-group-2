@@ -36,10 +36,29 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
     }
 
+    @Test
+    public void InjectedBoard_DefaultsClassic() {
+        Board board = boardWithKings(new Location(3, 4), new Location(7, 0));
+        board.replacePiece(new Location(0, 7), new Rook(PieceColor.WHITE));
+        assertEquals(GameResult.IN_PROGRESS, new Game(board).getResult());
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
         game.switchTurn();
+    }
+
+    private static Board boardWithKings(Location white, Location black) {
+        Board board = new Board();
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                board.removePiece(new Location(column, row));
+            }
+        }
+        board.replacePiece(white, new King(PieceColor.WHITE));
+        board.replacePiece(black, new King(PieceColor.BLACK));
+        return board;
     }
 
 }
