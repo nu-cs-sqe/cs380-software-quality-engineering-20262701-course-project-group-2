@@ -32,6 +32,15 @@ public class GameFivefoldTest {
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
     }
 
+    // GRF2
+    @Test
+    public void GetResult_FourEquivalentPositions_InProgress() {
+        Game game = new Game();
+        repeatKnightCycles(game, 3);
+        assertEquals(FOUR_OCCURRENCES, history(game).getCurrentPositionCount());
+        assertEquals(GameResult.IN_PROGRESS, game.getResult());
+    }
+
     private static void repeatKnightCycles(Game game, int count) {
         for (int i = 0; i < count; i++) {
             knightCycle(game);
