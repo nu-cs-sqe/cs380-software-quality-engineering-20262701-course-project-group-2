@@ -96,6 +96,8 @@ final class GameOverDialog extends JOptionPane {
                 return labels.getString("drawStalemate");
             case DRAW_FIVEFOLD_REPETITION:
                 return labels.getString("drawFivefoldRepetition");
+            case DRAW_DEAD_POSITION:
+                return labels.getString("drawDeadPosition");
             default:
                 throw new IllegalArgumentException("Game is not over: " + result);
         }

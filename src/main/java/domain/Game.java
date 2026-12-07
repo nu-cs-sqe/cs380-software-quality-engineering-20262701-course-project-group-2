@@ -7,11 +7,15 @@ import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Queen;
 import domain.piece.Rook;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
+import static domain.piece.PieceType.BISHOP;
 import static domain.piece.PieceType.KING;
+import static domain.piece.PieceType.KNIGHT;
 import static domain.piece.PieceType.PAWN;
 import static domain.piece.PieceType.ROOK;
 
@@ -246,6 +250,29 @@ public class Game {
         return !isInCheck(color) && !hasPlayableMove(color);
     }
 
+    public boolean isDeadPosition() {
+        List<Piece> nonKingPieces = findNonKingPieces(board.getSnapshot());
+        if (nonKingPieces.size() == 1) {
+            PieceType type = nonKingPieces.get(0).getType();
+            return type == KNIGHT || type == BISHOP;
+        }
+        return nonKingPieces.isEmpty();
+    }
+
+    private static List<Piece> findNonKingPieces(Piece[][] boardSnapshot) {
+        List<Piece> nonKingPieces = new ArrayList<>();
+
+        for (Piece[] row : boardSnapshot) {
+            for (Piece piece : row) {
+                if (piece != null && piece.getType() != KING) {
+                    nonKingPieces.add(piece);
+                }
+            }
+        }
+
+        return nonKingPieces;
+    }
+
     private boolean hasPlayableMove(PieceColor color) {
         Piece[][] boardSnapshot = board.getSnapshot();
 
@@ -322,6 +349,9 @@ public class Game {
         }
         if (history.isFivefoldRepetition()) {
             return GameResult.DRAW_FIVEFOLD_REPETITION;
+        }
+        if (isDeadPosition()) {
+            return GameResult.DRAW_DEAD_POSITION;
         }
         return GameResult.IN_PROGRESS;
     }

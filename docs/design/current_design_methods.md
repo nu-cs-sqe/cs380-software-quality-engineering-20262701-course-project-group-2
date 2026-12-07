@@ -45,6 +45,7 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `getEnPassantTarget(PieceColor capturingColor)` — the en passant target available to that color, or `null`.
 - `canCastle(Location rookLocation)` — whether that rook still holds its castling right.
 - `disallowCastling(Piece piece, Location from, Location to)` — clears the rights lost by a king move, a rook move, or a capture on a rook home square.
+- `isDeadPosition()` — true when neither side can ever checkmate: only the two kings, or the two kings plus one knight or one bishop, are left.
 
 ## `domain.piece.Piece`
 
@@ -78,7 +79,7 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 
 ## `domain.GameResult`
 
-Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `DRAW_STALEMATE`.
+Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION`, `DRAW_DEAD_POSITION`.
 
 ## `domain.GameMode`
 

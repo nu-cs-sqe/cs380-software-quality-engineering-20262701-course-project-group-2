@@ -285,18 +285,20 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 
 - the player to move is checkmated → the other color wins (`WHITE_WINS` / `BLACK_WINS`);
 - the player to move is stalemated → `DRAW_STALEMATE`;
+- neither player has enough pieces left to checkmate → `DRAW_DEAD_POSITION`;
 - otherwise → `IN_PROGRESS`.
 
 **Inputs:** current state of the board and the current turn
 
 **Output:** `GameResult`
 
-| Test Case ID                                                               | Method(s) under test | State of the System                                                                                                             | Expected Output  | Implemented?       |
-|----------------------------------------------------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------|------------------|--------------------|
-| GR1<br><sub>GetResult_NewGame_ReturnInProgress</sub>                       | `getResult()`        | Standard starting board, WHITE to move                                                                                          | `IN_PROGRESS`    | :white_check_mark: |
-| GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub>     | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`     | :white_check_mark: |
-| GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub>     | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`     | :white_check_mark: |
-| GR4<br><sub>GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate</sub> | `getResult()`        | Position ST1 (black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`), BLACK to move                                       | `DRAW_STALEMATE` | :white_check_mark: |
+| Test Case ID                                                               | Method(s) under test | State of the System                                                                                                             | Expected Output      | Implemented?       |
+|----------------------------------------------------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------|----------------------|--------------------|
+| GR1<br><sub>GetResult_NewGame_ReturnInProgress</sub>                       | `getResult()`        | Standard starting board, WHITE to move                                                                                          | `IN_PROGRESS`        | :white_check_mark: |
+| GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub>     | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`         | :white_check_mark: |
+| GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub>     | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`         | :white_check_mark: |
+| GR4<br><sub>GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate</sub> | `getResult()`        | Position ST1 (black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`), BLACK to move                                       | `DRAW_STALEMATE`     | :white_check_mark: |
+| GR5<br><sub>GetResult_OnlyKingsLeft_ReturnDrawDeadPosition</sub>           | `getResult()`        | Only white king `(7,7)` and black king `(0,0)`, WHITE to move                                                                   | `DRAW_DEAD_POSITION` | :x:                |
 
 ---
 
@@ -351,6 +353,25 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 | ST1          | `isStalemate(PieceColor color)` | black king `(0,0)`, white king `(2,1)`, white queen `(1,2)` (same as CM2), color = black | `true`; not in check and no legal move                             | :white_check_mark: |
 | ST2          | `isStalemate(PieceColor color)` | Standard starting board, color = white                                                   | `false`; White has legal moves                                     | :white_check_mark: |
 | ST3          | `isStalemate(PieceColor color)` | Position CM1, color = black                                                              | `false`; the king is in check, so this is checkmate, not stalemate | :white_check_mark: |
+
+---
+
+## Method under test: `isDeadPosition()`
+
+**Purpose / use:** Detects a draw where neither player has enough pieces left to ever checkmate.
+
+**Expected behavior:** Returns `true` when only the two kings are left, or the two kings plus one knight or one bishop; otherwise `false`.
+
+**Inputs:** current state of the board
+
+**Output:** boolean
+
+| Test Case ID | Method(s) under test | State of the System                                          | Expected Output                        | Implemented?       |
+|--------------|----------------------|--------------------------------------------------------------|----------------------------------------|--------------------|
+| DP1          | `isDeadPosition()`   | white king `(7,7)`, black king `(0,0)`                       | `true`; king versus king               | :white_check_mark:                |
+| DP2          | `isDeadPosition()`   | white king `(7,7)`, black king `(0,0)`, white rook `(3,3)`   | `false`; a rook can checkmate          | :white_check_mark:                |
+| DP3          | `isDeadPosition()`   | white king `(7,7)`, black king `(0,0)`, white knight `(3,3)` | `true`; a lone knight cannot checkmate | :white_check_mark:                |
+| DP4          | `isDeadPosition()`   | white king `(7,7)`, black king `(0,0)`, white bishop `(3,3)` | `true`; a lone bishop cannot checkmate | :x:                |
 
 ---
 
