@@ -58,4 +58,15 @@ public class GameOverDialogTest {
         assertThrows(IllegalArgumentException.class, () -> new GameOverDialog(
                 Locale.ENGLISH, "Alice", "Bob", GameResult.IN_PROGRESS));
     }
+
+    @Test
+    public void GameOverDialog_EnglishStalemate_ShowDrawMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.DRAW_STALEMATE);
+
+        String expected = "Stalemate! The game is a draw.";
+        Object actual = dialog.getMessage();
+
+        assertEquals(expected, actual);
+    }
 }

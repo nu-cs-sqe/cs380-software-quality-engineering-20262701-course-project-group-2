@@ -237,17 +237,19 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 **Expected behavior:**
 
 - the player to move is checkmated → the other color wins (`WHITE_WINS` / `BLACK_WINS`);
+- the player to move is stalemated → `DRAW_STALEMATE`;
 - otherwise → `IN_PROGRESS`.
 
 **Inputs:** current state of the board and the current turn
 
 **Output:** `GameResult`
 
-| Test Case ID                                                           | Method(s) under test | State of the System                                                                                                             | Expected Output | Implemented?       |
-|------------------------------------------------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------|-----------------|--------------------|
-| GR1<br><sub>GetResult_NewGame_ReturnInProgress</sub>                   | `getResult()`        | Standard starting board, WHITE to move                                                                                          | `IN_PROGRESS`   | :white_check_mark: |
-| GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub> | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`    | :white_check_mark: |
-| GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub> | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`    | :white_check_mark: |
+| Test Case ID                                                               | Method(s) under test | State of the System                                                                                                             | Expected Output  | Implemented?       |
+|----------------------------------------------------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------|------------------|--------------------|
+| GR1<br><sub>GetResult_NewGame_ReturnInProgress</sub>                       | `getResult()`        | Standard starting board, WHITE to move                                                                                          | `IN_PROGRESS`    | :white_check_mark: |
+| GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub>     | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`     | :white_check_mark: |
+| GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub>     | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`     | :white_check_mark: |
+| GR4<br><sub>GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate</sub> | `getResult()`        | Position ST1 (black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`), BLACK to move                                       | `DRAW_STALEMATE` | :white_check_mark: |
 
 ---
 
@@ -284,3 +286,21 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 | GEP23<br><sub>EnPassantCompletesOnce_TurnAndHistoryConsistent</sub> | `movePiece`, `getBoardSnapshot`, `getCurrentTurn`, `switchTurn`      | WHITE en passant e5 to d6 is eligible; execute the move using `Game.movePiece`, then invoke `switchTurn` once as the current controller does.                                       | Exactly one move/capture occurs; before switch the turn remains WHITE and afterward becomes BLACK; BLACK pawn d5 is removed once, and the previous en passant target is not retained. | :white_check_mark: |
 | GEP24<br><sub>BlackEnPassantExposesOwnKingToRook_NotPlayable</sub>  | `getLegalMoves`, `getPlayableMoves`                                  | BLACK king h4 (7,4), BLACK pawn g4 (6,4); WHITE rook a4 (0,4), last move WHITE PAWN f2 to f4 (5,4); WHITE king safe elsewhere, rank 4 otherwise empty.                              | f3 is an en passant candidate from g4 but excluded from playable moves: moving g4 and removing f4 exposes the BLACK king to the rook on a4.                                           | :white_check_mark: |
 | GEP25<br><sub>BlackEnPassantRemovesCheckingPawn_Playable</sub>      | `isInCheck`, `getLegalMoves`, `getPlayableMoves`, `movePiece`        | BLACK king e5 (4,3), BLACK pawn e4 (4,4), WHITE pawn just advanced d2 to d4 (3,4), WHITE king a1; other squares empty.                                                              | BLACK is initially in check from WHITE pawn d4; e4 to d3 en passant is playable, captures d4, and removes the check.                                                                  | :white_check_mark: |
+
+---
+
+## Method under test: `isStalemate(PieceColor color)`
+
+**Purpose / use:** Detects a draw where the player to move has no legal move but is not in check.
+
+**Expected behavior:** Returns `true` when `color` is not in check and has no playable move; otherwise `false`.
+
+**Inputs:** current state of the board, color of the player being tested
+
+**Output:** boolean
+
+| Test Case ID | Method(s) under test            | State of the System                                                                      | Expected Output                                                    | Implemented?       |
+|--------------|---------------------------------|------------------------------------------------------------------------------------------|--------------------------------------------------------------------|--------------------|
+| ST1          | `isStalemate(PieceColor color)` | black king `(0,0)`, white king `(2,1)`, white queen `(1,2)` (same as CM2), color = black | `true`; not in check and no legal move                             | :white_check_mark:              |
+| ST2          | `isStalemate(PieceColor color)` | Standard starting board, color = white                                                   | `false`; White has legal moves                                     | :white_check_mark:              |
+| ST3          | `isStalemate(PieceColor color)` | Position CM1, color = black                                                              | `false`; the king is in check, so this is checkmate, not stalemate | :white_check_mark:              |
