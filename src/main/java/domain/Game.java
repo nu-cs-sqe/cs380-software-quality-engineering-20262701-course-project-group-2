@@ -29,10 +29,13 @@ public class Game {
     }
 
     public Game(Board board) {
-        this.board = new Board(board);
-        history = new GameHistory();
+        this(new InitialState(board));
+    }
+
+    private Game(InitialState state) {
+        this.board = state.board;
+        history = state.history;
         currentTurn = PieceColor.WHITE;
-        history.recordPosition(positionKey());
     }
 
     public PieceColor getCurrentTurn() {
@@ -254,6 +257,15 @@ public class Game {
 
     private String positionKey() {
         Piece[][] snapshot = board.getSnapshot();
+        StringBuilder position = new StringBuilder(boardPositionKey(snapshot, currentTurn));
+        Location target = history.getEnPassantTarget(currentTurn);
+        if (target != null && canCaptureEnPassant(snapshot, target)) {
+            position.append(target.getColumn()).append(',').append(target.getRow());
+        }
+        return position.toString();
+    }
+
+    private static String boardPositionKey(Piece[][] snapshot, PieceColor turn) {
         StringBuilder position = new StringBuilder();
         for (Piece[] row : snapshot) {
             for (Piece piece : row) {
@@ -265,12 +277,7 @@ public class Game {
                 }
             }
         }
-        position.append(currentTurn).append(':');
-        Location target = history.getEnPassantTarget(currentTurn);
-        if (target != null && canCaptureEnPassant(snapshot, target)) {
-            position.append(target.getColumn()).append(',').append(target.getRow());
-        }
-        return position.toString();
+        return position.append(turn).append(':').toString();
     }
 
     private boolean canCaptureEnPassant(Piece[][] snapshot, Location target) {
@@ -384,5 +391,16 @@ public class Game {
         }
 
         return captureSet;
+    }
+
+    private static final class InitialState {
+        private final Board board;
+        private final GameHistory history;
+
+        private InitialState(Board original) {
+            board = new Board(original);
+            history = new GameHistory();
+            history.recordPosition(boardPositionKey(board.getSnapshot(), PieceColor.WHITE));
+        }
     }
 }
