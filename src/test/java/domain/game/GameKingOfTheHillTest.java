@@ -130,6 +130,13 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, new Game(board, GameMode.CLASSIC).getResult());
     }
 
+    // KOH13
+    @Test
+    public void King_LeftOfCenter_NoWin() {
+        assertNoHillWin(PieceColor.WHITE, new Location(2, 5),
+                new Location(2, 4));
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
@@ -170,4 +177,11 @@ public class GameKingOfTheHillTest {
                 game.getCurrentTurn());
     }
 
+    private static void assertNoHillWin(PieceColor color, Location from, Location to) {
+        Game game = gameForKing(color, from);
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        game.movePiece(from, to);
+        game.switchTurn();
+        assertEquals(GameResult.IN_PROGRESS, game.getResult());
+    }
 }
