@@ -17,6 +17,6 @@ public class GameHelpersCoverageTest {
         snapshot[BOARD_SIZE - 1][BOARD_SIZE - 1] = new King(PieceColor.WHITE);
         snapshot[0][0] = new King(PieceColor.BLACK);
 
-        assertFalse(GameHelpers.onlySameSquareColorBishops(snapshot));
+        assertFalse(GameStatus.onlySameSquareColorBishops(snapshot));
     }
 }

@@ -7,12 +7,9 @@ import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Queen;
 import domain.piece.Rook;
-import java.util.List;
 import java.util.Set;
 
-import static domain.piece.PieceType.BISHOP;
 import static domain.piece.PieceType.KING;
-import static domain.piece.PieceType.KNIGHT;
 import static domain.piece.PieceType.PAWN;
 
 public class Game {
@@ -21,6 +18,7 @@ public class Game {
     private final Board board;
     private final GameHistory history;
     private final MoveGenerator moveGenerator;
+    private final GameStatus gameStatus;
     private final GameMode mode;
     private PieceColor currentTurn;
     private boolean movePending;
@@ -46,6 +44,7 @@ public class Game {
         this.board = state.board;
         history = state.history;
         moveGenerator = new MoveGenerator(history);
+        gameStatus = new GameStatus(history, mode, moveGenerator);
         currentTurn = PieceColor.WHITE;
         this.mode = mode;
     }
@@ -153,47 +152,15 @@ public class Game {
     }
 
     public boolean isCheckmate(PieceColor color) {
-        return isInCheck(color) && !hasPlayableMove(color);
+        return gameStatus.isCheckmate(board.getSnapshot(), color);
     }
 
     public boolean isStalemate(PieceColor color) {
-        return !isInCheck(color) && !hasPlayableMove(color);
+        return gameStatus.isStalemate(board.getSnapshot(), color);
     }
 
     public boolean isDeadPosition() {
-        Piece[][] snapshot = board.getSnapshot();
-        List<Piece> nonKingPieces = GameHelpers.findNonKingPieces(snapshot);
-        if (nonKingPieces.size() == 1) {
-            PieceType type = nonKingPieces.get(0).getType();
-            return type == KNIGHT || type == BISHOP;
-        }
-        return nonKingPieces.isEmpty() || GameHelpers.onlySameSquareColorBishops(snapshot);
-    }
-
-    private boolean hasPlayableMove(PieceColor color) {
-        Piece[][] boardSnapshot = board.getSnapshot();
-
-        for (int row = 0; row < BOARD_SIZE; row++) {
-            for (int column = 0; column < BOARD_SIZE; column++) {
-                Piece piece = boardSnapshot[row][column];
-
-                if (piece == null || piece.getColor() != color) {
-                    continue;
-                }
-
-                Location from = new Location(column, row);
-
-                for (Location to : moveGenerator.getLegalMovesWithSpecialMovesConsidered(
-                        boardSnapshot, from)) {
-                    if (!moveGenerator.isInCheck(
-                            moveGenerator.simulateMove(boardSnapshot, from, to), color)) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
+        return gameStatus.isDeadPosition(board.getSnapshot());
     }
 
     public boolean isCastleMove(Piece[][] snapshot, Location from, Location to) {
@@ -208,25 +175,7 @@ public class Game {
         if (hillWinner != GameResult.IN_PROGRESS) {
             return hillWinner;
         }
-        if (isCheckmate(currentTurn)) {
-            return currentTurn == PieceColor.WHITE
-                    ? GameResult.BLACK_WINS
-                    : GameResult.WHITE_WINS;
-        }
-        return checkDraw();
-    }
-
-    private GameResult checkDraw() {
-        if (isStalemate(currentTurn)) {
-            return GameResult.DRAW_STALEMATE;
-        }
-        if (history.isFivefoldRepetition()) {
-            return GameResult.DRAW_FIVEFOLD_REPETITION;
-        }
-        if (mode == GameMode.CLASSIC && isDeadPosition()) {
-            return GameResult.DRAW_DEAD_POSITION;
-        }
-        return GameResult.IN_PROGRESS;
+        return gameStatus.getResult(board.getSnapshot(), currentTurn);
     }
 
     private String positionKey() {

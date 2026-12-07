@@ -2,11 +2,6 @@ package domain;
 
 import domain.piece.Piece;
 import domain.piece.PieceColor;
-import java.util.ArrayList;
-import java.util.List;
-
-import static domain.piece.PieceType.BISHOP;
-import static domain.piece.PieceType.KING;
 
 final class GameHelpers {
     private static final int BOARD_SIZE = 8;
@@ -29,45 +24,10 @@ final class GameHelpers {
         return position.append(turn).append(':').toString();
     }
 
-    static boolean onlySameSquareColorBishops(Piece[][] snapshot) {
-        int bishopSquareColor = -1;
-        for (int row = 0; row < snapshot.length; row++) {
-            for (int column = 0; column < snapshot[row].length; column++) {
-                Piece piece = snapshot[row][column];
-                if (piece == null || piece.getType() == KING) {
-                    continue;
-                }
-                if (piece.getType() != BISHOP) {
-                    return false;
-                }
-                int squareColor = (row + column) % 2;
-                if (bishopSquareColor >= 0 && bishopSquareColor != squareColor) {
-                    return false;
-                }
-                bishopSquareColor = squareColor;
-            }
-        }
-        return bishopSquareColor >= 0;
-    }
-
     static boolean isCenterSquare(Location square) {
         int centerMin = BOARD_SIZE / 2 - 1;
         int centerMax = BOARD_SIZE / 2;
         return square.getColumn() >= centerMin && square.getColumn() <= centerMax
                 && square.getRow() >= centerMin && square.getRow() <= centerMax;
-    }
-
-    static List<Piece> findNonKingPieces(Piece[][] boardSnapshot) {
-        List<Piece> nonKingPieces = new ArrayList<>();
-
-        for (Piece[] row : boardSnapshot) {
-            for (Piece piece : row) {
-                if (piece != null && piece.getType() != KING) {
-                    nonKingPieces.add(piece);
-                }
-            }
-        }
-
-        return nonKingPieces;
     }
 }
