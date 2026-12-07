@@ -108,6 +108,13 @@ public class GameKingOfTheHillTest {
                 new Location(4, 3));
     }
 
+    @Test
+    public void OnlyKings_NoCenter_GameContinues() {
+        Game game = new Game(boardWithKings(new Location(7, 7),
+                new Location(0, 0)), GameMode.KING_OF_THE_HILL);
+        assertEquals(GameResult.IN_PROGRESS, game.getResult());
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
