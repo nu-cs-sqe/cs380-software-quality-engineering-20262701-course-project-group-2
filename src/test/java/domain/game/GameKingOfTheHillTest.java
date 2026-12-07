@@ -172,6 +172,17 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
     }
 
+    @Test
+    public void AttackedCenter_IllegalKingMove_NoWin() {
+        Board board = boardWithKings(new Location(3, 5), new Location(7, 0));
+        board.replacePiece(new Location(3, 0), new Rook(PieceColor.BLACK));
+        Game game = new Game(board, GameMode.KING_OF_THE_HILL);
+        Location from = new Location(3, 5);
+        Location to = new Location(3, 4);
+        assertFalse(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        assertEquals(GameResult.IN_PROGRESS, game.getResult());
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
