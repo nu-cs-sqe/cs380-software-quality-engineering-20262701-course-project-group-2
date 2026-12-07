@@ -122,6 +122,14 @@ public class GameKingOfTheHillTest {
         assertKingWins(PieceColor.WHITE, new Location(4, 5), new Location(4, 4));
     }
 
+    // KOH3
+    @Test
+    public void ExplicitClassic_NoCenterVictory() {
+        Board board = boardWithKings(new Location(4, 4), new Location(7, 0));
+        board.replacePiece(new Location(0, 7), new Rook(PieceColor.WHITE));
+        assertEquals(GameResult.IN_PROGRESS, new Game(board, GameMode.CLASSIC).getResult());
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
