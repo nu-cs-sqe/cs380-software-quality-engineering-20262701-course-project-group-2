@@ -2,6 +2,7 @@ package domain.game;
 
 import domain.Game;
 import domain.piece.King;
+import domain.piece.Knight;
 import domain.piece.PieceColor;
 import domain.piece.Rook;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,20 @@ public class GameDeadPositionTest {
         );
 
         boolean expected = false;
+        boolean actual = game.isDeadPosition();
+
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    public void IsDeadPosition_KingAndKnightVersusKing_ReturnTrue() {
+        Game game = gameWith(
+                square(7, 7, new King(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(3, 3, new Knight(PieceColor.WHITE))
+        );
+
+        boolean expected = true;
         boolean actual = game.isDeadPosition();
 
         assertEquals(expected, actual);

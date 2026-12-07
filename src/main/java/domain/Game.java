@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 import static domain.piece.PieceType.KING;
+import static domain.piece.PieceType.KNIGHT;
 import static domain.piece.PieceType.PAWN;
 
 public class Game {
@@ -205,7 +206,11 @@ public class Game {
     }
 
     public boolean isDeadPosition() {
-        return findNonKingPieces(board.getSnapshot()).isEmpty();
+        List<Piece> nonKingPieces = findNonKingPieces(board.getSnapshot());
+        if (nonKingPieces.size() == 1) {
+            return nonKingPieces.get(0).getType() == KNIGHT;
+        }
+        return nonKingPieces.isEmpty();
     }
 
     private static List<Piece> findNonKingPieces(Piece[][] boardSnapshot) {
