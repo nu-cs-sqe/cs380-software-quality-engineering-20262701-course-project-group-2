@@ -90,9 +90,13 @@ public class Game {
             throw new IllegalArgumentException("No piece at source square");
         }
         boolean enPassant = isEnPassantMove(snapshot, from, to);
+        boolean castle = isCastleMove(snapshot, from, to);
         board.movePiece(from, to);
         if (enPassant) {
             board.removePiece(new Location(to.getColumn(), from.getRow()));
+        }
+        if (castle) {
+            moveCastleRook(to);
         }
         history.recordMove(movingPiece, from, to);
     }
@@ -124,9 +128,31 @@ public class Game {
         return Collections.unmodifiableSet(legalMoves);
     }
 
+    private void moveCastleRook(Location kingTo) {
+        Location corner = calculateCastleRookLocation(kingTo);
+        board.movePiece(corner, new Location(KING_HOME_COLUMN + side(corner), kingTo.getRow()));
+    }
+
+    private static boolean isCastleCandidate(Piece[][] snapshot, Location from) {
+        Piece piece = pieceAt(snapshot, from);
+        return piece.getType() == KING
+                && from.getColumn() == KING_HOME_COLUMN
+                && (from.getRow() == WHITE_HOME_ROW || from.getRow() == BLACK_HOME_ROW);
+    }
+
     private Set<Location> getLegalMovesWithEnPassant(Piece[][] snapshot, Location from) {
         Set<Location> moves = getLegalMoves(snapshot, from);
         Piece piece = pieceAt(snapshot, from);
+        if (isCastleCandidate(snapshot, from)) {
+            Set<Location> withCastle = new HashSet<>(moves);
+            for (int column : new int[] {KING_SIDE_CASTLE_COLUMN, QUEEN_SIDE_CASTLE_COLUMN}) {
+                Location destination = new Location(column, from.getRow());
+                if (isCastleMove(snapshot, from, destination)) {
+                    withCastle.add(destination);
+                }
+            }
+            moves = withCastle;
+        }
         if (piece.getType() == PAWN) {
             Location target = history.getEnPassantTarget(piece.getColor());
             if (target != null && isEnPassantMove(snapshot, from, target)) {
@@ -288,7 +314,6 @@ public class Game {
         if (isEnPassantMove(boardSnapshot, from, to)) {
             movedBoard[from.getRow()][to.getColumn()] = null;
         }
-
         return movedBoard;
     }
 
