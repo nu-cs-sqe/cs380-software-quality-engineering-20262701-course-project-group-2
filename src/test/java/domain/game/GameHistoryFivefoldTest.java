@@ -147,6 +147,16 @@ public class GameHistoryFivefoldTest {
         assertEquals(2, history.getCurrentPositionCount());
     }
 
+    // GHR18
+    @Test
+    public void PositionKey_DifferentMoveCount_SamePosition() {
+        Game game = new Game();
+        String original = currentPosition(game);
+        knightCycle(game);
+        assertEquals(original, currentPosition(game));
+        assertEquals(2, history(game).getCurrentPositionCount());
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
@@ -195,6 +205,18 @@ public class GameHistoryFivefoldTest {
             game.switchTurn();
         }
         return game;
+    }
+
+    static void knightCycle(Game game) {
+        move(game, 6, 7, 5, 5);
+        move(game, 6, 0, 5, 2);
+        move(game, 5, 5, 6, 7);
+        move(game, 5, 2, 6, 0);
+    }
+
+    static void move(Game game, int fromColumn, int fromRow, int toColumn, int toRow) {
+        game.movePiece(new Location(fromColumn, fromRow), new Location(toColumn, toRow));
+        game.switchTurn();
     }
 
     static GameHistory history(Game game) {
