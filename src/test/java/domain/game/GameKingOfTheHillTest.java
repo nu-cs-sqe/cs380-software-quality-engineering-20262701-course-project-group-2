@@ -172,6 +172,7 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
     }
 
+    // KOH18
     @Test
     public void AttackedCenter_IllegalKingMove_NoWin() {
         Board board = boardWithKings(new Location(3, 5), new Location(7, 0));
@@ -181,6 +182,19 @@ public class GameKingOfTheHillTest {
         Location to = new Location(3, 4);
         assertFalse(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
+    }
+
+    // KOH21
+    @Test
+    public void CheckmateWithoutCenter_StillCheckmate() {
+        Board board = boardWithKings(new Location(7, 7), new Location(4, 0));
+        board.replacePiece(new Location(3, 1), new Pawn(PieceColor.BLACK));
+        board.replacePiece(new Location(4, 1), new Pawn(PieceColor.BLACK));
+        board.replacePiece(new Location(5, 1), new Pawn(PieceColor.BLACK));
+        board.replacePiece(new Location(7, 0), new Rook(PieceColor.WHITE));
+        Game game = new Game(board, GameMode.KING_OF_THE_HILL);
+        game.switchTurn();
+        assertEquals(GameResult.WHITE_WINS, game.getResult());
     }
 
     private static void play(Game game, Location from, Location to) {
