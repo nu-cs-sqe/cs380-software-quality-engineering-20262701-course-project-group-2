@@ -125,6 +125,14 @@ public class GameHistoryFivefoldTest {
         assertEquals(currentPosition(withoutTarget), currentPosition(withTarget));
     }
 
+    // GHR16
+    @Test
+    public void PositionKey_PinnedPawn_IllegalEnPassantIgnored() {
+        Game withTarget = pinnedEnPassant(true);
+        Game withoutTarget = pinnedEnPassant(false);
+        assertEquals(currentPosition(withoutTarget), currentPosition(withTarget));
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
