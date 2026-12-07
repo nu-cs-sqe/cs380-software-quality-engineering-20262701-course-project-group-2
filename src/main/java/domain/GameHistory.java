@@ -3,6 +3,8 @@ package domain;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
+import java.util.HashSet;
+import java.util.Set;
 
 public class GameHistory {
     private static final int WHITE_PAWN_START_ROW = 6;
@@ -10,6 +12,8 @@ public class GameHistory {
     private static final int WHITE_DOUBLE_ADVANCE = -2;
     private static final int BLACK_DOUBLE_ADVANCE = 2;
 
+    private final Set<Location> rookLocationsWhereCastlingAllowed = new HashSet<>(Set.of(
+            new Location(0, 0), new Location(7, 0), new Location(0, 7), new Location(7, 7)));
     private Location enPassantTarget;
     private PieceColor eligibleCapturer;
 
@@ -34,7 +38,7 @@ public class GameHistory {
     }
 
     public boolean canCastle(Location rookLocation) {
-        return false;
+        return rookLocationsWhereCastlingAllowed.contains(rookLocation);
     }
 
     public void disallowCastling(Piece piece, Location from, Location to) {

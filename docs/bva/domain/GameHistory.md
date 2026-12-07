@@ -21,7 +21,7 @@ For castling, the API adds the query `canCastle(Location rookLocation)`, tested 
 
 | Test Case ID                                                          | Method(s) under test              | State of the System                                                             | Expected Output                                                                                   | Implemented? |
 |-----------------------------------------------------------------------|-----------------------------------|---------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|--------------|
-| GH9<br><sub>CanCastle_NewHistory_AllFourHomesTrue</sub>               | `GameHistory()`, `canCastle(...)` | New GameHistory with no completed moves.                                        | `true` for a1 `(0,0)`, h1 `(7,0)`, a8 `(0,7)`, h8 `(7,7)`.                                        | :x:          |
+| GH9<br><sub>CanCastle_NewHistory_AllFourHomesTrue</sub>               | `GameHistory()`, `canCastle(...)` | New GameHistory with no completed moves.                                        | `true` for a1 `(0,0)`, h1 `(7,0)`, a8 `(0,7)`, h8 `(7,7)`.                                        | :white_check_mark: |
 | GH10<br><sub>CanCastle_NonHomeSquare_ReturnFalse</sub>                | `canCastle(...)`                  | New GameHistory; query the king home squares `(4,0)` and `(4,7)` and an empty square `(3,3)`. | `false`; only the four rook home squares carry a right.                             | :x:          |
 | GH11<br><sub>CanCastle_KingMoves_AllRightsLost</sub>                  | `recordMove(...)`, `canCastle(...)` | Record WHITE KING e1 (4,7) to e2 (4,6).                                       | `false` for a1 and h1; `true` for a8 and h8, since the opponent's rights are untouched.           | :x:          |
 | GH12<br><sub>CanCastle_KingSideRookMoves_OnlyKingSideLost</sub>       | `recordMove(...)`, `canCastle(...)` | Record WHITE ROOK h1 (7,7) to h5 (7,3).                                       | `false` for h1; `true` for a1, a8, h8.                                                            | :x:          |
@@ -32,9 +32,8 @@ For castling, the API adds the query `canCastle(Location rookLocation)`, tested 
 
 ## Method under test: `disallowCastling(Piece piece, Location from, Location to)`
 
-**Purpose / use:** Revokes the rights a move costs. `recordMove(...)` calls it with the move about to be recorded, before the en passant state is recomputed.
-
-**Expected behavior:** A KING move clears both of that color's rights, regardless of the square it left. A ROOK moving off a rook home square clears that single right. Any move whose destination is a rook home square clears that right, whatever piece moves there. Every other move leaves the set unchanged, and repeating a call is a no-op.
+**Purpose / use:** Revokes ability to castle once a king or rook moves. `recordMove(...)` calls it with the move about to be recorded.
+**Expected behavior:** A KING move clears both of that color's rights, regardless of the square it left. A ROOK moving off a rook home square clears that single right. Any move whose destination is a rook home square clears that right, whatever piece moves there. Every other move leaves the set unchanged.
 
 | Test Case ID                                                          | Method(s) under test                                   | State of the System                                                | Expected Output                                                                    | Implemented? |
 |-----------------------------------------------------------------------|--------------------------------------------------------|--------------------------------------------------------------------|------------------------------------------------------------------------------------|--------------|
