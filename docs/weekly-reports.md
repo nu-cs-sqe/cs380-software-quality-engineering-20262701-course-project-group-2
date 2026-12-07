@@ -31,16 +31,51 @@
 4. [30% done] Annie: updating boardview to render highlighted squares (no PR yet)
 5. [In progress] Andres: validation methods for legal moves in Game class
 
-# Week 7 (11/01/2026-11/08/2026)
+# Week 7 (11/09/2026-11/15/2026)
 **Planning and Progress Tracking**:
 1. [done] Ian: final pawn tests and knight implementation for getValidMoves
 > PR:https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/11
 2. [done] Andres: set up quality tools (checkstyle, pitest, spotbugs, jacoco, ...) and respective badges
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/20
-4. [80% done] Annie: implementation for getLegalMoves, getPlayableMoves, isCheck
-> PR (just the BVA and getLegalMoves implementation): https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/21
+4. [80% done] Annie: implementation for getLegalMoves (adding captures, blocking pieces to getValidMoves)
+> PR (just the getLegalMoves implementation): https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/21
 5. [in progress] Ian: handleSquareClick method implementation in board controller
 
+
+# Week 8 (11/16/2026-11/22/2026)
+**Planning and Progress Tracking**:
+1. [done] Andres: added i8n / locale support
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/25/commits
+2. [done] Andres: complete move piece execution implementation
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/24
+2. [done] Ian: completed implementing handle square click
+>PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/23/commits
+4. [20% done] Annie: design and implementation for getPlayableMoves and check safety (ischeck, ischeckmate) 
+
+# Week 9 (11/23/2026-11/30/2026)
+we didn't lock in this week sorry (thanksgiving got away from us)
+1. [done] Annie: finished implementing getPlayableMoves and check safety (ischeck, ischeckmate)
+>PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/30
+
+# Week 10 (12/1/2026-12/7/2026)
+1. [done] Andres: implemented pawn promotion
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/31
+2. [done] Andres: implemented en passant
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/38
+3. [done] Ian: implemented ending the game, end game dialog 
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/40
+4. [done] Ian: implemented stalemate, draw dialog
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/42
+5. [done] Andres: implemented fivefold repetition calculation
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/43
+6. [done] Ian: implemented dead position calculation
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/44
+7. [done] Annie: implemented castling
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/45
+8. [done] Andres: implemented king of the hill mode
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/46
+9. [done] Annie: fixed mutation coverage
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/47
 
 # One section per week until the last week of class (the week before the Finals week)
 
