@@ -400,7 +400,7 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 
 ---
 
-## King of the Hill game mode (User Story 6 — planned)
+## King of the Hill game mode
 
 **Scope:** The existing `GameMode` enum already has `CLASSIC` and `KING_OF_THE_HILL`. King of the Hill adds one victory condition to normal chess: a player wins immediately after a **legal king move** reaches one of the four center squares. The center squares are d5 `(3,3)`, e5 `(4,3)`, d4 `(3,4)`, and e4 `(4,4)`, using `Location(column, row)` and row 0 at the top. Reaching the center with another piece does not win. Normal legal-move and king-safety rules still apply.
 
@@ -432,4 +432,4 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 | KOH20<br><sub>OnlyKings_CenterVictory_PrecedesDeadDraw</sub> | `movePiece()`, `switchTurn()`, `getResult()`                                      | KOTH mode; only the two kings remain; WHITE makes a legal king move to e4.                                                           | `WHITE_WINS_KING_OF_THE_HILL`, not `DRAW_DEAD_POSITION`.                                                  | :white_check_mark: |
 | KOH21<br><sub>CheckmateWithoutCenter_StillCheckmate</sub>    | `getResult()`                                                                     | KOTH mode; BLACK is checkmated, with neither king on a center square.                                                                | Existing `WHITE_WINS` (checkmate) result; ordinary chess wins remain supported.                           | :white_check_mark: |
 | KOH22<br><sub>StalemateWithoutCenter_StillDraw</sub>         | `getResult()`                                                                     | KOTH mode; BLACK is stalemated, with neither king on a center square.                                                                | Existing `DRAW_STALEMATE` result.                                                                         | :white_check_mark: |
-| KOH23<br><sub>LegalEscapeFromCheckToCenter_Wins</sub>        | `isInCheck()`, `getPlayableMoves()`, `movePiece()`, `switchTurn()`, `getResult()` | KOTH mode; WHITE king is checked on d3; d4 is unattacked and provides a legal escape.                                                | d4 is playable; after the move WHITE wins by King of the Hill.                                            | :x:                |
+| KOH23<br><sub>LegalEscapeFromCheckToCenter_Wins</sub>        | `isInCheck()`, `getPlayableMoves()`, `movePiece()`, `switchTurn()`, `getResult()` | KOTH mode; WHITE king is checked on d3; d4 is unattacked and provides a legal escape.                                                | d4 is playable; after the move WHITE wins by King of the Hill.                                            | :white_check_mark: |

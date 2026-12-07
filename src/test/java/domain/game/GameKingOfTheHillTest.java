@@ -207,6 +207,21 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.DRAW_STALEMATE, game.getResult());
     }
 
+    // KOH23
+    @Test
+    public void LegalEscapeFromCheckToCenter_Wins() {
+        Board board = boardWithKings(new Location(3, 5), new Location(7, 0));
+        board.replacePiece(new Location(7, 5), new Rook(PieceColor.BLACK));
+        Game game = new Game(board, GameMode.KING_OF_THE_HILL);
+        Location from = new Location(3, 5);
+        Location to = new Location(3, 4);
+        assertTrue(game.isInCheck(PieceColor.WHITE));
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        game.movePiece(from, to);
+        game.switchTurn();
+        assertEquals(GameResult.WHITE_WINS_KING_OF_THE_HILL, game.getResult());
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
