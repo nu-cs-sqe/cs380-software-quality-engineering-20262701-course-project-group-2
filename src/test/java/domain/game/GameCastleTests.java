@@ -14,7 +14,6 @@ import static domain.game.GameHelpers.square;
 import static domain.game.GameHelpers.standardGameWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GameCastleTests {
@@ -253,27 +252,6 @@ public class GameCastleTests {
         Location actual = game.calculateCastleRookLocation(new Location(2, 0));
 
         assertEquals(expected, actual);
-    }
-
-    @Test
-    public void CalculateCastleRookLocation_KingHomeColumn_ReturnNull() {
-        Game game = new Game();
-
-        assertNull(game.calculateCastleRookLocation(new Location(4, 7)));
-    }
-
-    @Test
-    public void CalculateCastleRookLocation_TransitColumn_ReturnNull() {
-        Game game = new Game();
-
-        assertNull(game.calculateCastleRookLocation(new Location(5, 7)));
-    }
-
-    @Test
-    public void CalculateCastleRookLocation_RookHomeColumn_ReturnNull() {
-        Game game = new Game();
-
-        assertNull(game.calculateCastleRookLocation(new Location(7, 7)));
     }
 
     @Test

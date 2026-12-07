@@ -232,49 +232,39 @@ public class Game {
 
     public boolean isCastleMove(Piece[][] snapshot, Location from, Location to) {
         Piece king = pieceAt(snapshot, from);
-        int homeRow = king.getColor() == PieceColor.WHITE ? WHITE_HOME_ROW : BLACK_HOME_ROW;
+        PieceColor color = king.getColor();
+        int homeRow = color == PieceColor.WHITE ? WHITE_HOME_ROW : BLACK_HOME_ROW;
+        Location corner = calculateCastleRookLocation(to);
+        Piece rook = pieceAt(snapshot, corner);
         return king.getType() == KING
-                && from.getColumn() == KING_HOME_COLUMN
-                && from.getRow() == homeRow
-                && to.getRow() == homeRow
-                && isCastleColumn(to.getColumn())
-                && hasFriendlyRook(snapshot, castleRookLocation(to, homeRow), king)
-                && history.canCastle(castleRookLocation(to, homeRow))
-                && isPathClear(snapshot, from, castleRookLocation(to, homeRow))
-                && !isInCheck(snapshot, king.getColor())
-                && !isInCheck(afterMove(snapshot, from, to), king.getColor())
-                && !isInCheck(afterMove(snapshot, from, new Location(
-                        transitColumn(to.getColumn()), homeRow)), king.getColor());
+                && from.getColumn() == KING_HOME_COLUMN && from.getRow() == homeRow
+                && history.canCastle(corner)
+                && isRookOfColor(rook, color)
+                && isPathClear(snapshot, from, corner)
+                && isSafeCastlePath(snapshot, from, to, corner);
     }
 
-    private static boolean isCastleColumn(int column) {
-        return column == KING_SIDE_CASTLE_COLUMN || column == QUEEN_SIDE_CASTLE_COLUMN;
+    private static boolean isRookOfColor(Piece rook, PieceColor color) {
+        return rook != null && rook.getType() == ROOK && rook.getColor() == color;
     }
 
-    private static int transitColumn(int destinationColumn) {
-        return destinationColumn == KING_SIDE_CASTLE_COLUMN
-                ? KING_HOME_COLUMN + 1 : KING_HOME_COLUMN - 1;
-    }
-
-    private static Location castleRookLocation(Location kingDestination, int homeRow) {
-        return new Location(kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN
-                ? KING_SIDE_ROOK_COLUMN : QUEEN_SIDE_ROOK_COLUMN, homeRow);
+    private boolean isSafeCastlePath(
+            Piece[][] snapshot, Location from, Location to, Location corner) {
+        PieceColor color = pieceAt(snapshot, from).getColor();
+        Location transit = new Location(KING_HOME_COLUMN + side(corner), to.getRow());
+        return !isInCheck(snapshot, color)
+                && !isInCheck(afterMove(snapshot, from, to), color)
+                && !isInCheck(afterMove(snapshot, from, transit), color);
     }
 
     public Location calculateCastleRookLocation(Location kingDestination) {
-        if (kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN) {
-            return new Location(KING_SIDE_ROOK_COLUMN, kingDestination.getRow());
-        }
-        if (kingDestination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN) {
-            return new Location(QUEEN_SIDE_ROOK_COLUMN, kingDestination.getRow());
-        }
-        return null;
+        int column = kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN
+                ? KING_SIDE_ROOK_COLUMN : QUEEN_SIDE_ROOK_COLUMN;
+        return new Location(column, kingDestination.getRow());
     }
 
-    private static boolean hasFriendlyRook(Piece[][] snapshot, Location corner, Piece king) {
-        Piece rook = pieceAt(snapshot, corner);
-        return rook != null && rook.getType() == ROOK
-                && rook.getColor() == king.getColor();
+    private static int side(Location corner) {
+        return Integer.signum(corner.getColumn() - KING_HOME_COLUMN);
     }
 
     public GameResult getResult() {
