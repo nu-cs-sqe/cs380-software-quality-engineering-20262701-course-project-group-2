@@ -309,6 +309,7 @@ public class GameCastleTests {
 
         assertNull(game.calculateCastleRookLocation(new Location(7, 7)));
     }
+
     // CAS20
     @Test
     public void IsCastleMove_KingOnWrongRank_ReturnFalse() {
