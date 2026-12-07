@@ -27,15 +27,15 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `getBoardSnapshot()` — delegates to Board.
 - `isPromotionRequired(Location location)` — returns whether the square contains a pawn on its color's promotion row.
 - `promotePawn(Location location, PieceType promotionType)` — validates eligibility and piece choice, then delegates replacement to Board without switching turns.
-- `getLegalMoves(Location from)` — returns current board-aware moves: piece geometry, blockers, friendly-destination and pawn-capture rules, plus castling when the king would not cross an attacked square. That transit rule is the only king-safety filtering it applies.
+- `getLegalMoves(Location from)` — returns current board-aware moves: piece geometry, blockers, friendly-destination and pawn-capture rules, plus castling when `isCastleMove(...)` holds. A castle arrives already screened for king safety, so this method adds no king-safety filtering of its own.
 - `movePiece(Location from, Location to)` — delegates an approved move to Board without switching turns, relocating the rook as well for a castle.
 - `switchTurn()` — toggles WHITE/BLACK.
 - `getPlayableMoves(Set<Location> moves, Location from)` — filters candidate moves that leave the moving player's king in check.
 - `isInCheck(PieceColor color)` — determines whether the specified color's king is attacked.
 - `isCheckmate(PieceColor color)` — determines whether that color is in check with no move that escapes it.
 - `getResult()` — returns `IN_PROGRESS`, or the winner when the player to move is checkmated.
-- `isCastleMove(Piece[][] snapshot, Location from, Location to)` — whether a king move is a legal castle: king on its home square, right held, own rook on its corner, path clear, and the king not in check, not crossing an attacked square, not landing in check. The single gate used by move generation, `movePiece` and the simulation copy.
-- `rookLocationForCastle(Location kingDestination)` — the rook home square for a castling king destination, or `null` when the destination column is not a castling column.
+- `isCastleMove(Piece[][] snapshot, Location from, Location to)` — whether a king move is a legal castle: king on its home square, right held, own rook on its corner, path clear, and the king not in check, not crossing an attacked square, not landing on an attacked square. It answers all three king-safety rules for a castle, which `getPlayableMoves` cannot see, and stays the single gate used by move generation, `movePiece` and the simulation copy.
+- `calculateCastleRookLocation(Location kingDestination)` — the square of the rook that castles for a castling king destination (`h` or `a` file on that row), or `null` when the destination column is not a castling column.
 - `isRookOfColor(Piece[][] snapshot, Location location, PieceColor color)` — whether that square holds a rook of that color.
 
 ## `domain.GameHistory`
