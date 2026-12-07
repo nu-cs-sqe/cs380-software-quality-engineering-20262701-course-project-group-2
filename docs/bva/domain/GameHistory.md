@@ -28,7 +28,7 @@ For castling, the API adds the query `canCastle(Location rookLocation)`, tested 
 | GH13<br><sub>CanCastle_QueenSideRookMoves_OnlyQueenSideLost</sub>     | `recordMove(...)`, `canCastle(...)` | Record WHITE ROOK a1 (0,7) to a5 (0,3).                                       | `false` for a1; `true` for h1, a8, h8.                                                            | :white_check_mark: |
 | GH14<br><sub>CanCastle_OtherPieceMoves_RightsUnchanged</sub>          | `recordMove(...)`, `canCastle(...)` | Record WHITE KNIGHT g1 (6,7) to f3 (5,5).                                     | `true` for all four home squares.                                                                 | :white_check_mark: |
 | GH15<br><sub>CanCastle_RookHomeSquareCaptured_RightLost</sub>         | `recordMove(...)`, `canCastle(...)` | Record BLACK ROOK h8 (7,7) to h1 (7,0), capturing the WHITE rook there.       | `false` for h1 even though a rook now stands on it; the right belongs to the captured original.   | :x:          |
-| GH16<br><sub>CanCastle_RookReturnsHome_RightNotRestored</sub>         | `recordMove(...)`, `canCastle(...)` | Record WHITE ROOK h1 to h5, then h5 (7,3) back to h1 (7,7).                   | `false` for h1; a lost right does not come back when the rook returns.                            | :x:          |
+| GH16<br><sub>CanCastle_RookReturnsHome_RightNotRestored</sub>         | `recordMove(...)`, `canCastle(...)` | Record WHITE ROOK h1 to h5, then h5 (7,3) back to h1 (7,7).                   | `false` for h1; a lost right does not come back when the rook returns.                            | :white_check_mark: |
 
 ## Method under test: `disallowCastling(Piece piece, Location from, Location to)`
 
