@@ -178,4 +178,12 @@ public class GameOverDialogTest {
         assertEquals("¡Rey de la colina! Bob (Negro) gana.",
                 ((JLabel) dialog.getMessage()).getText());
     }
+
+    @Test
+    public void GameOverDialog_FrenchHillWin_Localized() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.FRENCH, "Alice", "Bob", GameResult.WHITE_WINS_KING_OF_THE_HILL);
+        assertEquals("Roi de la colline ! Alice (Blanc) gagne.",
+                ((JLabel) dialog.getMessage()).getText());
+    }
 }
