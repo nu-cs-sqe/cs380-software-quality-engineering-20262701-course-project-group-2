@@ -32,4 +32,11 @@ public class GameHistory {
     public Location getEnPassantTarget(PieceColor capturingColor) {
         return capturingColor == eligibleCapturer ? enPassantTarget : null;
     }
+
+    public boolean canCastle(Location rookLocation) {
+        return false;
+    }
+
+    public void disallowCastling(Piece piece, Location from, Location to) {
+    }
 }
