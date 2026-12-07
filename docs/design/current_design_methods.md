@@ -35,6 +35,7 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `isCheckmate(PieceColor color)` — determines whether that color is in check with no move that escapes it.
 - `getResult()` — returns the winner when the player to move is checkmated, a draw from `checkDraw()`, or `IN_PROGRESS`.
 - `isStalemate(PieceColor color)` — true when that color is not in check and has no playable move.
+- `isDeadPosition()` — true when neither side can ever checkmate: only the two kings, or the two kings plus one knight or one bishop, are left.
 
 ## `domain.piece.Piece`
 
@@ -68,7 +69,7 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 
 ## `domain.GameResult`
 
-Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `DRAW_STALEMATE`.
+Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION`, `DRAW_DEAD_POSITION`.
 
 ## `domain.GameMode`
 
