@@ -279,6 +279,9 @@ public class Game {
         if (history.isFivefoldRepetition()) {
             return GameResult.DRAW_FIVEFOLD_REPETITION;
         }
+        if (isDeadPosition()) {
+            return GameResult.DRAW_DEAD_POSITION;
+        }
         return GameResult.IN_PROGRESS;
     }
 
