@@ -46,6 +46,17 @@ public class BoardControllerKingOfTheHillTest {
         assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
     }
 
+    // KHC3
+    @Test
+    public void ClassicCenterMove_DoesNotEndGame() {
+        Board board = boardWithKings(new Location(3, 5), new Location(7, 0));
+        board.replacePiece(new Location(0, 7), new Rook(PieceColor.WHITE));
+        BoardController controller = new BoardController(new Game(board, GameMode.CLASSIC));
+        controller.handleSquareClick(new Location(3, 5));
+        controller.handleSquareClick(new Location(3, 4));
+        assertEquals(GameResult.IN_PROGRESS, controller.getResult());
+    }
+
     private static Board boardWithKings(Location white, Location black) {
         Board board = new Board();
         for (int row = 0; row < 8; row++) {
