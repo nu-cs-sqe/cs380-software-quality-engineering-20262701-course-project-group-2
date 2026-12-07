@@ -158,6 +158,20 @@ public class GameKingOfTheHillTest {
                 new Location(4, 5));
     }
 
+    // KOH17
+    @Test
+    public void NonKingOnCenter_NoWin() {
+        Board board = boardWithKings(new Location(7, 7), new Location(7, 0));
+        board.replacePiece(new Location(2, 5), new Knight(PieceColor.WHITE));
+        Game game = new Game(board, GameMode.KING_OF_THE_HILL);
+        Location from = new Location(2, 5);
+        Location to = new Location(3, 3);
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        game.movePiece(from, to);
+        game.switchTurn();
+        assertEquals(GameResult.IN_PROGRESS, game.getResult());
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
