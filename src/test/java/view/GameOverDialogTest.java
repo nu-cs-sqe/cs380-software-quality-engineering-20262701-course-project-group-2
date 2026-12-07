@@ -161,4 +161,12 @@ public class GameOverDialogTest {
 
         assertEquals(expected, actual);
     }
+
+    @Test
+    public void GameOverDialog_EnglishHillWin_ShowsNoCheckmateText() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.WHITE_WINS_KING_OF_THE_HILL);
+        assertEquals("King of the Hill! Alice (White) wins.",
+                ((JLabel) dialog.getMessage()).getText());
+    }
 }
