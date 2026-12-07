@@ -34,10 +34,6 @@ public abstract class Piece {
             int columnDelta = direction[0];
             int rowDelta = direction[1];
 
-            if (columnDelta == 0 && rowDelta == 0) {
-                continue;
-            }
-
             int column = from.getColumn() + columnDelta;
             int row = from.getRow() + rowDelta;
 
