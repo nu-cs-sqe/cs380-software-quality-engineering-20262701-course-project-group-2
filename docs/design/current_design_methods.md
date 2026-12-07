@@ -33,7 +33,8 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `getPlayableMoves(Set<Location> moves, Location from)` — filters candidate moves that leave the moving player's king in check.
 - `isInCheck(PieceColor color)` — determines whether the specified color's king is attacked.
 - `isCheckmate(PieceColor color)` — determines whether that color is in check with no move that escapes it.
-- `getResult()` — returns `IN_PROGRESS`, or the winner when the player to move is checkmated.
+- `getResult()` — returns the winner when the player to move is checkmated, a draw from `checkDraw()`, or `IN_PROGRESS`.
+- `isStalemate(PieceColor color)` — true when that color is not in check and has no playable move.
 
 ## `domain.piece.Piece`
 
@@ -67,7 +68,7 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 
 ## `domain.GameResult`
 
-Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, or `BLACK_WINS`.
+Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `DRAW_STALEMATE`.
 
 ## `domain.GameMode`
 
