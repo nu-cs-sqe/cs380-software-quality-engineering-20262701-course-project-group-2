@@ -189,6 +189,19 @@ public class GameHistoryFivefoldTest {
         assertFalse(currentPosition(game).contains("WHITE_PAWN"));
     }
 
+    // GHR21
+    @Test
+    public void NewGame_ResetsCounts() {
+        Game completed = new Game();
+        for (int i = 0; i < 4; i++) {
+            knightCycle(completed);
+        }
+        assertTrue(history(completed).isFivefoldRepetition());
+        Game fresh = new Game();
+        assertEquals(1, history(fresh).getCurrentPositionCount());
+        assertFalse(history(fresh).isFivefoldRepetition());
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
