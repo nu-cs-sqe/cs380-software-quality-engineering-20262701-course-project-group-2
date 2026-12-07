@@ -92,6 +92,12 @@ final class GameOverDialog extends JOptionPane {
                 return MessageFormat.format(labels.getString("whiteWins"), whitePlayerName);
             case BLACK_WINS:
                 return MessageFormat.format(labels.getString("blackWins"), blackPlayerName);
+            case WHITE_WINS_KING_OF_THE_HILL:
+                return MessageFormat.format(
+                        labels.getString("whiteWinsKingOfTheHill"), whitePlayerName);
+            case BLACK_WINS_KING_OF_THE_HILL:
+                return MessageFormat.format(
+                        labels.getString("blackWinsKingOfTheHill"), blackPlayerName);
             case DRAW_STALEMATE:
                 return labels.getString("drawStalemate");
             case DRAW_FIVEFOLD_REPETITION:

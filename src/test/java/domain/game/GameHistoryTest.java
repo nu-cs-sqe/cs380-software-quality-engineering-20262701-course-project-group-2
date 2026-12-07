@@ -315,4 +315,22 @@ public class GameHistoryTest {
         assertTrue(history.canCastle(new Location(0, 0)));
         assertTrue(history.canCastle(new Location(7, 0)));
     }
+
+    @Test
+    public void GetCastlingRightsKey_NewHistory_ReturnAllRights() {
+        GameHistory history = new GameHistory();
+
+        assertEquals("KQkq", history.getCastlingRightsKey());
+    }
+
+    @Test
+    public void GetCastlingRightsKey_BothKingsMoved_ReturnNoRights() {
+        GameHistory history = new GameHistory();
+        history.recordMove(new King(PieceColor.WHITE),
+                new Location(4, 7), new Location(4, 6));
+        history.recordMove(new King(PieceColor.BLACK),
+                new Location(4, 0), new Location(4, 1));
+
+        assertEquals("-", history.getCastlingRightsKey());
+    }
 }
