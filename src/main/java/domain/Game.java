@@ -246,6 +246,9 @@ public class Game {
         if (isStalemate(currentTurn)) {
             return GameResult.DRAW_STALEMATE;
         }
+        if (history.isFivefoldRepetition()) {
+            return GameResult.DRAW_FIVEFOLD_REPETITION;
+        }
         return GameResult.IN_PROGRESS;
     }
 
