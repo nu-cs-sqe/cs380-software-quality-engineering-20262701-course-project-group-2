@@ -284,17 +284,19 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 **Expected behavior:**
 
 - the player to move is checkmated → the other color wins (`WHITE_WINS` / `BLACK_WINS`);
+- the player to move is stalemated → `DRAW_STALEMATE`;
 - otherwise → `IN_PROGRESS`.
 
 **Inputs:** current state of the board and the current turn
 
 **Output:** `GameResult`
 
-| Test Case ID                                                           | Method(s) under test | State of the System                                                                                                             | Expected Output | Implemented?       |
-|------------------------------------------------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------|-----------------|--------------------|
-| GR1<br><sub>GetResult_NewGame_ReturnInProgress</sub>                   | `getResult()`        | Standard starting board, WHITE to move                                                                                          | `IN_PROGRESS`   | :white_check_mark: |
-| GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub> | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`    | :white_check_mark: |
-| GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub> | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`    | :white_check_mark: |
+| Test Case ID                                                               | Method(s) under test | State of the System                                                                                                             | Expected Output  | Implemented?       |
+|----------------------------------------------------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------|------------------|--------------------|
+| GR1<br><sub>GetResult_NewGame_ReturnInProgress</sub>                       | `getResult()`        | Standard starting board, WHITE to move                                                                                          | `IN_PROGRESS`    | :white_check_mark: |
+| GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub>     | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`     | :white_check_mark: |
+| GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub>     | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`     | :white_check_mark: |
+| GR4<br><sub>GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate</sub> | `getResult()`        | Position ST1 (black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`), BLACK to move                                       | `DRAW_STALEMATE` | :white_check_mark: |
 
 ---
 
@@ -331,3 +333,38 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 | GEP23<br><sub>EnPassantCompletesOnce_TurnAndHistoryConsistent</sub> | `movePiece`, `getBoardSnapshot`, `getCurrentTurn`, `switchTurn`      | WHITE en passant e5 to d6 is eligible; execute the move using `Game.movePiece`, then invoke `switchTurn` once as the current controller does.                                       | Exactly one move/capture occurs; before switch the turn remains WHITE and afterward becomes BLACK; BLACK pawn d5 is removed once, and the previous en passant target is not retained. | :white_check_mark: |
 | GEP24<br><sub>BlackEnPassantExposesOwnKingToRook_NotPlayable</sub>  | `getLegalMoves`, `getPlayableMoves`                                  | BLACK king h4 (7,4), BLACK pawn g4 (6,4); WHITE rook a4 (0,4), last move WHITE PAWN f2 to f4 (5,4); WHITE king safe elsewhere, rank 4 otherwise empty.                              | f3 is an en passant candidate from g4 but excluded from playable moves: moving g4 and removing f4 exposes the BLACK king to the rook on a4.                                           | :white_check_mark: |
 | GEP25<br><sub>BlackEnPassantRemovesCheckingPawn_Playable</sub>      | `isInCheck`, `getLegalMoves`, `getPlayableMoves`, `movePiece`        | BLACK king e5 (4,3), BLACK pawn e4 (4,4), WHITE pawn just advanced d2 to d4 (3,4), WHITE king a1; other squares empty.                                                              | BLACK is initially in check from WHITE pawn d4; e4 to d3 en passant is playable, captures d4, and removes the check.                                                                  | :white_check_mark: |
+
+---
+
+## Method under test: `isStalemate(PieceColor color)`
+
+**Purpose / use:** Detects a draw where the player to move has no legal move but is not in check.
+
+**Expected behavior:** Returns `true` when `color` is not in check and has no playable move; otherwise `false`.
+
+**Inputs:** current state of the board, color of the player being tested
+
+**Output:** boolean
+
+| Test Case ID | Method(s) under test            | State of the System                                                                      | Expected Output                                                    | Implemented?       |
+|--------------|---------------------------------|------------------------------------------------------------------------------------------|--------------------------------------------------------------------|--------------------|
+| ST1          | `isStalemate(PieceColor color)` | black king `(0,0)`, white king `(2,1)`, white queen `(1,2)` (same as CM2), color = black | `true`; not in check and no legal move                             | :white_check_mark: |
+| ST2          | `isStalemate(PieceColor color)` | Standard starting board, color = white                                                   | `false`; White has legal moves                                     | :white_check_mark: |
+| ST3          | `isStalemate(PieceColor color)` | Position CM1, color = black                                                              | `false`; the king is in check, so this is checkmate, not stalemate | :white_check_mark: |
+
+---
+
+## Fivefold repetition integration — planned (User Story 11)
+
+`GameHistory` will record equivalent positions; `Game` will coordinate recording and return a distinct draw result when the current position appears five times. The result must be recorded **after** a move is fully completed: `movePiece()` and `switchTurn()` are separate in the current project, and promotion may happen between them. The starting position is counted once. The eventual result constant name should be selected during implementation.
+
+| Test Case ID                                             | Method(s) under test                                       | State of the System                                                                                | Expected Output                                                                                                                | Implemented?       |
+|----------------------------------------------------------|------------------------------------------------------------|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|--------------------|
+| GRF1<br><sub>NewGame_InitialPositionOnce</sub>           | `Game()`, `getResult()` / planned tracking                 | New game, WHITE to move; no completed moves.                                                       | Starting position recorded once; result `IN_PROGRESS`.                                                                         | :white_check_mark: |
+| GRF2<br><sub>FourEquivalentPositions_StillPlaying</sub>  | `getResult()` / planned tracking                           | Current nonterminal position has appeared four times, with the same turn and legal rights.         | `IN_PROGRESS`.                                                                                                                 | :white_check_mark: |
+| GRF3<br><sub>FifthEquivalentPosition_AutomaticDraw</sub> | `getResult()` / planned tracking                           | A nonterminal position becomes identical to one previously seen four times after a completed move. | Automatic fivefold-repetition draw result, without player claim.                                                               | :white_check_mark: |
+| GRF4<br><sub>MoveBeforeSwitchTurn_NotCountedTwice</sub>  | `movePiece`, `switchTurn`, planned `recordPosition`        | Four recorded occurrences of A; perform a move before `switchTurn()`; call result queries.         | No additional turn-complete occurrence until the turn has switched; queries do not record.                                     | :white_check_mark: |
+| GRF5<br><sub>PromotionPending_RecordAfterChoice</sub>    | `movePiece`, `promotePawn`, `switchTurn`, planned tracking | Pawn arrives on final rank and awaits promotion selection.                                         | No intermediate pawn-on-last-rank position is counted; promoted piece counted once after the completed turn.                   | :white_check_mark: |
+| GRF6<br><sub>EnPassantCapture_RecordsFinalState</sub>    | `movePiece`, `switchTurn`, planned tracking                | Eligible en passant capture is executed.                                                           | Position key includes the capturing pawn at destination, removes captured pawn and expired right, and has next player to move. | :white_check_mark: |
+| GRF7<br><sub>CheckmatePriority_ReportsWin</sub>          | `getResult()`                                              | A synthetic terminal state makes both checkmate and fifth-position flags true.                     | Win result takes priority; do not report a draw over checkmate.                                                                | :white_check_mark: |
+| GRF8<br><sub>FreshGame_NoPriorRepetitions</sub>          | `Game()`, `getResult()` / planned tracking                 | One completed game had five repetitions; a new `Game` instance begins.                             | No history leaks into the new game; `IN_PROGRESS`.                                                                             | :white_check_mark: |

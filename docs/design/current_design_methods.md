@@ -34,6 +34,7 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `isInCheck(PieceColor color)` — determines whether the specified color's king is attacked.
 - `isCheckmate(PieceColor color)` — determines whether that color is in check with no move that escapes it.
 - `getResult()` — returns `IN_PROGRESS`, or the winner when the player to move is checkmated.
+- `isStalemate(PieceColor color)` — true when that color is not in check and has no playable move.
 - `isCastleMove(Piece[][] snapshot, Location from, Location to)` — whether a king move is a legal castle: king on its home square, right held, own rook on its corner, path clear, and the king not in check, not crossing an attacked square, not landing on an attacked square. It answers all three king-safety rules for a castle, which `getPlayableMoves` cannot see, and stays the single gate used by move generation, `movePiece` and the simulation copy.
 - `calculateCastleRookLocation(Location kingDestination)` — the square of the rook that castles for a castling king destination (`h` or `a` file on that row), or `null` when the destination column is not a castling column.
 - `isRookOfColor(Piece[][] snapshot, Location location, PieceColor color)` — whether that square holds a rook of that color.
@@ -44,8 +45,6 @@ Board owns the mutable `Piece[][]`. It does not determine legal moves or switch 
 - `getEnPassantTarget(PieceColor capturingColor)` — the en passant target available to that color, or `null`.
 - `canCastle(Location rookLocation)` — whether that rook still holds its castling right.
 - `disallowCastling(Piece piece, Location from, Location to)` — clears the rights lost by a king move, a rook move, or a capture on a rook home square.
-
-Rights are one `Set<Location>` of rook home squares, seeded at construction with `a1`, `h1`, `a8`, `h8`, so a home square identifies both color and side. `canCastle` and `disallowCastling` are the approved castling design and are not yet in the source tree.
 
 ## `domain.piece.Piece`
 
@@ -79,8 +78,15 @@ Rights are one `Set<Location>` of rook home squares, seeded at construction with
 
 ## `domain.GameResult`
 
-Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, or `BLACK_WINS`.
+Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `DRAW_STALEMATE`.
 
 ## `domain.GameMode`
 
 The enum exists with `CLASSIC` and `KING_OF_THE_HILL`, but it is not connected to Game or the UI in the current source tree.
+
+## Fivefold repetition (in progress)
+
+`GameHistory` additionally counts recorded position keys, and `Game` records the initial
+position and one position per completed turn. The draw result and localized UI message
+are not yet implemented at the merged step-14 checkpoint. Castling rights remain
+a pending integration with the separate castling work.
