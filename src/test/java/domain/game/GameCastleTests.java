@@ -309,4 +309,41 @@ public class GameCastleTests {
 
         assertNull(game.calculateCastleRookLocation(new Location(7, 7)));
     }
+    // CAS20
+    @Test
+    public void IsCastleMove_KingOnWrongRank_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 6, new King(PieceColor.WHITE)),
+                square(7, 7, new Rook(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK))
+        );
+
+        assertFalse(game.isCastleMove(
+                game.getBoardSnapshot(), new Location(4, 6), new Location(6, 7)));
+    }
+
+    // CAS21
+    @Test
+    public void IsCastleMove_KnightOnCorner_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(7, 7, new Knight(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK))
+        );
+
+        assertFalse(game.isCastleMove(
+                game.getBoardSnapshot(), new Location(4, 7), new Location(6, 7)));
+    }
+
+    // CAS22
+    @Test
+    public void IsCastleMove_RookMovedAndReturned_RightRevoked() {
+        Game game = standardGameWith(cleared(5, 7), cleared(6, 7));
+        game.movePiece(new Location(7, 7), new Location(6, 7));
+        game.movePiece(new Location(6, 7), new Location(7, 7));
+
+        assertFalse(game.isCastleMove(
+                game.getBoardSnapshot(), new Location(4, 7), new Location(6, 7)));
+    }
+
 }
