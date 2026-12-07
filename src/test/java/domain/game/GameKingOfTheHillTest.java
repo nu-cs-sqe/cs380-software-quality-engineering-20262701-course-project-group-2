@@ -197,6 +197,16 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.WHITE_WINS, game.getResult());
     }
 
+    // KOH22
+    @Test
+    public void StalemateWithoutCenter_StillDraw() {
+        Board board = boardWithKings(new Location(2, 1), new Location(0, 0));
+        board.replacePiece(new Location(1, 2), new Queen(PieceColor.WHITE));
+        Game game = new Game(board, GameMode.KING_OF_THE_HILL);
+        game.switchTurn();
+        assertEquals(GameResult.DRAW_STALEMATE, game.getResult());
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
