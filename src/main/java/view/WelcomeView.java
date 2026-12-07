@@ -1,5 +1,6 @@
 package view;
 
+import domain.GameMode;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
@@ -34,7 +35,8 @@ public class WelcomeView extends JFrame {
     private static final int TEXT_FIELD_COLUMNS = 20;
     private static final int BUTTON_FONT_SIZE = 20;
     private static final int LANGUAGE_ROW = 3;
-    private static final int START_BUTTON_ROW = 4;
+    private static final int GAME_MODE_ROW = 4;
+    private static final int START_BUTTON_ROW = 5;
     private static final int COMPONENT_INSET = 10;
 
     private final List<Locale> supportedLocales;
@@ -44,7 +46,9 @@ public class WelcomeView extends JFrame {
     private JLabel player1NameLabel;
     private JLabel player2NameLabel;
     private JLabel languageLabel;
+    private JLabel gameModeLabel;
     private JComboBox<String> languageSelector;
+    private JComboBox<String> gameModeSelector;
     private JButton startGameButton;
 
     public WelcomeView() {
@@ -67,6 +71,7 @@ public class WelcomeView extends JFrame {
         player1NameField = addPlayerNameInput(welcomePanel, 1);
         player2NameField = addPlayerNameInput(welcomePanel, 2);
         addLanguageSelector(welcomePanel);
+        addGameModeSelector(welcomePanel);
         addStartGameButton(welcomePanel);
 
         add(welcomePanel);
@@ -140,6 +145,17 @@ public class WelcomeView extends JFrame {
         );
     }
 
+    private void addGameModeSelector(JPanel welcomePanel) {
+        gameModeLabel = new JLabel();
+        gameModeLabel.setFont(new Font(FONT_NAME, Font.PLAIN, NAME_FONT_SIZE));
+        gameModeLabel.setForeground(Color.WHITE);
+        welcomePanel.add(gameModeLabel, createConstraints(0, GAME_MODE_ROW, 1));
+
+        gameModeSelector = new JComboBox<>();
+        gameModeSelector.setFont(new Font(FONT_NAME, Font.PLAIN, NAME_FONT_SIZE));
+        welcomePanel.add(gameModeSelector, createConstraints(1, GAME_MODE_ROW, 1));
+    }
+
     private void addStartGameButton(JPanel welcomePanel) {
         startGameButton = new JButton();
         startGameButton.setFont(new Font(FONT_NAME, Font.BOLD, BUTTON_FONT_SIZE));
@@ -185,6 +201,12 @@ public class WelcomeView extends JFrame {
         player1NameLabel.setText(labels.getString("player1NameLabel"));
         player2NameLabel.setText(labels.getString("player2NameLabel"));
         languageLabel.setText(labels.getString("languageLabel"));
+        gameModeLabel.setText(labels.getString("gameModeLabel"));
+        int modeIndex = gameModeSelector.getSelectedIndex();
+        gameModeSelector.removeAllItems();
+        gameModeSelector.addItem(labels.getString("classicMode"));
+        gameModeSelector.addItem(labels.getString("kingOfTheHillMode"));
+        gameModeSelector.setSelectedIndex(Math.max(0, modeIndex));
         startGameButton.setText(labels.getString("startGameButton"));
     }
 
@@ -203,8 +225,10 @@ public class WelcomeView extends JFrame {
                 languageSelector.getSelectedIndex()
         );
 
+        GameMode mode = gameModeSelector.getSelectedIndex() == 1
+                ? GameMode.KING_OF_THE_HILL : GameMode.CLASSIC;
         dispose();
-        new MainView(player1Name, player2Name, selectedLocale);
+        new MainView(player1Name, player2Name, selectedLocale, mode);
     }
 
     private Optional<String> validatePlayerNames(String player1Name, String player2Name) {

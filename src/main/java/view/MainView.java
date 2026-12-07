@@ -2,6 +2,7 @@ package view;
 
 import controller.BoardController;
 import domain.Game;
+import domain.GameMode;
 import domain.GameResult;
 import java.awt.BorderLayout;
 import java.util.Locale;
@@ -18,16 +19,16 @@ public class MainView extends JFrame {
     private final Locale locale;
     private GameStatsView gameStatsView;
 
-    public MainView(
-            String player1Name,
-            String player2Name,
-            Locale locale
-    ) {
+    public MainView(String player1Name, String player2Name, Locale locale) {
+        this(player1Name, player2Name, locale, GameMode.CLASSIC);
+    }
+
+    public MainView(String player1Name, String player2Name, Locale locale, GameMode mode) {
         this.player1Name = player1Name;
         this.player2Name = player2Name;
         this.locale = locale;
 
-        Game game = new Game();
+        Game game = new Game(mode);
         boardController = new BoardController(game);
 
         configureMainView();
