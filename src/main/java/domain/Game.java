@@ -136,7 +136,7 @@ public class Game {
     }
 
     public Set<Location> getLegalMoves(Location from) {
-        return moveGenerator.getLegalMovesWithEnPassant(board.getSnapshot(), from);
+        return moveGenerator.getLegalMovesWithSpecialMovesConsidered(board.getSnapshot(), from);
     }
 
     private void moveCastleRook(Location kingTo) {
@@ -183,7 +183,8 @@ public class Game {
 
                 Location from = new Location(column, row);
 
-                for (Location to : moveGenerator.getLegalMovesWithEnPassant(boardSnapshot, from)) {
+                for (Location to : moveGenerator.getLegalMovesWithSpecialMovesConsidered(
+                        boardSnapshot, from)) {
                     if (!moveGenerator.isInCheck(
                             moveGenerator.simulateMove(boardSnapshot, from, to), color)) {
                         return true;

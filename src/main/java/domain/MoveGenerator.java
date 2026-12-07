@@ -28,7 +28,7 @@ final class MoveGenerator {
         this.history = history;
     }
 
-    Set<Location> getLegalMovesWithEnPassant(Piece[][] snapshot, Location from) {
+    Set<Location> getLegalMovesWithSpecialMovesConsidered(Piece[][] snapshot, Location from) {
         Set<Location> moves = legalMoves(snapshot, from);
         Piece piece = Board.pieceAt(snapshot, from);
         if (isCastleCandidate(snapshot, from)) {
