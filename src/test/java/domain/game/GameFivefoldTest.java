@@ -62,6 +62,20 @@ public class GameFivefoldTest {
         assertFalse(history(game).isFivefoldRepetition());
     }
 
+    // GRF5
+    @Test
+    public void PromotePawn_RecordsFinalPromotedPositionOnly() {
+        Game game = gameWith(square(7, 7, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(0, 1, new Pawn(PieceColor.WHITE)));
+        game.movePiece(new Location(0, 1), new Location(0, 0));
+        assertEquals(1, history(game).getCurrentPositionCount());
+        game.promotePawn(new Location(0, 0), PieceType.QUEEN);
+        game.switchTurn();
+        assertEquals(1, history(game).getCurrentPositionCount());
+        assertTrue(currentPosition(game).contains("WHITE_QUEEN"));
+    }
+
     private static void repeatKnightCycles(Game game, int count) {
         for (int i = 0; i < count; i++) {
             knightCycle(game);
