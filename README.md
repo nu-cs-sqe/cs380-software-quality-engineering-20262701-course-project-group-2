@@ -40,7 +40,7 @@ These exclusions affect the coverage/complexity calculations, not whether the ex
 
 ### Mutation Testing
 
-View classes do not need to have their mutations killed. PIT therefore excludes `view.*` from `targetClasses`. The mutation score and mutation badge measure the remaining mutation targets: `controller.*`, `domain.*`, and `Main`. View tests remain in `targetTests`, so they may still be used to test those targets.
+View classes and Main.java are excluded from mutation testing because they are responsible for the graphical interface and application startup rather than chess rules or domain logic. View mutations do not need to be killed. The mutation score and mutation badge therefore measure controller.* and domain.* classes.
 
 The following mutants were reviewed and determined to be equivalent:
 

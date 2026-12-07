@@ -101,11 +101,10 @@ tasks.jacocoTestReport {
 }
 
 pitest {
-    // View classes are excluded from mutation testing
+    // View classes and main are excluded from mutation testing
     targetClasses = setOf(
         "controller.*",
-        "domain.*",
-        "Main"
+        "domain.*"
     )
 
     targetTests = setOf(
