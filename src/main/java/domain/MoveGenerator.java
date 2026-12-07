@@ -122,8 +122,7 @@ final class MoveGenerator {
             return false;
         }
         PieceColor color = moving.getColor();
-        Location target = history.getEnPassantTarget(color);
-        if (!isValidEnPassantTarget(snapshot, from, to, target)) {
+        if (!isValidEnPassantTarget(snapshot, from, to)) {
             return false;
         }
         Piece captured = snapshot[from.getRow()][to.getColumn()];
@@ -208,9 +207,9 @@ final class MoveGenerator {
                 && (from.getRow() == WHITE_HOME_ROW || from.getRow() == BLACK_HOME_ROW);
     }
 
-    private static boolean isValidEnPassantTarget(Piece[][] snapshot, Location from,
-                                                  Location to, Location target) {
+    private boolean isValidEnPassantTarget(Piece[][] snapshot, Location from, Location to) {
         PieceColor color = Board.pieceAt(snapshot, from).getColor();
+        Location target = history.getEnPassantTarget(color);
         int startRow = color == PieceColor.WHITE ? WHITE_EN_PASSANT_ROW : BLACK_EN_PASSANT_ROW;
         int direction = color == PieceColor.WHITE ? -1 : 1;
         return target != null && target.equals(to) && from.getRow() == startRow
