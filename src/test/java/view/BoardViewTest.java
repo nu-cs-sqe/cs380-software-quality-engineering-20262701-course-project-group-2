@@ -2,6 +2,7 @@ package view;
 
 import controller.BoardController;
 import domain.Game;
+import domain.GameMode;
 import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
@@ -20,6 +21,32 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class BoardViewTest {
+
+    @Test
+    public void KingOfTheHill_DrawCrownsOnlyOnFourCenterSquares() {
+        BoardView classic = new BoardView(new BoardController(new Game()));
+        BoardView hill = new BoardView(
+                new BoardController(new Game(GameMode.KING_OF_THE_HILL)),
+                () -> { }, color -> PieceType.QUEEN, result -> { },
+                GameMode.KING_OF_THE_HILL);
+        classic.setSize(classic.getPreferredSize());
+        hill.setSize(hill.getPreferredSize());
+
+        BufferedImage classicImage = render(classic);
+        BufferedImage hillImage = render(hill);
+        int tileSize = getTileSize(hill);
+
+        for (int row = 3; row <= 4; row++) {
+            for (int column = 3; column <= 4; column++) {
+                assertNotEquals(
+                        getSquareCenterPixel(classicImage, column, row, tileSize),
+                        getSquareCenterPixel(hillImage, column, row, tileSize));
+            }
+        }
+        assertEquals(
+                getSquareCenterPixel(classicImage, 5, 4, tileSize),
+                getSquareCenterPixel(hillImage, 5, 4, tileSize));
+    }
 
     // V1
     @Test

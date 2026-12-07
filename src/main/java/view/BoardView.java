@@ -1,6 +1,7 @@
 package view;
 
 import controller.BoardController;
+import domain.GameMode;
 import domain.GameResult;
 import domain.Location;
 import domain.piece.Piece;
@@ -13,6 +14,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RadialGradientPaint;
+import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -44,10 +46,17 @@ public final class BoardView extends JPanel {
     private static final float CHECK_ALPHA_STEP = 0.025f;
     private static final float CHECK_GLOW_FADE_START = 0.65f;
     private static final float CHECK_GLOW_RADIUS_SCALE = 0.7f;
+    private static final int CENTER_MIN = BOARD_SIZE / 2 - 1;
+    private static final int CENTER_MAX = BOARD_SIZE / 2;
+    private static final float CROWN_OPACITY = 0.32f;
+    private static final Color CROWN_COLOR = new Color(96, 56, 130);
+    private static final int[] CROWN_X = {28, 18, 34, 50, 66, 82, 72, 69, 31};
+    private static final int[] CROWN_Y = {70, 33, 46, 24, 46, 33, 70, 76, 76};
 
     private final Map<PieceType, Image> whitePieceImages = new HashMap<>();
     private final Map<PieceType, Image> blackPieceImages = new HashMap<>();
     private final BoardController boardController;
+    private final GameMode gameMode;
     private final Runnable turnChangedHandler;
     private final Function<PieceColor, PieceType> promotionChooser;
     private final Consumer<GameResult> gameOverHandler;
@@ -73,7 +82,15 @@ public final class BoardView extends JPanel {
     BoardView(BoardController boardController, Runnable turnChangedHandler,
               Function<PieceColor, PieceType> promotionChooser,
               Consumer<GameResult> gameOverHandler) {
+        this(boardController, turnChangedHandler, promotionChooser, gameOverHandler,
+                GameMode.CLASSIC);
+    }
+
+    BoardView(BoardController boardController, Runnable turnChangedHandler,
+              Function<PieceColor, PieceType> promotionChooser,
+              Consumer<GameResult> gameOverHandler, GameMode gameMode) {
         this.boardController = boardController;
+        this.gameMode = gameMode;
         this.turnChangedHandler = turnChangedHandler;
         this.promotionChooser = promotionChooser;
         this.gameOverHandler = gameOverHandler;
@@ -101,6 +118,7 @@ public final class BoardView extends JPanel {
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
         drawBoard(graphics);
+        drawHillCrowns(graphics);
         drawSelectedSquare(graphics);
         drawCheckGlow(graphics);
         drawPieces(graphics);
@@ -166,6 +184,31 @@ public final class BoardView extends JPanel {
                 graphics.setColor(squareColor);
                 graphics.fillRect(column * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE);
             }
+        }
+    }
+
+    private void drawHillCrowns(Graphics graphics) {
+        if (gameMode != GameMode.KING_OF_THE_HILL) {
+            return;
+        }
+        Graphics2D crowns = (Graphics2D) graphics.create();
+        try {
+            crowns.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            crowns.setComposite(AlphaComposite.getInstance(
+                    AlphaComposite.SRC_OVER, CROWN_OPACITY));
+            crowns.setColor(CROWN_COLOR);
+            for (int row = CENTER_MIN; row <= CENTER_MAX; row++) {
+                for (int column = CENTER_MIN; column <= CENTER_MAX; column++) {
+                    int x = column * TILE_SIZE;
+                    int y = row * TILE_SIZE;
+                    crowns.translate(x, y);
+                    crowns.fillPolygon(CROWN_X, CROWN_Y, CROWN_X.length);
+                    crowns.translate(-x, -y);
+                }
+            }
+        } finally {
+            crowns.dispose();
         }
     }
 

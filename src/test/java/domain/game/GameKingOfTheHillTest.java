@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GameKingOfTheHillTest {
 
-    // KOH1
     @Test
     public void DefaultGame_RemainsClassic() {
         Game game = new Game();
@@ -37,7 +36,6 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
     }
 
-    // KOH2
     @Test
     public void InjectedBoard_DefaultsClassic() {
         Board board = boardWithKings(new Location(3, 4), new Location(7, 0));
@@ -45,70 +43,60 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, new Game(board).getResult());
     }
 
-    // KOH4
     @Test
     public void KingOfTheHill_StandardStart_InProgress() {
         assertEquals(GameResult.IN_PROGRESS,
                 new Game(GameMode.KING_OF_THE_HILL).getResult());
     }
 
-    // KOH5
     @Test
     public void WhiteKing_D4_Wins() {
         assertKingWins(PieceColor.WHITE, new Location(3, 5),
                 new Location(3, 4));
     }
 
-    // KOH6
     @Test
     public void WhiteKing_E4_Wins() {
         assertKingWins(PieceColor.WHITE, new Location(4, 5),
                 new Location(4, 4));
     }
 
-    // KOH7
     @Test
     public void WhiteKing_D5_Wins() {
         assertKingWins(PieceColor.WHITE, new Location(2, 3),
                 new Location(3, 3));
     }
 
-    // KOH8
     @Test
     public void WhiteKing_E5_Wins() {
         assertKingWins(PieceColor.WHITE, new Location(5, 3),
                 new Location(4, 3));
     }
 
-    // KOH9
     @Test
     public void BlackKing_D4_Wins() {
         assertKingWins(PieceColor.BLACK, new Location(2, 4),
                 new Location(3, 4));
     }
 
-    // KOH10
     @Test
     public void BlackKing_E4_Wins() {
         assertKingWins(PieceColor.BLACK, new Location(5, 4),
                 new Location(4, 4));
     }
 
-    // KOH11
     @Test
     public void BlackKing_D5_Wins() {
         assertKingWins(PieceColor.BLACK, new Location(3, 2),
                 new Location(3, 3));
     }
 
-    // KOH12
     @Test
     public void BlackKing_E5_Wins() {
         assertKingWins(PieceColor.BLACK, new Location(4, 2),
                 new Location(4, 3));
     }
 
-    // KOH19
     @Test
     public void OnlyKings_NoCenter_GameContinues() {
         Game game = new Game(boardWithKings(new Location(7, 7),
@@ -116,13 +104,11 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
     }
 
-    // KOH20
     @Test
     public void OnlyKings_CenterVictory_PrecedesDeadDraw() {
         assertKingWins(PieceColor.WHITE, new Location(4, 5), new Location(4, 4));
     }
 
-    // KOH3
     @Test
     public void ExplicitClassic_NoCenterVictory() {
         Board board = boardWithKings(new Location(4, 4), new Location(7, 0));
@@ -130,35 +116,30 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, new Game(board, GameMode.CLASSIC).getResult());
     }
 
-    // KOH13
     @Test
     public void King_LeftOfCenter_NoWin() {
         assertNoHillWin(PieceColor.WHITE, new Location(2, 5),
                 new Location(2, 4));
     }
 
-    // KOH14
     @Test
     public void King_RightOfCenter_NoWin() {
         assertNoHillWin(PieceColor.WHITE, new Location(5, 2),
                 new Location(5, 3));
     }
 
-    // KOH15
     @Test
     public void King_AboveCenter_NoWin() {
         assertNoHillWin(PieceColor.WHITE, new Location(3, 1),
                 new Location(3, 2));
     }
 
-    // KOH16
     @Test
     public void King_BelowCenter_NoWin() {
         assertNoHillWin(PieceColor.WHITE, new Location(4, 6),
                 new Location(4, 5));
     }
 
-    // KOH17
     @Test
     public void NonKingOnCenter_NoWin() {
         Board board = boardWithKings(new Location(7, 7), new Location(7, 0));
@@ -172,7 +153,6 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
     }
 
-    // KOH18
     @Test
     public void AttackedCenter_IllegalKingMove_NoWin() {
         Board board = boardWithKings(new Location(3, 5), new Location(7, 0));
@@ -184,7 +164,6 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
     }
 
-    // KOH21
     @Test
     public void CheckmateWithoutCenter_StillCheckmate() {
         Board board = boardWithKings(new Location(7, 7), new Location(4, 0));
@@ -197,7 +176,6 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.WHITE_WINS, game.getResult());
     }
 
-    // KOH22
     @Test
     public void StalemateWithoutCenter_StillDraw() {
         Board board = boardWithKings(new Location(2, 1), new Location(0, 0));
@@ -207,7 +185,6 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.DRAW_STALEMATE, game.getResult());
     }
 
-    // KOH23
     @Test
     public void LegalEscapeFromCheckToCenter_Wins() {
         Board board = boardWithKings(new Location(3, 5), new Location(7, 0));

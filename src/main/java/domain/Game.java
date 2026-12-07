@@ -326,7 +326,7 @@ public class Game {
     private static boolean isCastleDestination(Location destination, int homeRow) {
         return destination.getRow() == homeRow
                 && (destination.getColumn() == KING_SIDE_CASTLE_COLUMN
-                || destination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN);
+                        || destination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN);
     }
 
     private static boolean isRookOfColor(Piece rook, PieceColor color) {

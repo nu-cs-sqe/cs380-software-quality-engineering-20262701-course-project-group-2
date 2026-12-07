@@ -33,7 +33,7 @@ public class MainView extends JFrame {
 
         configureMainView();
         addGameStatsView();
-        addBoardView();
+        addBoardView(mode);
 
         setVisible(true);
         validate();
@@ -58,12 +58,13 @@ public class MainView extends JFrame {
         add(gameStatsView, BorderLayout.PAGE_START);
     }
 
-    private void addBoardView() {
+    private void addBoardView(GameMode mode) {
         BoardView boardView = new BoardView(
                 boardController,
                 gameStatsView::refreshCurrentPlayer,
                 color -> new PromotionChooser(locale, color).showDialog(this),
-                this::showGameOverDialog
+                this::showGameOverDialog,
+                mode
         );
         add(boardView, BorderLayout.CENTER);
     }

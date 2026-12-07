@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class BoardControllerKingOfTheHillTest {
 
-    // KHC1
     @Test
     public void WhiteKingCenterMove_ReturnsHillVictory() {
         Board board = boardWithKings(new Location(3, 5), new Location(7, 0));
@@ -30,7 +29,6 @@ public class BoardControllerKingOfTheHillTest {
         assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
     }
 
-    // KHC2
     @Test
     public void BlackKingCenterMove_ReturnsHillVictory() {
         Board board = boardWithKings(new Location(7, 7), new Location(4, 2));
@@ -46,7 +44,6 @@ public class BoardControllerKingOfTheHillTest {
         assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
     }
 
-    // KHC3
     @Test
     public void ClassicCenterMove_DoesNotEndGame() {
         Board board = boardWithKings(new Location(3, 5), new Location(7, 0));
