@@ -151,4 +151,14 @@ public class GameOverDialogTest {
                 ((JLabel) dialog.getMessage()).getText());
     }
 
+    @Test
+    public void GameOverDialog_EnglishDeadPosition_ShowDrawMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.DRAW_DEAD_POSITION);
+
+        String expected = "Draw! Neither player can checkmate.";
+        Object actual = ((JLabel) dialog.getMessage()).getText();
+
+        assertEquals(expected, actual);
+    }
 }

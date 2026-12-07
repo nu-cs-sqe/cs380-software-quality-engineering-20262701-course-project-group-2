@@ -75,4 +75,17 @@ public class GameResultTest {
 
         assertEquals(expected, actual);
     }
+
+    @Test
+    public void GetResult_OnlyKingsLeft_ReturnDrawDeadPosition() {
+        Game game = gameWith(
+                square(7, 7, new King(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK))
+        );
+
+        GameResult expected = GameResult.DRAW_DEAD_POSITION;
+        GameResult actual = game.getResult();
+
+        assertEquals(expected, actual);
+    }
 }
