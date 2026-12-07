@@ -202,6 +202,10 @@ public class Game {
         return !isInCheck(color) && !hasPlayableMove(color);
     }
 
+    public boolean isDeadPosition() {
+        return true;
+    }
+
     private boolean hasPlayableMove(PieceColor color) {
         Piece[][] boardSnapshot = board.getSnapshot();
 

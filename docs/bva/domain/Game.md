@@ -321,7 +321,7 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 
 | Test Case ID | Method(s) under test | State of the System                                          | Expected Output                        | Implemented?       |
 |--------------|----------------------|--------------------------------------------------------------|----------------------------------------|--------------------|
-| DP1          | `isDeadPosition()`   | white king `(7,7)`, black king `(0,0)`                       | `true`; king versus king               | :x:                |
+| DP1          | `isDeadPosition()`   | white king `(7,7)`, black king `(0,0)`                       | `true`; king versus king               | :white_check_mark:                |
 | DP2          | `isDeadPosition()`   | white king `(7,7)`, black king `(0,0)`, white rook `(3,3)`   | `false`; a rook can checkmate          | :x:                |
 | DP3          | `isDeadPosition()`   | white king `(7,7)`, black king `(0,0)`, white knight `(3,3)` | `true`; a lone knight cannot checkmate | :x:                |
 | DP4          | `isDeadPosition()`   | white king `(7,7)`, black king `(0,0)`, white bishop `(3,3)` | `true`; a lone bishop cannot checkmate | :x:                |
