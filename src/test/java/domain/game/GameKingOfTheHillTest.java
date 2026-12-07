@@ -52,6 +52,13 @@ public class GameKingOfTheHillTest {
                 new Game(GameMode.KING_OF_THE_HILL).getResult());
     }
 
+    // KOH5
+    @Test
+    public void WhiteKing_D4_Wins() {
+        assertKingWins(PieceColor.WHITE, new Location(3, 5),
+                new Location(3, 4));
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
@@ -68,6 +75,28 @@ public class GameKingOfTheHillTest {
         board.replacePiece(white, new King(PieceColor.WHITE));
         board.replacePiece(black, new King(PieceColor.BLACK));
         return board;
+    }
+
+    private static Game gameForKing(PieceColor color, Location from) {
+        Location white = color == PieceColor.WHITE ? from : new Location(7, 7);
+        Location black = color == PieceColor.BLACK ? from : new Location(7, 0);
+        Game game = new Game(boardWithKings(white, black), GameMode.KING_OF_THE_HILL);
+        if (color == PieceColor.BLACK) {
+            game.switchTurn();
+        }
+        return game;
+    }
+
+    private static void assertKingWins(PieceColor color, Location from, Location to) {
+        Game game = gameForKing(color, from);
+        assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
+        game.movePiece(from, to);
+        game.switchTurn();
+        assertEquals(color == PieceColor.WHITE
+                ? GameResult.WHITE_WINS_KING_OF_THE_HILL
+                : GameResult.BLACK_WINS_KING_OF_THE_HILL, game.getResult());
+        assertEquals(PieceColor.BLACK == color ? PieceColor.WHITE : PieceColor.BLACK,
+                game.getCurrentTurn());
     }
 
 }

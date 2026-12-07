@@ -35,6 +35,7 @@ public class Game {
     private final GameMode mode;
     private PieceColor currentTurn;
     private boolean movePending;
+    private GameResult hillWinner = GameResult.IN_PROGRESS;
 
     public Game() {
         this(new Board(), GameMode.CLASSIC);
@@ -109,6 +110,7 @@ public class Game {
         }
         boolean enPassant = isEnPassantMove(snapshot, from, to);
         boolean castle = isCastleMove(snapshot, from, to);
+        boolean hillWin = isHillWinningMove(movingPiece, from, to);
         board.movePiece(from, to);
         if (enPassant) {
             board.removePiece(new Location(to.getColumn(), from.getRow()));
@@ -117,7 +119,18 @@ public class Game {
             moveCastleRook(to);
         }
         history.recordMove(movingPiece, from, to);
+        if (hillWin) {
+            hillWinner = movingPiece.getColor() == PieceColor.WHITE
+                    ? GameResult.WHITE_WINS_KING_OF_THE_HILL
+                    : GameResult.BLACK_WINS_KING_OF_THE_HILL;
+        }
         movePending = true;
+    }
+
+    private boolean isHillWinningMove(Piece piece, Location from, Location to) {
+        return mode == GameMode.KING_OF_THE_HILL && piece.getType() == KING
+                && GameHelpers.isCenterSquare(to)
+                && getPlayableMoves(getLegalMoves(from), from).contains(to);
     }
 
     public void switchTurn() {
@@ -344,6 +357,9 @@ public class Game {
     }
 
     public GameResult getResult() {
+        if (hillWinner != GameResult.IN_PROGRESS) {
+            return hillWinner;
+        }
         if (isCheckmate(currentTurn)) {
             return currentTurn == PieceColor.WHITE
                     ? GameResult.BLACK_WINS
