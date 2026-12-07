@@ -208,7 +208,7 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 | KR5<br><sub>CalculateCastleRookLocation_KingHomeColumn_ReturnNull</sub>       | `calculateCastleRookLocation(Location)`    | `kingDestination = (4,7)`.                              | `null`                                                                        | :white_check_mark: |
 | KR6<br><sub>CalculateCastleRookLocation_TransitColumn_ReturnNull</sub>        | `calculateCastleRookLocation(Location)`    | `kingDestination = (5,7)`.                              | `null`; the crossed square is not a castling destination.                      | :white_check_mark: |
 | KR7<br><sub>CalculateCastleRookLocation_RookHomeColumn_ReturnNull</sub>       | `calculateCastleRookLocation(Location)`    | `kingDestination = (7,7)`.                              | `null`                                                                        | :white_check_mark: |
-| KR8<br><sub>CalculateCastleRookLocation_NonHomeRow_MapsColumnOnly</sub>       | `calculateCastleRookLocation(Location)`    | `kingDestination = (6,3)`.                              | `(7,3)`; the row is passed through, and `isCastleMove(...)` rejects the position instead. | :x:          |
+| KR8<br><sub>CalculateCastleRookLocation_NonHomeRow_MapsColumnOnly</sub>       | `calculateCastleRookLocation(Location)`    | `kingDestination = (6,3)`.                              | `(7,3)`; the row is passed through, and `isCastleMove(...)` rejects the position instead. | :white_check_mark: |
 
 ---
 

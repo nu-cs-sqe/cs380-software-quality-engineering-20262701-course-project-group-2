@@ -265,6 +265,9 @@ public class Game {
         if (kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN) {
             return new Location(KING_SIDE_ROOK_COLUMN, kingDestination.getRow());
         }
+        if (kingDestination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN) {
+            return new Location(QUEEN_SIDE_ROOK_COLUMN, kingDestination.getRow());
+        }
         return null;
     }
 
