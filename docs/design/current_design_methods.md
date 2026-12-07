@@ -73,3 +73,10 @@ Lists how a game stands: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `DRAW_STALEM
 ## `domain.GameMode`
 
 The enum exists with `CLASSIC` and `KING_OF_THE_HILL`, but it is not connected to Game or the UI in the current source tree.
+
+## Fivefold repetition (in progress)
+
+`GameHistory` additionally counts recorded position keys, and `Game` records the initial
+position and one position per completed turn. The draw result and localized UI message
+are not yet implemented at the merged step-14 checkpoint. Castling rights remain
+a pending integration with the separate castling work.
