@@ -1,0 +1,40 @@
+package domain.game;
+
+import domain.Game;
+import domain.GameResult;
+import domain.Location;
+import domain.piece.King;
+import domain.piece.Pawn;
+import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import domain.piece.Rook;
+import org.junit.jupiter.api.Test;
+
+import static domain.game.GameHelpers.gameWith;
+import static domain.game.GameHelpers.square;
+import static domain.game.GameHistoryFivefoldTest.currentPosition;
+import static domain.game.GameHistoryFivefoldTest.history;
+import static domain.game.GameHistoryFivefoldTest.knightCycle;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class GameFivefoldTest {
+    private static final int FOUR_OCCURRENCES = 4;
+    private static final int FIVE_OCCURRENCES = 5;
+
+    // GRF1
+    @Test
+    public void NewGame_InitialPositionRecordedOnce() {
+        Game game = new Game();
+        assertEquals(1, history(game).getCurrentPositionCount());
+        assertEquals(GameResult.IN_PROGRESS, game.getResult());
+    }
+
+    private static void repeatKnightCycles(Game game, int count) {
+        for (int i = 0; i < count; i++) {
+            knightCycle(game);
+        }
+    }
+}
