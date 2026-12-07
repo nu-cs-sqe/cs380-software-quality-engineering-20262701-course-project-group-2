@@ -105,6 +105,19 @@ public class GameLegalMovesTest {
         assertEquals(expected, actual);
     }
 
+    @Test
+    public void GetLegalMoves_PawnOnColumnOne_CaptureOnColumnZeroReturned() {
+        Game game = gameWith(
+                square(1, 4, new Pawn(PieceColor.WHITE)),
+                square(0, 3, new Pawn(PieceColor.BLACK))
+        );
+
+        Set<Location> expected = Set.of(new Location(1, 3), new Location(0, 3));
+        Set<Location> actual = game.getLegalMoves(new Location(1, 4));
+
+        assertEquals(expected, actual);
+    }
+
     // M13
     @Test
     public void GetLegalMoves_Knight_PathBlocked_ReturnTwo() {
