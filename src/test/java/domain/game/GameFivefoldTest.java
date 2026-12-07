@@ -50,6 +50,18 @@ public class GameFivefoldTest {
         assertEquals(GameResult.DRAW_FIVEFOLD_REPETITION, game.getResult());
     }
 
+    // GRF4
+    @Test
+    public void MovePiece_BeforeSwitchTurn_NotRecorded() {
+        Game game = new Game();
+        repeatKnightCycles(game, 3);
+        game.movePiece(new Location(6, 7), new Location(5, 5));
+        assertEquals(FOUR_OCCURRENCES, history(game).getCurrentPositionCount());
+        assertEquals(GameResult.IN_PROGRESS, game.getResult());
+        game.switchTurn();
+        assertFalse(history(game).isFivefoldRepetition());
+    }
+
     private static void repeatKnightCycles(Game game, int count) {
         for (int i = 0; i < count; i++) {
             knightCycle(game);
