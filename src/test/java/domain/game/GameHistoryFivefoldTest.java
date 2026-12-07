@@ -157,6 +157,23 @@ public class GameHistoryFivefoldTest {
         assertEquals(2, history(game).getCurrentPositionCount());
     }
 
+    // GHR19
+    @Test
+    public void Queries_DoNotRecordExtraPosition() {
+        Game game = new Game();
+        for (int i = 0; i < 3; i++) {
+            knightCycle(game);
+        }
+        for (int i = 0; i < 8; i++) {
+            game.getResult();
+            game.getBoardSnapshot();
+            game.isInCheck(PieceColor.WHITE);
+            game.getLegalMoves(new Location(6, 7));
+        }
+        assertEquals(FOUR_OCCURRENCES, history(game).getCurrentPositionCount());
+        assertFalse(history(game).isFivefoldRepetition());
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
