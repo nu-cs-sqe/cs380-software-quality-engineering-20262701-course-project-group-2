@@ -24,8 +24,9 @@
 
 ## Method under test: `hashCode()`
 
-The required contract is consistency with `equals`; the exact numeric formula is an implementation detail.
+The required contract is consistency with `equals`. The implementation uses a fixed formula, so a known-coordinate test pins the exact value.
 
 | Test Case ID                                                  | Method(s) under test | State of the System                              | Expected Output  | Implemented? |
 |---------------------------------------------------------------|----------------------|--------------------------------------------------|------------------|--------------|
 | L7<br><sub>hashCode_EqualLocations_ReturnEqualHashCodes</sub> | `hashCode()`         | Two distinct Locations with the same coordinates | Equal hash codes | :X:          |
+| L10<br><sub>hashCode_KnownCoordinates_ReturnHashValue</sub>   | `hashCode()`         | `new Location(2, 5)`                             | `31 * 2 + 5` = `67`| :white_check_mark: |
