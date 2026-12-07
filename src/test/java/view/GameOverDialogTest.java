@@ -162,6 +162,7 @@ public class GameOverDialogTest {
         assertEquals(expected, actual);
     }
 
+    // GOV20
     @Test
     public void GameOverDialog_EnglishHillWin_ShowsNoCheckmateText() {
         GameOverDialog dialog = new GameOverDialog(
@@ -169,6 +170,8 @@ public class GameOverDialogTest {
         assertEquals("King of the Hill! Alice (White) wins.",
                 ((JLabel) dialog.getMessage()).getText());
     }
+
+    // GOV21
     @Test
     public void GameOverDialog_SpanishHillWin_Localized() {
         GameOverDialog dialog = new GameOverDialog(
@@ -177,6 +180,8 @@ public class GameOverDialogTest {
         assertEquals("¡Rey de la colina! Bob (Negro) gana.",
                 ((JLabel) dialog.getMessage()).getText());
     }
+
+    // GOV22
     @Test
     public void GameOverDialog_FrenchHillWin_Localized() {
         GameOverDialog dialog = new GameOverDialog(

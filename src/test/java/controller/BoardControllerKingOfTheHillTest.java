@@ -15,6 +15,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class BoardControllerKingOfTheHillTest {
 
+    // KHC4
+    @Test
+    public void GetGameMode_DelegatesSelectedMode() {
+        BoardController classic = new BoardController(new Game());
+        BoardController hill = new BoardController(new Game(GameMode.KING_OF_THE_HILL));
+        assertEquals(GameMode.CLASSIC, classic.getGameMode());
+        assertEquals(GameMode.KING_OF_THE_HILL, hill.getGameMode());
+    }
+
     @Test
     public void WhiteKingCenterMove_ReturnsHillVictory() {
         Board board = boardWithKings(new Location(3, 5), new Location(7, 0));

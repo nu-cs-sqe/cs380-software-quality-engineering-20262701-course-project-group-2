@@ -64,6 +64,10 @@ public class Game {
         return currentTurn;
     }
 
+    public GameMode getGameMode() {
+        return mode;
+    }
+
     public Piece[][] getBoardSnapshot() {
         return board.getSnapshot();
     }
@@ -110,7 +114,7 @@ public class Game {
         }
         boolean enPassant = isEnPassantMove(snapshot, from, to);
         boolean castle = isCastleMove(snapshot, from, to);
-        boolean hillWin = isHillWinningMove(movingPiece, from, to);
+        final boolean hillWin = isHillWinningMove(movingPiece, from, to);
         board.movePiece(from, to);
         if (enPassant) {
             board.removePiece(new Location(to.getColumn(), from.getRow()));

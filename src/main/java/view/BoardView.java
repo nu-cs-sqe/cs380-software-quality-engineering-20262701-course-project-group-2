@@ -82,15 +82,8 @@ public final class BoardView extends JPanel {
     BoardView(BoardController boardController, Runnable turnChangedHandler,
               Function<PieceColor, PieceType> promotionChooser,
               Consumer<GameResult> gameOverHandler) {
-        this(boardController, turnChangedHandler, promotionChooser, gameOverHandler,
-                GameMode.CLASSIC);
-    }
-
-    BoardView(BoardController boardController, Runnable turnChangedHandler,
-              Function<PieceColor, PieceType> promotionChooser,
-              Consumer<GameResult> gameOverHandler, GameMode gameMode) {
         this.boardController = boardController;
-        this.gameMode = gameMode;
+        this.gameMode = boardController.getGameMode();
         this.turnChangedHandler = turnChangedHandler;
         this.promotionChooser = promotionChooser;
         this.gameOverHandler = gameOverHandler;

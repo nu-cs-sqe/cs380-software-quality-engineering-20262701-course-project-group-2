@@ -330,7 +330,7 @@ public class GameHistoryFivefoldTest {
                 square(7, 7, new Rook(PieceColor.WHITE)),
                 square(4, 0, new King(PieceColor.BLACK)),
                 square(6, 0, new Knight(PieceColor.BLACK)));
-        String initial = currentPosition(game);
+        final String initial = currentPosition(game);
         move(game, new Location(4, 7), new Location(4, 6));
         move(game, new Location(6, 0), new Location(5, 2));
         move(game, new Location(4, 6), new Location(4, 7));
@@ -348,7 +348,7 @@ public class GameHistoryFivefoldTest {
                 square(7, 7, new Rook(PieceColor.WHITE)),
                 square(4, 0, new King(PieceColor.BLACK)),
                 square(6, 0, new Knight(PieceColor.BLACK)));
-        String initial = currentPosition(game);
+        final String initial = currentPosition(game);
         move(game, new Location(0, 7), new Location(0, 6));
         move(game, new Location(6, 0), new Location(5, 2));
         move(game, new Location(0, 6), new Location(0, 7));

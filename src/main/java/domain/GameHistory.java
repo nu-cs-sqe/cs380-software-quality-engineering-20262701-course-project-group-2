@@ -14,9 +14,12 @@ public class GameHistory {
     private static final int WHITE_DOUBLE_ADVANCE = -2;
     private static final int BLACK_DOUBLE_ADVANCE = 2;
     private static final int FIVEFOLD_THRESHOLD = 5;
+    private static final int LAST_BOARD_INDEX = 7;
 
     private final Set<Location> rookLocationsWhereCastlingAllowed = new HashSet<>(Set.of(
-            new Location(0, 0), new Location(7, 0), new Location(0, 7), new Location(7, 7)));
+            new Location(0, 0), new Location(LAST_BOARD_INDEX, 0),
+            new Location(0, LAST_BOARD_INDEX),
+            new Location(LAST_BOARD_INDEX, LAST_BOARD_INDEX)));
     private Location enPassantTarget;
     private PieceColor eligibleCapturer;
     private final Map<String, Integer> positionCounts = new HashMap<>();
@@ -49,13 +52,13 @@ public class GameHistory {
 
     public String getCastlingRightsKey() {
         StringBuilder rights = new StringBuilder();
-        if (canCastle(new Location(7, 7))) {
+        if (canCastle(new Location(LAST_BOARD_INDEX, LAST_BOARD_INDEX))) {
             rights.append('K');
         }
-        if (canCastle(new Location(0, 7))) {
+        if (canCastle(new Location(0, LAST_BOARD_INDEX))) {
             rights.append('Q');
         }
-        if (canCastle(new Location(7, 0))) {
+        if (canCastle(new Location(LAST_BOARD_INDEX, 0))) {
             rights.append('k');
         }
         if (canCastle(new Location(0, 0))) {

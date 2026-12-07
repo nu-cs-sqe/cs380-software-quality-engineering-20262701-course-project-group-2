@@ -19,6 +19,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GameKingOfTheHillTest {
 
+    // KOH25
+    @Test
+    public void GetGameMode_ReflectsSelectedMode() {
+        assertEquals(GameMode.CLASSIC, new Game().getGameMode());
+        assertEquals(GameMode.KING_OF_THE_HILL,
+                new Game(GameMode.KING_OF_THE_HILL).getGameMode());
+    }
+
     @Test
     public void DefaultGame_RemainsClassic() {
         Game game = new Game();
