@@ -11,8 +11,6 @@ public class GameHistory {
     private static final int BLACK_PAWN_START_ROW = 1;
     private static final int WHITE_DOUBLE_ADVANCE = -2;
     private static final int BLACK_DOUBLE_ADVANCE = 2;
-    private static final int WHITE_HOME_ROW = 7;
-    private static final int BLACK_HOME_ROW = 0;
 
     private final Set<Location> rookLocationsWhereCastlingAllowed = new HashSet<>(Set.of(
             new Location(0, 0), new Location(7, 0), new Location(0, 7), new Location(7, 7)));
@@ -45,9 +43,7 @@ public class GameHistory {
 
     public void disallowCastling(Piece piece, Location from, Location to) {
         if (piece.getType() == PieceType.KING) {
-            int homeRow = piece.getColor() == PieceColor.WHITE ? WHITE_HOME_ROW : BLACK_HOME_ROW;
-            rookLocationsWhereCastlingAllowed.removeIf(rook -> rook.getRow() == from.getRow()
-                    || rook.getRow() == homeRow);
+            rookLocationsWhereCastlingAllowed.removeIf(rook -> rook.getRow() == from.getRow());
         }
         if (piece.getType() == PieceType.ROOK) {
             rookLocationsWhereCastlingAllowed.remove(from);

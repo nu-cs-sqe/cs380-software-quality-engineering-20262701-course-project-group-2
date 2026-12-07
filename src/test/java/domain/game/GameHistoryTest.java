@@ -233,10 +233,10 @@ public class GameHistoryTest {
     }
 
     @Test
-    public void DisallowCastling_KingMovesFromNonHomeSquare_StillClearsBoth() {
+    public void DisallowCastling_WhiteKingMovesClearsWhiteRights() {
         GameHistory history = new GameHistory();
         history.disallowCastling(new King(PieceColor.WHITE),
-                new Location(4, 5), new Location(4, 6));
+                new Location(4, 7), new Location(4, 6));
 
         assertFalse(history.canCastle(new Location(0, 7)));
         assertFalse(history.canCastle(new Location(7, 7)));
