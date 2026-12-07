@@ -76,6 +76,7 @@ we didn't lock in this week sorry (thanksgiving got away from us)
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/46
 9. [done] Annie: fixed mutation coverage
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/47
+10. [done] Ian: added 75-move rule
 
 # One section per week until the last week of class (the week before the Finals week)
 
