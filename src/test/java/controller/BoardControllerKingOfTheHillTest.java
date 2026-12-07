@@ -30,6 +30,22 @@ public class BoardControllerKingOfTheHillTest {
         assertEquals(PieceColor.BLACK, controller.getCurrentTurn());
     }
 
+    // KHC2
+    @Test
+    public void BlackKingCenterMove_ReturnsHillVictory() {
+        Board board = boardWithKings(new Location(7, 7), new Location(4, 2));
+        Game game = new Game(board, GameMode.KING_OF_THE_HILL);
+        game.switchTurn();
+        BoardController controller = new BoardController(game);
+        controller.handleSquareClick(new Location(4, 2));
+        assertTrue(controller.getHighlightedSquares().contains(new Location(4, 3)));
+        controller.handleSquareClick(new Location(4, 3));
+        assertEquals(PieceColor.BLACK,
+                controller.getBoardSnapshot()[3][4].getColor());
+        assertEquals(GameResult.BLACK_WINS_KING_OF_THE_HILL, controller.getResult());
+        assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
+    }
+
     private static Board boardWithKings(Location white, Location black) {
         Board board = new Board();
         for (int row = 0; row < 8; row++) {
