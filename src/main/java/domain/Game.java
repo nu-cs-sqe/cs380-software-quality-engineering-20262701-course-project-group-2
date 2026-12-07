@@ -140,7 +140,7 @@ public class Game {
     }
 
     private void moveCastleRook(Location kingTo) {
-        Location corner = moveGenerator.calculateCastleRookLocation(kingTo);
+        Location corner = castleRookLocation(kingTo);
         board.movePiece(corner, moveGenerator.castleRookDestination(corner));
     }
 
@@ -200,8 +200,8 @@ public class Game {
         return moveGenerator.isCastleMove(snapshot, from, to);
     }
 
-    public Location calculateCastleRookLocation(Location kingDestination) {
-        return moveGenerator.calculateCastleRookLocation(kingDestination);
+    public Location castleRookLocation(Location kingDestination) {
+        return moveGenerator.castleRookLocation(kingDestination);
     }
 
     public GameResult getResult() {

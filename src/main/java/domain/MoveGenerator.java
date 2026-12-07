@@ -92,7 +92,7 @@ final class MoveGenerator {
         if (!isCastleDestination(to, homeRow)) {
             return false;
         }
-        Location corner = calculateCastleRookLocation(to);
+        Location corner = castleRookLocation(to);
         Piece rook = Board.pieceAt(snapshot, corner);
         return king.getType() == KING
                 && from.getColumn() == KING_HOME_COLUMN && from.getRow() == homeRow
@@ -102,14 +102,10 @@ final class MoveGenerator {
                 && isSafeCastlePath(snapshot, from, to);
     }
 
-    Location calculateCastleRookLocation(Location kingDestination) {
-        if (kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN) {
-            return new Location(KING_SIDE_ROOK_COLUMN, kingDestination.getRow());
-        }
-        if (kingDestination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN) {
-            return new Location(QUEEN_SIDE_ROOK_COLUMN, kingDestination.getRow());
-        }
-        return null;
+    Location castleRookLocation(Location kingDestination) {
+        int cornerColumn = kingDestination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN
+                ? QUEEN_SIDE_ROOK_COLUMN : KING_SIDE_ROOK_COLUMN;
+        return new Location(cornerColumn, kingDestination.getRow());
     }
 
     Location castleRookDestination(Location corner) {
