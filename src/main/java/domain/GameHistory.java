@@ -18,6 +18,7 @@ public class GameHistory {
     private PieceColor eligibleCapturer;
 
     public void recordMove(Piece piece, Location from, Location to) {
+        disallowCastling(piece, from, to);
         PieceColor color = piece.getColor();
         enPassantTarget = null;
         eligibleCapturer = null;
