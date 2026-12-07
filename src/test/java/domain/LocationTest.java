@@ -2,6 +2,7 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -25,5 +26,11 @@ public class LocationTest {
         boolean actual = location.equals(null);
 
         assertFalse(actual);
+    }
+
+    // L10
+    @Test
+    public void HashCode_KnownCoordinates_ReturnHashValue() {
+        assertEquals(31 * 2 + 5, new Location(2, 5).hashCode());
     }
 }
