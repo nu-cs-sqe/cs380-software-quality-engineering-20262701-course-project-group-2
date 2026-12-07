@@ -129,7 +129,7 @@ public class Game {
 
     private boolean isHillWinningMove(Piece piece, Location from, Location to) {
         return mode == GameMode.KING_OF_THE_HILL && piece.getType() == KING
-                && GameHelpers.isCenterSquare(to)
+                && piece.getColor() == currentTurn && GameHelpers.isCenterSquare(to)
                 && getPlayableMoves(getLegalMoves(from), from).contains(to);
     }
 
