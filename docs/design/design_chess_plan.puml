@@ -90,6 +90,7 @@ package domain {
         + isDeadPosition(): boolean
         - hasPlayableMove(color: PieceColor): boolean
         + isCastleMove(snapshot: Piece[][], from: Location, to: Location): boolean
+        - {static} isCastleDestination(destination: Location, homeRow: int): boolean
         + calculateCastleRookLocation(kingDestination: Location): Location
         - moveCastleRook(kingTo: Location): void
         - isSafeCastlePath(snapshot: Piece[][], from: Location, to: Location, corner: Location): boolean
@@ -115,6 +116,7 @@ package domain {
         + recordMove(piece: Piece, from: Location, to: Location): void
         + getEnPassantTarget(capturingColor: PieceColor): Location
         + canCastle(rookLocation: Location): boolean
+        + getCastlingRightsKey(): String
         + disallowCastling(piece: Piece, from: Location, to: Location): void
         + recordPosition(positionKey: String): void
         + getCurrentPositionCount(): int
@@ -125,6 +127,7 @@ package domain {
         - GameHelpers()
         ~ {static} boardPositionKey(snapshot: Piece[][], turn: PieceColor): String
         ~ {static} findNonKingPieces(boardSnapshot: Piece[][]): List<Piece>
+        ~ {static} onlySameSquareColorBishops(snapshot: Piece[][]): boolean
     }
 
     class "Game.InitialState" as GameInitialState <<private, final>> {
@@ -441,8 +444,8 @@ end note
 note right of GameHistory
   Tracks en passant and castling rights,
   plus fivefold repetition counts.
-  The current Game.positionKey does not
-  yet include castling rights.
+  Game.positionKey includes those rights
+  when comparing repeated positions.
 end note
 
 @enduml

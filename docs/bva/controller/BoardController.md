@@ -130,3 +130,16 @@ These cases use a real Game and drive castling through `handleSquareClick`. The 
 |-----------------------------------------------------|-------------------------------------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------------|--------------------|
 | CFR1<br><sub>FivefoldResult_Delegated</sub>         | `getResult()`                                         | Mock `Game.getResult()` returns the planned fivefold draw result. | Controller returns the same draw result without changing board/history. | :white_check_mark: |
 | CFR2<br><sub>FifthOccurrence_DisablesNextMove</sub> | `handleSquareClick()`, `getResult()` with `BoardView` | A legal move completes the fifth occurrence of a position.        | Draw is reported once; subsequent board clicks cannot move a piece.     | :white_check_mark: |
+
+
+---
+
+## King of the Hill controller integration (User Story 6 — planned)
+
+`BoardController` continues to delegate move selection, game state, and result checking to `Game`. The mode is selected when the game is created; no separate controller-level game-mode tracker is required. The game-over presentation and welcome-screen mode selector are view responsibilities, so their visual/localization checks belong in UI verification rather than this BVA catalog.
+
+| Test Case ID | Method(s) under test | State of the System | Expected Output | Implemented? |
+|---|---|---|---|---|
+| KHC1<br><sub>WhiteKingCenterMove_ReturnsHillVictory</sub> | `handleSquareClick()`, `getResult()`, `getBoardSnapshot()`, `getCurrentTurn()` | KOTH game; WHITE king is one legal move from d4; select king and click d4. | WHITE king moves to d4, turn becomes BLACK, controller returns `WHITE_WINS_KING_OF_THE_HILL`. | :x: |
+| KHC2<br><sub>BlackKingCenterMove_ReturnsHillVictory</sub> | `handleSquareClick()`, `getResult()`, `getBoardSnapshot()`, `getCurrentTurn()` | KOTH game; BLACK to move; BLACK king is one legal move from e5; select king and click e5. | BLACK king moves to e5, turn becomes WHITE, controller returns `BLACK_WINS_KING_OF_THE_HILL`. | :x: |
+| KHC3<br><sub>ClassicCenterMove_DoesNotEndGame</sub> | `handleSquareClick()`, `getResult()` | Classic game; WHITE king legally moves to d4 in a position with sufficient other material and no checkmate or draw. | Controller returns `IN_PROGRESS`; selecting classic mode does not enable the KOTH condition. | :x: |

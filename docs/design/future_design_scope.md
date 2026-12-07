@@ -2,16 +2,12 @@
 
 This file lists work not present (or not fully complete) in the current source. The implemented behavior is described in `current_design_methods.md`.
 
-## Fivefold repetition: castling-rights position identity
-
-`GameHistory` already tracks castling eligibility for the implemented castling feature. However, `Game.positionKey()` currently compares piece locations, player to move, and legal en passant availability **without including castling rights**. Repetition counting therefore needs an integration update so positions with different available castling rights do not share a key. Coordinate with the existing castling/history implementation; no new castling move implementation is proposed here.
-
 ## Additional automatic draw rules
 
 - **75-move rule:** not yet tracked or detected. It requires a half-move counter that resets on pawn movement or capture and an automatic draw at 150 half-moves, except where the last move checkmates.
-- **Broader dead-position recognition:** `Game.isDeadPosition()` currently checks only bare kings and bare kings plus exactly one bishop or knight. More complex dead positions are not covered by the current heuristic.
+- **Exhaustive dead-position recognition:** `Game.isDeadPosition()` handles bare kings, lone minor pieces, and bishops all confined to the same square color. Other geometrically locked positions can also be dead but are not detected by the current material-based method.
 
-Stalemate, fivefold-repetition counting, and basic dead-position handling already exist. The claim-based threefold repetition and 50-move rule are outside the team's current automatic-draw-only scope.
+Stalemate, fivefold-repetition counting (including castling rights), and basic dead-position handling already exist. The claim-based threefold repetition and 50-move rule are outside the team's current automatic-draw-only scope.
 
 ## King of the Hill game mode
 

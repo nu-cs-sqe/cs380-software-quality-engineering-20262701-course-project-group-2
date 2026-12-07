@@ -33,22 +33,21 @@ Board owns the mutable `Piece[][]` but does not enforce turns or chess rules.
 - `isPromotionRequired(Location location)` / `promotePawn(Location location, PieceType promotionType)` — detect and complete promotion without separately switching turns.
 - `isInCheck(PieceColor color)` / `isCheckmate(PieceColor color)` — detect threats and checkmate.
 - `isStalemate(PieceColor color)` — true if that color is not in check and has no playable move.
-- `isDeadPosition()` — currently recognizes bare kings and bare kings plus a single bishop or knight; it is not a complete detector for every possible dead position.
+- `isDeadPosition()` — recognizes bare kings, bare kings plus a single bishop/knight, and bishop-only positions where all bishops occupy the same square color. It does not exhaustively detect every geometrically locked dead position.
 - `getResult()` — checks for checkmate first, then returns `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION`, `DRAW_DEAD_POSITION`, or `IN_PROGRESS` as appropriate.
-- `isCastleMove(Piece[][] snapshot, Location from, Location to)` — checks the king's home square, remaining right, own rook, unobstructed path, and king safety before/during/after castling.
+- `isCastleMove(Piece[][] snapshot, Location from, Location to)` — checks the proper two-square destination on the king's home rank, remaining right, own rook, unobstructed path, and king safety before/during/after castling.
 - `calculateCastleRookLocation(Location kingDestination)` — maps the castling destination column to its corresponding corner rook square.
 - `getLegalMovesWithEnPassant(...)`, `isEnPassantMove(...)` and `isValidEnPassantTarget(...)` — handle en passant move generation and validation.
 - `afterMove(...)` — simulates moves for king safety, removing the captured pawn in en passant simulations.
 - `hasPlayableMove(...)` — supports checkmate and stalemate detection.
-- `positionKey()` / `canCaptureEnPassant(...)` — encode the board, side to move, and a *legally available* en passant target for repetition counting.
-
-The fivefold position key **does not yet encode castling rights**, although actual castling rights are tracked separately in `GameHistory`. Identical-looking boards with different castling rights may therefore be counted as equal. See `future_design_scope.md`.
+- `positionKey()` / `canCaptureEnPassant(...)` — encode the board, player to move, castling rights, and a *legally available* en passant target for repetition counting. The initial position includes the same castling-rights key.
 
 ## `domain.GameHistory`
 
 - `recordMove(Piece piece, Location from, Location to)` — updates en passant availability and revokes castling rights as applicable. This class does not store a full ordered list of moves.
 - `getEnPassantTarget(PieceColor capturingColor)` — returns a currently available target for the eligible opposing side.
 - `canCastle(Location rookLocation)` — checks whether the specified corner still retains its castling right.
+- `getCastlingRightsKey()` — encodes remaining castling rights as `KQkq` (or `-` when none remain) for repetition identity.
 - `disallowCastling(Piece piece, Location from, Location to)` — revokes rights following king/rook movement or a move to a rook's corner.
 - `recordPosition(String positionKey)` — records a completed position occurrence.
 - `getCurrentPositionCount()` — returns the number of occurrences of the current recorded position.
@@ -58,7 +57,7 @@ The fivefold position key **does not yet encode castling rights**, although actu
 
 ## `domain.GameHelpers`
 
-Package-private utility class with `boardPositionKey(Piece[][] snapshot, PieceColor turn)` to encode piece locations and the player to move, and `findNonKingPieces(Piece[][] snapshot)` to support the current dead-position check.
+Package-private utility class with `boardPositionKey(Piece[][] snapshot, PieceColor turn)` to encode piece locations and the player to move, and `findNonKingPieces(Piece[][] snapshot)` plus `onlySameSquareColorBishops(Piece[][] snapshot)` to support dead-position checks.
 
 ## `domain.piece.Piece`
 
