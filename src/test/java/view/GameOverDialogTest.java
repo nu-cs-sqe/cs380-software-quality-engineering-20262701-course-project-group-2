@@ -112,4 +112,15 @@ public class GameOverDialogTest {
 
         assertEquals("exitGame", dialog.getValue());
     }
+    @Test
+    public void GameOverDialog_EnglishStalemate_ShowDrawMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.DRAW_STALEMATE);
+
+        String expected = "Stalemate! The game is a draw.";
+        Object actual = ((JLabel) dialog.getMessage()).getText();
+
+        assertEquals(expected, actual);
+    }
+
 }

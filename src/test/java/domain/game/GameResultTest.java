@@ -5,6 +5,7 @@ import domain.GameResult;
 import domain.piece.King;
 import domain.piece.Pawn;
 import domain.piece.PieceColor;
+import domain.piece.Queen;
 import domain.piece.Rook;
 import org.junit.jupiter.api.Test;
 
@@ -55,6 +56,20 @@ public class GameResultTest {
         );
 
         GameResult expected = GameResult.BLACK_WINS;
+        GameResult actual = game.getResult();
+
+        assertEquals(expected, actual);
+    }
+    @Test
+    public void GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate() {
+        Game game = gameWith(
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(2, 1, new King(PieceColor.WHITE)),
+                square(1, 2, new Queen(PieceColor.WHITE))
+        );
+        game.switchTurn();
+
+        GameResult expected = GameResult.DRAW_STALEMATE;
         GameResult actual = game.getResult();
 
         assertEquals(expected, actual);

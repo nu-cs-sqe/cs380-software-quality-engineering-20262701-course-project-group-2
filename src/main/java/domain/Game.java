@@ -202,10 +202,14 @@ public class Game {
     }
 
     public boolean isCheckmate(PieceColor color) {
-        if (!isInCheck(color)) {
-            return false;
-        }
+        return isInCheck(color) && !hasPlayableMove(color);
+    }
 
+    public boolean isStalemate(PieceColor color) {
+        return !isInCheck(color) && !hasPlayableMove(color);
+    }
+
+    private boolean hasPlayableMove(PieceColor color) {
         Piece[][] boardSnapshot = board.getSnapshot();
 
         for (int row = 0; row < BOARD_SIZE; row++) {
@@ -220,13 +224,13 @@ public class Game {
 
                 for (Location to : getLegalMovesWithEnPassant(boardSnapshot, from)) {
                     if (!isInCheck(afterMove(boardSnapshot, from, to), color)) {
-                        return false;
+                        return true;
                     }
                 }
             }
         }
 
-        return true;
+        return false;
     }
 
     public GameResult getResult() {
@@ -234,6 +238,13 @@ public class Game {
             return currentTurn == PieceColor.WHITE
                     ? GameResult.BLACK_WINS
                     : GameResult.WHITE_WINS;
+        }
+        return checkDraw();
+    }
+
+    private GameResult checkDraw() {
+        if (isStalemate(currentTurn)) {
+            return GameResult.DRAW_STALEMATE;
         }
         return GameResult.IN_PROGRESS;
     }
