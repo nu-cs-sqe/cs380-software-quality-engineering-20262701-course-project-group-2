@@ -123,4 +123,12 @@ public class GameOverDialogTest {
         assertEquals(expected, actual);
     }
 
+
+    @Test
+    public void GameOverDialog_FivefoldDraw_EnglishLocalizedMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.DRAW_FIVEFOLD_REPETITION);
+        assertEquals("Draw — fivefold repetition.", ((JLabel) dialog.getMessage()).getText());
+    }
+
 }

@@ -94,6 +94,8 @@ final class GameOverDialog extends JOptionPane {
                 return MessageFormat.format(labels.getString("blackWins"), blackPlayerName);
             case DRAW_STALEMATE:
                 return labels.getString("drawStalemate");
+            case DRAW_FIVEFOLD_REPETITION:
+                return labels.getString("drawFivefoldRepetition");
             default:
                 throw new IllegalArgumentException("Game is not over: " + result);
         }
