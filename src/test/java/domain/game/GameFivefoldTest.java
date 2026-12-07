@@ -96,6 +96,23 @@ public class GameFivefoldTest {
         assertEquals(1, history(game).getCurrentPositionCount());
     }
 
+    // GRF7
+    @Test
+    public void GetResult_CheckmateAndRepetition_ReportsWin() {
+        Game game = gameWith(square(4, 0, new King(PieceColor.BLACK)),
+                square(3, 1, new Pawn(PieceColor.BLACK)),
+                square(4, 1, new Pawn(PieceColor.BLACK)),
+                square(5, 1, new Pawn(PieceColor.BLACK)),
+                square(7, 0, new Rook(PieceColor.WHITE)),
+                square(7, 7, new King(PieceColor.WHITE)));
+        game.switchTurn();
+        for (int i = 0; i < 4; i++) {
+            history(game).recordPosition(currentPosition(game));
+        }
+        assertTrue(history(game).isFivefoldRepetition());
+        assertEquals(GameResult.WHITE_WINS, game.getResult());
+    }
+
     private static void repeatKnightCycles(Game game, int count) {
         for (int i = 0; i < count; i++) {
             knightCycle(game);
