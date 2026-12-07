@@ -47,6 +47,7 @@
 | M82<br><sub>getLegalMoves_Pawn_RightEdge_NoOffBoardDiagonal</sub>     | `getLegalMoves(Location from)` | WHITE pawn `(7,4)`; BLACK piece `(6,3)`                                    | `{(7,3), (6,3)}`; no column `8`                  | :white_check_mark: |
 | M83<br><sub>getLegalMoves_WhitePawn_LastRank_ReturnEmpty</sub>        | `getLegalMoves(Location from)` | WHITE pawn `(4,0)`                                                         | `{}`                                             | :white_check_mark: |
 | M84<br><sub>getLegalMoves_BlackPawn_LastRank_ReturnEmpty</sub>        | `getLegalMoves(Location from)` | BLACK pawn `(4,7)`                                                         | `{}`                                             | :white_check_mark: |
+| M85<br><sub>getLegalMoves_Pawn_ColumnZeroCapture</sub>                | `getLegalMoves(Location from)` | WHITE pawn `(1,4)`; BLACK piece `(0,3)`; forward square empty              | `{(1,3), (0,3)}`; column `0` capture kept        | :white_check_mark: |
 
 ### Knight cases
 
