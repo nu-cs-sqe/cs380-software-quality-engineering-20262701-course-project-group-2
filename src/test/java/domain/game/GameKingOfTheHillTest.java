@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GameKingOfTheHillTest {
 
+    // KOH1
     @Test
     public void DefaultGame_RemainsClassic() {
         Game game = new Game();
@@ -36,11 +37,19 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
     }
 
+    // KOH2
     @Test
     public void InjectedBoard_DefaultsClassic() {
         Board board = boardWithKings(new Location(3, 4), new Location(7, 0));
         board.replacePiece(new Location(0, 7), new Rook(PieceColor.WHITE));
         assertEquals(GameResult.IN_PROGRESS, new Game(board).getResult());
+    }
+
+    // KOH4
+    @Test
+    public void KingOfTheHill_StandardStart_InProgress() {
+        assertEquals(GameResult.IN_PROGRESS,
+                new Game(GameMode.KING_OF_THE_HILL).getResult());
     }
 
     private static void play(Game game, Location from, Location to) {

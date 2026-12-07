@@ -32,21 +32,31 @@ public class Game {
 
     private final Board board;
     private final GameHistory history;
+    private final GameMode mode;
     private PieceColor currentTurn;
     private boolean movePending;
 
     public Game() {
-        this(new Board());
+        this(new Board(), GameMode.CLASSIC);
     }
 
     public Game(Board board) {
-        this(new InitialState(board));
+        this(board, GameMode.CLASSIC);
     }
 
-    private Game(InitialState state) {
+    public Game(GameMode mode) {
+        this(new Board(), mode);
+    }
+
+    public Game(Board board, GameMode mode) {
+        this(new InitialState(board), mode);
+    }
+
+    private Game(InitialState state, GameMode mode) {
         this.board = state.board;
         history = state.history;
         currentTurn = PieceColor.WHITE;
+        this.mode = mode;
     }
 
     public PieceColor getCurrentTurn() {
@@ -135,7 +145,7 @@ public class Game {
         }
 
         if (currentPiece.getType() == PAWN) {
-            legalMoves.addAll(getPawnCaptures(boardSnapshot, currentPiece, from));
+            legalMoves.addAll(GameHelpers.getPawnCaptures(boardSnapshot, currentPiece, from));
         }
 
         return Collections.unmodifiableSet(legalMoves);
@@ -303,7 +313,7 @@ public class Game {
     private static boolean isCastleDestination(Location destination, int homeRow) {
         return destination.getRow() == homeRow
                 && (destination.getColumn() == KING_SIDE_CASTLE_COLUMN
-                        || destination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN);
+                || destination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN);
     }
 
     private static boolean isRookOfColor(Piece rook, PieceColor color) {
@@ -453,30 +463,6 @@ public class Game {
         }
 
         return true;
-    }
-
-    private static Set<Location> getPawnCaptures(Piece[][] boardState, Piece pawn, Location from) {
-        int direction = pawn.getColor() == PieceColor.WHITE ? -1 : 1;
-        int row = from.getRow() + direction;
-        Set<Location> captureSet = new HashSet<>();
-
-        for (int columnOffset = -1; columnOffset <= 1; columnOffset += 2) {
-            int column = from.getColumn() + columnOffset;
-
-            if (column < 0 || column >= BOARD_SIZE || row < 0 || row >= BOARD_SIZE) {
-                continue;
-            }
-
-            Location destination = new Location(column, row);
-
-            Piece destinationPiece = pieceAt(boardState, destination);
-
-            if (destinationPiece != null && destinationPiece.getColor() != pawn.getColor()) {
-                captureSet.add(destination);
-            }
-        }
-
-        return captureSet;
     }
 
     private static final class InitialState {
