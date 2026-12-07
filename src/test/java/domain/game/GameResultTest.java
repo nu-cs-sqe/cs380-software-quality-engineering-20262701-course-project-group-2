@@ -60,6 +60,7 @@ public class GameResultTest {
 
         assertEquals(expected, actual);
     }
+
     @Test
     public void GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate() {
         Game game = gameWith(

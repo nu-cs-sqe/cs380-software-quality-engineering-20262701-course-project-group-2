@@ -60,6 +60,7 @@ public class GameOverDialogTest {
         assertThrows(IllegalArgumentException.class, () -> new GameOverDialog(
                 Locale.ENGLISH, "Alice", "Bob", GameResult.IN_PROGRESS));
     }
+
     @Test
     public void GameOverDialog_EnglishOptions_ShowNewGameAndExit() {
         GameOverDialog dialog = new GameOverDialog(
@@ -112,6 +113,7 @@ public class GameOverDialogTest {
 
         assertEquals("exitGame", dialog.getValue());
     }
+
     @Test
     public void GameOverDialog_EnglishStalemate_ShowDrawMessage() {
         GameOverDialog dialog = new GameOverDialog(

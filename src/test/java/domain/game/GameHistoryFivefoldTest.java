@@ -253,14 +253,14 @@ public class GameHistoryFivefoldTest {
     }
 
     static void knightCycle(Game game) {
-        move(game, 6, 7, 5, 5);
-        move(game, 6, 0, 5, 2);
-        move(game, 5, 5, 6, 7);
-        move(game, 5, 2, 6, 0);
+        move(game, new Location(6, 7), new Location(5, 5));
+        move(game, new Location(6, 0), new Location(5, 2));
+        move(game, new Location(5, 5), new Location(6, 7));
+        move(game, new Location(5, 2), new Location(6, 0));
     }
 
-    static void move(Game game, int fromColumn, int fromRow, int toColumn, int toRow) {
-        game.movePiece(new Location(fromColumn, fromRow), new Location(toColumn, toRow));
+    static void move(Game game, Location from, Location to) {
+        game.movePiece(from, to);
         game.switchTurn();
     }
 
