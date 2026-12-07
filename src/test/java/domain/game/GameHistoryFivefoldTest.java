@@ -3,6 +3,7 @@ package domain.game;
 import domain.Game;
 import domain.GameHistory;
 import domain.Location;
+import domain.piece.Bishop;
 import domain.piece.King;
 import domain.piece.Knight;
 import domain.piece.Pawn;
@@ -13,9 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import static domain.game.GameHelpers.gameWith;
 import static domain.game.GameHelpers.square;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GameHistoryFivefoldTest {
     private static final int FOUR_OCCURRENCES = 4;
@@ -90,7 +89,7 @@ public class GameHistoryFivefoldTest {
     public void PositionKey_DifferentPieceSquare_DifferentPosition() {
         Game left = simpleBoard(new Knight(PieceColor.WHITE), 1, 7);
         Game right = simpleBoard(new Knight(PieceColor.WHITE), 2, 5);
-        assertFalse(currentPosition(left).equals(currentPosition(right)));
+        assertNotEquals(currentPosition(left), currentPosition(right));
     }
 
     // GHR9
@@ -98,7 +97,7 @@ public class GameHistoryFivefoldTest {
     public void PositionKey_DifferentPieceType_DifferentPosition() {
         Game knight = simpleBoard(new Knight(PieceColor.WHITE), 1, 7);
         Game rook = simpleBoard(new Rook(PieceColor.WHITE), 1, 7);
-        assertFalse(currentPosition(knight).equals(currentPosition(rook)));
+        assertNotEquals(currentPosition(knight), currentPosition(rook));
     }
 
     // GHR10
@@ -106,7 +105,7 @@ public class GameHistoryFivefoldTest {
     public void PositionKey_DifferentPieceColor_DifferentPosition() {
         Game white = simpleBoard(new Knight(PieceColor.WHITE), 1, 7);
         Game black = simpleBoard(new Knight(PieceColor.BLACK), 1, 7);
-        assertFalse(currentPosition(white).equals(currentPosition(black)));
+        assertNotEquals(currentPosition(white), currentPosition(black));
     }
 
     // GHR14
@@ -114,7 +113,7 @@ public class GameHistoryFivefoldTest {
     public void PositionKey_LegalEnPassantAvailable_DifferentPosition() {
         Game rights = enPassantReady(true);
         Game noRights = enPassantReady(false);
-        assertFalse(currentPosition(rights).equals(currentPosition(noRights)));
+        assertNotEquals(currentPosition(rights), currentPosition(noRights));
     }
 
     // GHR15
@@ -200,6 +199,42 @@ public class GameHistoryFivefoldTest {
         Game fresh = new Game();
         assertEquals(1, history(fresh).getCurrentPositionCount());
         assertFalse(history(fresh).isFivefoldRepetition());
+    }
+
+    // GHR22
+    @Test
+    public void PositionKey_AFileJump_NonPawnAdjacent_IgnoresTarget() {
+        Game withTarget = gameWith(square(7, 7, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(1, 3, new Bishop(PieceColor.WHITE)),
+                square(0, 1, new Pawn(PieceColor.BLACK)));
+        withTarget.switchTurn();
+        move(withTarget, new Location(0, 1), new Location(0, 3));
+
+        Game withoutTarget = gameWith(square(7, 7, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(1, 3, new Bishop(PieceColor.WHITE)),
+                square(0, 3, new Pawn(PieceColor.BLACK)));
+
+        assertEquals(currentPosition(withoutTarget), currentPosition(withTarget));
+    }
+
+    // GHR23
+    @Test
+    public void PositionKey_HFileJump_WrongColorAdjacent_IgnoresTarget() {
+        Game withTarget = gameWith(square(7, 7, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(6, 3, new Pawn(PieceColor.BLACK)),
+                square(7, 1, new Pawn(PieceColor.BLACK)));
+        withTarget.switchTurn();
+        move(withTarget, new Location(7, 1), new Location(7, 3));
+
+        Game withoutTarget = gameWith(square(7, 7, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(6, 3, new Pawn(PieceColor.BLACK)),
+                square(7, 3, new Pawn(PieceColor.BLACK)));
+
+        assertEquals(currentPosition(withoutTarget), currentPosition(withTarget));
     }
 
     private static void record(GameHistory history, String key, int count) {
