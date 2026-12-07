@@ -108,11 +108,18 @@ public class GameKingOfTheHillTest {
                 new Location(4, 3));
     }
 
+    // KOH19
     @Test
     public void OnlyKings_NoCenter_GameContinues() {
         Game game = new Game(boardWithKings(new Location(7, 7),
                 new Location(0, 0)), GameMode.KING_OF_THE_HILL);
         assertEquals(GameResult.IN_PROGRESS, game.getResult());
+    }
+
+    // KOH20
+    @Test
+    public void OnlyKings_CenterVictory_PrecedesDeadDraw() {
+        assertKingWins(PieceColor.WHITE, new Location(4, 5), new Location(4, 4));
     }
 
     private static void play(Game game, Location from, Location to) {
