@@ -222,6 +222,15 @@ public class GameKingOfTheHillTest {
         assertEquals(GameResult.WHITE_WINS_KING_OF_THE_HILL, game.getResult());
     }
 
+    @Test
+    public void OpponentsKingMovedOutOfTurn_DoesNotWin() {
+        Board board = boardWithKings(new Location(7, 7), new Location(4, 2));
+        Game game = new Game(board, GameMode.KING_OF_THE_HILL);
+        game.movePiece(new Location(4, 2), new Location(4, 3));
+        game.switchTurn();
+        assertEquals(GameResult.IN_PROGRESS, game.getResult());
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);

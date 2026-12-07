@@ -300,12 +300,12 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 | GR2<br><sub>GetResult_BlackCheckmatedOnBlackTurn_ReturnWhiteWins</sub>     | `getResult()`        | Position CM1 (black king `(4,0)`, black pawns `(3,1)`, `(4,1)`, `(5,1)`, white rook `(7,0)`, white king `(7,7)`), BLACK to move | `WHITE_WINS`         | :white_check_mark: |
 | GR3<br><sub>GetResult_WhiteCheckmatedOnWhiteTurn_ReturnBlackWins</sub>     | `getResult()`        | Mirror of CM1: white king `(4,7)`, white pawns `(3,6)`, `(4,6)`, `(5,6)`, black rook `(7,7)`, black king `(7,0)`, WHITE to move | `BLACK_WINS`         | :white_check_mark: |
 | GR4<br><sub>GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate</sub> | `getResult()`        | Position ST1 (black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`), BLACK to move                                       | `DRAW_STALEMATE`     | :white_check_mark: |
-| GR5<br><sub>GetResult_OnlyKingsLeft_ReturnDrawDeadPosition</sub>           | `getResult()`        | Only white king `(7,7)` and black king `(0,0)`, WHITE to move                                                                   | `DRAW_DEAD_POSITION` | :white_check_mark:                |
-| GR6<br><sub>GetResult_SameSquareColorBishops_ReturnDrawDeadPosition</sub> | `getResult()` | Kings plus a white and black bishop on same-colored squares, no other pieces. | `DRAW_DEAD_POSITION` | :white_check_mark: |
+| GR5<br><sub>GetResult_OnlyKingsLeft_ReturnDrawDeadPosition</sub>           | `getResult()`        | Only white king `(7,7)` and black king `(0,0)`, WHITE to move                                                                   | `DRAW_DEAD_POSITION` | :white_check_mark: |
+| GR6<br><sub>GetResult_SameSquareColorBishops_ReturnDrawDeadPosition</sub>  | `getResult()`        | Kings plus a white and black bishop on same-colored squares, no other pieces.                                                   | `DRAW_DEAD_POSITION` | :white_check_mark: |
 
 ---
 
-## En passant (User Story 8 — planned)
+## En passant
 
 Coordinates use `Location(column, row)` with row 0 at BLACK's starting rank. WHITE captures from row 3 into row 2; BLACK captures from row 4 into row 5. The opponent must have advanced a pawn two squares from its starting rank on the immediately preceding move, and the capturing pawn must stand alongside it on an adjacent file. The capturing pawn lands on the empty square the other pawn crossed; `Game` uses `Board.movePiece(...)` to relocate it and the planned `Board.removePiece(...)` to remove the jumped pawn (not `replacePiece(..., null)`).
 
@@ -383,7 +383,7 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 
 ---
 
-## Fivefold repetition integration — planned (User Story 11)
+## Fivefold repetition integration
 
 `GameHistory` will record equivalent positions; `Game` will coordinate recording and return a distinct draw result when the current position appears five times. The result must be recorded **after** a move is fully completed: `movePiece()` and `switchTurn()` are separate in the current project, and promotion may happen between them. The starting position is counted once. The eventual result constant name should be selected during implementation.
 

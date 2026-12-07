@@ -67,7 +67,7 @@
 
 ---
 
-## Method under test: `removePiece(Location location)` (planned)
+## Method under test: `removePiece(Location location)`
 
 **Purpose / use:** Clears the indicated square, including the pawn captured by en passant. `Game` checks whether the capture is legal; `Board` only removes the piece, without changing turns or other squares.
 

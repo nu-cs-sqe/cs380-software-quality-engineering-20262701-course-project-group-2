@@ -22,11 +22,11 @@ When a move ends the game, a dialog announces the result in the language chosen 
 
 | ID    | Scenario                                             | Expected result                                                 | Status             |
 |-------|------------------------------------------------------|-----------------------------------------------------------------|--------------------|
-| GOV11  | Create a checkmate dialog in English.                | New Game and Exit Game options appear.                          | :white_check_mark: |
+| GOV11 | Create a checkmate dialog in English.                | New Game and Exit Game options appear.                          | :white_check_mark: |
 | GOV12 | Create a checkmate dialog in Spanish.                | Options are `Nueva partida` and `Salir del juego`.              | :white_check_mark: |
 | GOV13 | Create a checkmate dialog in French.                 | Options are `Nouvelle partie` and `Quitter le jeu`.             | :white_check_mark: |
 | GOV14 | Click the New Game option in the dialog.             | New-game choice is recorded.                                    | :white_check_mark: |
 | GOV15 | Click the Exit Game option in the dialog.            | Exit-game choice is recorded.                                   | :white_check_mark: |
-| GOV16 | Manual: complete a checkmate, then choose New Game.  | Completed game closes and a fresh Welcome screen opens.         | :x:                |
-| GOV17 | Manual: complete a checkmate, then choose Exit Game. | Completed game closes.                                          | :x:                |
-| GOV18 | Manual: complete a checkmate in each locale.         | Same purple/white Arial UI style; localized result and buttons. | :x:                |
+| GOV16 | Manual: complete a checkmate, then choose New Game.  | Completed game closes and a fresh Welcome screen opens.         | :white_check_mark: |
+| GOV17 | Manual: complete a checkmate, then choose Exit Game. | Completed game closes.                                          | :white_check_mark: |
+| GOV18 | Manual: complete a checkmate in each locale.         | Same purple/white Arial UI style; localized result and buttons. | :white_check_mark: |
