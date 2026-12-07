@@ -73,7 +73,7 @@ public class Game {
     }
 
     public boolean isPromotionRequired(Location location) {
-        Piece piece = pieceAt(board.getSnapshot(), location);
+        Piece piece = Board.pieceAt(board.getSnapshot(), location);
         if (piece == null || piece.getType() != PAWN) {
             return false;
         }
@@ -85,7 +85,7 @@ public class Game {
         if (!isPromotionRequired(location)) {
             throw new IllegalStateException("No pawn eligible for promotion at this location");
         }
-        PieceColor color = pieceAt(board.getSnapshot(), location).getColor();
+        PieceColor color = Board.pieceAt(board.getSnapshot(), location).getColor();
         Piece replacement;
         switch (promotionType) {
             case ROOK:
@@ -108,7 +108,7 @@ public class Game {
 
     public void movePiece(Location from, Location to) {
         Piece[][] snapshot = board.getSnapshot();
-        Piece movingPiece = pieceAt(snapshot, from);
+        Piece movingPiece = Board.pieceAt(snapshot, from);
         if (movingPiece == null) {
             throw new IllegalArgumentException("No piece at source square");
         }
@@ -150,13 +150,14 @@ public class Game {
     }
 
     private static Set<Location> getLegalMoves(Piece[][] boardSnapshot, Location from) {
-        Piece currentPiece = pieceAt(boardSnapshot, from);
+        Piece currentPiece = Board.pieceAt(boardSnapshot, from);
         Set<Location> legalMoves = new HashSet<>();
 
         for (Location candidate : currentPiece.getValidMoves(from)) {
             boolean pathAvailable = isPathAvailableForPiece(
                     boardSnapshot, currentPiece, from, candidate);
-            if (!isBlockedByFriendly(boardSnapshot, currentPiece, candidate) && pathAvailable) {
+            if (!Board.isBlockedByFriendly(boardSnapshot, currentPiece, candidate)
+                    && pathAvailable) {
                 legalMoves.add(candidate);
             }
         }
@@ -174,7 +175,7 @@ public class Game {
     }
 
     private static boolean isCastleCandidate(Piece[][] snapshot, Location from) {
-        Piece piece = pieceAt(snapshot, from);
+        Piece piece = Board.pieceAt(snapshot, from);
         return piece.getType() == KING
                 && from.getColumn() == KING_HOME_COLUMN
                 && (from.getRow() == WHITE_HOME_ROW || from.getRow() == BLACK_HOME_ROW);
@@ -182,7 +183,7 @@ public class Game {
 
     private Set<Location> getLegalMovesWithEnPassant(Piece[][] snapshot, Location from) {
         Set<Location> moves = getLegalMoves(snapshot, from);
-        Piece piece = pieceAt(snapshot, from);
+        Piece piece = Board.pieceAt(snapshot, from);
         if (isCastleCandidate(snapshot, from)) {
             Set<Location> withCastle = new HashSet<>(moves);
             for (int column : new int[] {KING_SIDE_CASTLE_COLUMN, QUEEN_SIDE_CASTLE_COLUMN}) {
@@ -205,7 +206,7 @@ public class Game {
     }
 
     private boolean isEnPassantMove(Piece[][] snapshot, Location from, Location to) {
-        Piece moving = pieceAt(snapshot, from);
+        Piece moving = Board.pieceAt(snapshot, from);
         if (moving.getType() != PAWN) {
             return false;
         }
@@ -221,22 +222,22 @@ public class Game {
 
     private static boolean isValidEnPassantTarget(Piece[][] snapshot, Location from,
                                                   Location to, Location target) {
-        PieceColor color = pieceAt(snapshot, from).getColor();
+        PieceColor color = Board.pieceAt(snapshot, from).getColor();
         int startRow = color == PieceColor.WHITE ? WHITE_EN_PASSANT_ROW : BLACK_EN_PASSANT_ROW;
         int direction = color == PieceColor.WHITE ? -1 : 1;
         return target != null && target.equals(to) && from.getRow() == startRow
                 && to.getRow() == from.getRow() + direction
                 && Math.abs(to.getColumn() - from.getColumn()) == 1
-                && pieceAt(snapshot, to) == null;
+                && Board.pieceAt(snapshot, to) == null;
     }
 
     public Set<Location> getPlayableMoves(Set<Location> moves, Location from) {
         Piece[][] boardSnapshot = board.getSnapshot();
-        Piece piece = pieceAt(boardSnapshot, from);
+        Piece piece = Board.pieceAt(boardSnapshot, from);
         Set<Location> playableMoves = new HashSet<>();
 
         for (Location candidate : moves) {
-            if (!isInCheck(afterMove(boardSnapshot, from, candidate), piece.getColor())) {
+            if (!isInCheck(simulateMove(boardSnapshot, from, candidate), piece.getColor())) {
                 playableMoves.add(candidate);
             }
         }
@@ -249,7 +250,7 @@ public class Game {
     }
 
     private static boolean isInCheck(Piece[][] boardSnapshot, PieceColor color) {
-        Location king = findKing(boardSnapshot, color);
+        Location king = Board.findKing(boardSnapshot, color);
 
         for (int row = 0; row < BOARD_SIZE; row++) {
             for (int column = 0; column < BOARD_SIZE; column++) {
@@ -300,7 +301,7 @@ public class Game {
                 Location from = new Location(column, row);
 
                 for (Location to : getLegalMovesWithEnPassant(boardSnapshot, from)) {
-                    if (!isInCheck(afterMove(boardSnapshot, from, to), color)) {
+                    if (!isInCheck(simulateMove(boardSnapshot, from, to), color)) {
                         return true;
                     }
                 }
@@ -311,19 +312,19 @@ public class Game {
     }
 
     public boolean isCastleMove(Piece[][] snapshot, Location from, Location to) {
-        Piece king = pieceAt(snapshot, from);
+        Piece king = Board.pieceAt(snapshot, from);
         PieceColor color = king.getColor();
         int homeRow = color == PieceColor.WHITE ? WHITE_HOME_ROW : BLACK_HOME_ROW;
         if (!isCastleDestination(to, homeRow)) {
             return false;
         }
         Location corner = calculateCastleRookLocation(to);
-        Piece rook = pieceAt(snapshot, corner);
+        Piece rook = Board.pieceAt(snapshot, corner);
         return king.getType() == KING
                 && from.getColumn() == KING_HOME_COLUMN && from.getRow() == homeRow
                 && history.canCastle(corner)
                 && isRookOfColor(rook, color)
-                && isPathClear(snapshot, from, corner)
+                && Board.isPathClear(snapshot, from, corner)
                 && isSafeCastlePath(snapshot, from, to, corner);
     }
 
@@ -339,11 +340,11 @@ public class Game {
 
     private boolean isSafeCastlePath(
             Piece[][] snapshot, Location from, Location to, Location corner) {
-        PieceColor color = pieceAt(snapshot, from).getColor();
+        PieceColor color = Board.pieceAt(snapshot, from).getColor();
         Location transit = new Location(KING_HOME_COLUMN + side(corner), to.getRow());
         return !isInCheck(snapshot, color)
-                && !isInCheck(afterMove(snapshot, from, to), color)
-                && !isInCheck(afterMove(snapshot, from, transit), color);
+                && !isInCheck(simulateMove(snapshot, from, to), color)
+                && !isInCheck(simulateMove(snapshot, from, transit), color);
     }
 
     public Location calculateCastleRookLocation(Location kingDestination) {
@@ -405,47 +406,22 @@ public class Game {
                 continue;
             }
             Location from = new Location(column, row);
-            Piece pawn = pieceAt(snapshot, from);
+            Piece pawn = Board.pieceAt(snapshot, from);
             if (pawn != null && pawn.getType() == PAWN && pawn.getColor() == currentTurn
                     && isEnPassantMove(snapshot, from, target)
-                    && !isInCheck(afterMove(snapshot, from, target), currentTurn)) {
+                    && !isInCheck(simulateMove(snapshot, from, target), currentTurn)) {
                 return true;
             }
         }
         return false;
     }
 
-    private Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {
-        Piece[][] movedBoard = new Piece[BOARD_SIZE][];
-
-        for (int row = 0; row < BOARD_SIZE; row++) {
-            movedBoard[row] = boardSnapshot[row].clone();
+    private Piece[][] simulateMove(Piece[][] snapshot, Location from, Location to) {
+        Piece[][] moved = Board.afterMove(snapshot, from, to);
+        if (isEnPassantMove(snapshot, from, to)) {
+            moved[from.getRow()][to.getColumn()] = null;
         }
-
-        movedBoard[to.getRow()][to.getColumn()] = movedBoard[from.getRow()][from.getColumn()];
-        movedBoard[from.getRow()][from.getColumn()] = null;
-        if (isEnPassantMove(boardSnapshot, from, to)) {
-            movedBoard[from.getRow()][to.getColumn()] = null;
-        }
-        return movedBoard;
-    }
-
-    private static Location findKing(Piece[][] boardState, PieceColor color) {
-        for (int row = 0; row < BOARD_SIZE; row++) {
-            for (int column = 0; column < BOARD_SIZE; column++) {
-                Piece piece = boardState[row][column];
-
-                if (piece != null && piece.getType() == KING && piece.getColor() == color) {
-                    return new Location(column, row);
-                }
-            }
-        }
-
-        throw new IllegalStateException("No king of " + color + " on the board");
-    }
-
-    private static Piece pieceAt(Piece[][] boardState, Location location) {
-        return boardState[location.getRow()][location.getColumn()];
+        return moved;
     }
 
     private static boolean isPathAvailableForPiece(
@@ -454,35 +430,11 @@ public class Game {
             case KNIGHT:
                 return true;
             case PAWN:
-                return isPathClear(boardState, from, destination)
-                        && pieceAt(boardState, destination) == null;
+                return Board.isPathClear(boardState, from, destination)
+                        && Board.pieceAt(boardState, destination) == null;
             default:
-                return isPathClear(boardState, from, destination);
+                return Board.isPathClear(boardState, from, destination);
         }
-    }
-
-    private static boolean isBlockedByFriendly(
-            Piece[][] boardState, Piece piece, Location destination) {
-        Piece destinationPiece = pieceAt(boardState, destination);
-        return destinationPiece != null && destinationPiece.getColor() == piece.getColor();
-    }
-
-    private static boolean isPathClear(Piece[][] boardState, Location from, Location to) {
-        int columnStep = Integer.signum(to.getColumn() - from.getColumn());
-        int rowStep = Integer.signum(to.getRow() - from.getRow());
-
-        int column = from.getColumn() + columnStep;
-        int row = from.getRow() + rowStep;
-
-        while (column != to.getColumn() || row != to.getRow()) {
-            if (pieceAt(boardState, new Location(column, row)) != null) {
-                return false;
-            }
-            column += columnStep;
-            row += rowStep;
-        }
-
-        return true;
     }
 
     private static final class InitialState {
