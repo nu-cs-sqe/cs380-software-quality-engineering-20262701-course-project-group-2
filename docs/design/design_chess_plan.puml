@@ -21,6 +21,7 @@ package controller {
         + BoardController(game: Game)
         + getBoardSnapshot(): Piece[][]
         + getCurrentTurn(): PieceColor
+        + getGameMode(): GameMode
         + getResult(): GameResult
         + getCheckedKingLocation(): Location
         + getSelectedSquare(): Location
@@ -58,6 +59,11 @@ package domain {
         + movePiece(from: Location, to: Location): void
         + removePiece(location: Location): void
         + replacePiece(location: Location, replacement: Piece): void
+        ~ {static} afterMove(snapshot: Piece[][], from: Location, to: Location): Piece[][]
+        ~ {static} findKing(boardState: Piece[][], color: PieceColor): Location
+        ~ {static} pieceAt(boardState: Piece[][], location: Location): Piece
+        ~ {static} isBlockedByFriendly(boardState: Piece[][], piece: Piece, destination: Location): boolean
+        ~ {static} isPathClear(boardState: Piece[][], from: Location, to: Location): boolean
         - initializeBoard(): void
         - initializePieces(color: PieceColor, pieceRow: int, pawnRow: int): void
     }
@@ -66,45 +72,85 @@ package domain {
         - {static} BOARD_SIZE: int
         - board: Board
         - history: GameHistory
+        - moveGenerator: MoveGenerator
+        - gameStatus: GameStatus
+        - mode: GameMode
         - currentTurn: PieceColor
         - movePending: boolean
+        - hillWinner: GameResult
         + Game()
         + Game(board: Board)
-        - Game(state: InitialState)
+        + Game(mode: GameMode)
+        + Game(board: Board, mode: GameMode)
+        - Game(state: InitialState, mode: GameMode)
         + getCurrentTurn(): PieceColor
+        + getGameMode(): GameMode
         + getBoardSnapshot(): Piece[][]
         + isPromotionRequired(location: Location): boolean
         + promotePawn(location: Location, promotionType: PieceType): void
         + movePiece(from: Location, to: Location): void
         + switchTurn(): void
         + getLegalMoves(from: Location): Set<Location>
-        - {static} getLegalMoves(boardSnapshot: Piece[][], from: Location): Set<Location>
-        - getLegalMovesWithEnPassant(snapshot: Piece[][], from: Location): Set<Location>
-        - isEnPassantMove(snapshot: Piece[][], from: Location, to: Location): boolean
-        - {static} isValidEnPassantTarget(snapshot: Piece[][], from: Location, to: Location, target: Location): boolean
         + getPlayableMoves(moves: Set<Location>, from: Location): Set<Location>
         + isInCheck(color: PieceColor): boolean
-        - {static} isInCheck(boardSnapshot: Piece[][], color: PieceColor): boolean
         + isCheckmate(color: PieceColor): boolean
         + isStalemate(color: PieceColor): boolean
         + isDeadPosition(): boolean
-        - hasPlayableMove(color: PieceColor): boolean
         + isCastleMove(snapshot: Piece[][], from: Location, to: Location): boolean
-        - {static} isCastleDestination(destination: Location, homeRow: int): boolean
-        + calculateCastleRookLocation(kingDestination: Location): Location
-        - moveCastleRook(kingTo: Location): void
-        - isSafeCastlePath(snapshot: Piece[][], from: Location, to: Location, corner: Location): boolean
+        + castleRookLocation(kingDestination: Location): Location
         + getResult(): GameResult
-        - checkDraw(): GameResult
+        - moveCastleRook(kingTo: Location): void
+        - isHillWinningMove(piece: Piece, from: Location, to: Location): boolean
         - positionKey(): String
-        - canCaptureEnPassant(snapshot: Piece[][], target: Location): boolean
-        - afterMove(boardSnapshot: Piece[][], from: Location, to: Location): Piece[][]
-        - {static} findKing(boardState: Piece[][], color: PieceColor): Location
-        - {static} pieceAt(boardState: Piece[][], location: Location): Piece
-        - {static} isPathAvailableForPiece(boardState: Piece[][], piece: Piece, from: Location, destination: Location): boolean
-        - {static} isBlockedByFriendly(boardState: Piece[][], piece: Piece, destination: Location): boolean
-        - {static} isPathClear(boardState: Piece[][], from: Location, to: Location): boolean
-        - {static} getPawnCaptures(boardState: Piece[][], pawn: Piece, from: Location): Set<Location>
+    }
+
+    class MoveGenerator <<final>> {
+        - {static} BOARD_SIZE: int
+        - {static} WHITE_EN_PASSANT_ROW: int
+        - {static} BLACK_EN_PASSANT_ROW: int
+        - {static} KING_HOME_COLUMN: int
+        - {static} KING_SIDE_CASTLE_COLUMN: int
+        - {static} QUEEN_SIDE_CASTLE_COLUMN: int
+        - {static} WHITE_HOME_ROW: int
+        - {static} BLACK_HOME_ROW: int
+        - {static} KING_SIDE_ROOK_COLUMN: int
+        - {static} QUEEN_SIDE_ROOK_COLUMN: int
+        - history: GameHistory
+        ~ MoveGenerator(history: GameHistory)
+        ~ getLegalMovesWithSpecialMovesConsidered(snapshot: Piece[][], from: Location): Set<Location>
+        ~ getPlayableMoves(snapshot: Piece[][], moves: Set<Location>, from: Location): Set<Location>
+        ~ isInCheck(snapshot: Piece[][], color: PieceColor): boolean
+        ~ isCastleMove(snapshot: Piece[][], from: Location, to: Location): boolean
+        ~ castleRookLocation(kingDestination: Location): Location
+        ~ castleRookDestination(corner: Location): Location
+        ~ isEnPassantMove(snapshot: Piece[][], from: Location, to: Location): boolean
+        ~ canCaptureEnPassant(snapshot: Piece[][], target: Location, turn: PieceColor): boolean
+        ~ simulateMove(snapshot: Piece[][], from: Location, to: Location): Piece[][]
+        - {static} legalMoves(snapshot: Piece[][], from: Location): Set<Location>
+        - {static} getPawnCaptures(snapshot: Piece[][], pawn: Piece, from: Location): Set<Location>
+        - {static} isCastleCandidate(snapshot: Piece[][], from: Location): boolean
+        - isValidEnPassantTarget(snapshot: Piece[][], from: Location, to: Location): boolean
+        - {static} isCastleDestination(destination: Location, homeRow: int): boolean
+        - {static} isRookOfColor(rook: Piece, color: PieceColor): boolean
+        - isSafeCastlePath(snapshot: Piece[][], from: Location, to: Location): boolean
+        - {static} isPathAvailableForPiece(boardState: Piece[][], from: Location, destination: Location): boolean
+        - {static} side(corner: Location): int
+    }
+
+    class GameStatus <<final>> {
+        - {static} BOARD_SIZE: int
+        - history: GameHistory
+        - mode: GameMode
+        - moveGenerator: MoveGenerator
+        ~ GameStatus(history: GameHistory, mode: GameMode, moveGenerator: MoveGenerator)
+        ~ isCheckmate(snapshot: Piece[][], color: PieceColor): boolean
+        ~ isStalemate(snapshot: Piece[][], color: PieceColor): boolean
+        ~ isDeadPosition(snapshot: Piece[][]): boolean
+        ~ getResult(snapshot: Piece[][], color: PieceColor): GameResult
+        ~ {static} onlySameSquareColorBishops(snapshot: Piece[][]): boolean
+        - checkDraw(snapshot: Piece[][], color: PieceColor): GameResult
+        - hasPlayableMove(snapshot: Piece[][], color: PieceColor): boolean
+        - {static} findNonKingPieces(snapshot: Piece[][]): List<Piece>
     }
 
     class GameHistory {
@@ -126,8 +172,7 @@ package domain {
     class GameHelpers <<final>> {
         - GameHelpers()
         ~ {static} boardPositionKey(snapshot: Piece[][], turn: PieceColor): String
-        ~ {static} findNonKingPieces(boardSnapshot: Piece[][]): List<Piece>
-        ~ {static} onlySameSquareColorBishops(snapshot: Piece[][]): boolean
+        ~ {static} isCenterSquare(square: Location): boolean
     }
 
     class "Game.InitialState" as GameInitialState <<private, final>> {
@@ -140,6 +185,8 @@ package domain {
         IN_PROGRESS
         WHITE_WINS
         BLACK_WINS
+        WHITE_WINS_KING_OF_THE_HILL
+        BLACK_WINS_KING_OF_THE_HILL
         DRAW_STALEMATE
         DRAW_FIVEFOLD_REPETITION
         DRAW_DEAD_POSITION
@@ -249,6 +296,7 @@ package view {
         - {static} TEXT_FIELD_COLUMNS: int
         - {static} BUTTON_FONT_SIZE: int
         - {static} LANGUAGE_ROW: int
+        - {static} GAME_MODE_ROW: int
         - {static} START_BUTTON_ROW: int
         - {static} COMPONENT_INSET: int
         - supportedLocales: List<Locale>
@@ -259,6 +307,8 @@ package view {
         - player2NameLabel: JLabel
         - languageLabel: JLabel
         - languageSelector: JComboBox<String>
+        - gameModeLabel: JLabel
+        - gameModeSelector: JComboBox<String>
         - startGameButton: JButton
         + WelcomeView()
         - configureWelcomeView(): void
@@ -267,6 +317,7 @@ package view {
         - addWelcomeLabel(welcomePanel: JPanel): void
         - addPlayerNameInput(welcomePanel: JPanel, row: int): JTextField
         - addLanguageSelector(welcomePanel: JPanel): void
+        - addGameModeSelector(welcomePanel: JPanel): void
         - addStartGameButton(welcomePanel: JPanel): void
         - createConstraints(column: int, row: int, gridWidth: int): GridBagConstraints
         - updateLocalizedText(): void
@@ -289,6 +340,7 @@ package view {
         - locale: Locale
         - gameStatsView: GameStatsView
         + MainView(player1Name: String, player2Name: String, locale: Locale)
+        + MainView(player1Name: String, player2Name: String, locale: Locale, mode: GameMode)
         - configureMainView(): void
         - addGameStatsView(): void
         - addBoardView(): void
@@ -308,6 +360,7 @@ package view {
         - whitePieceImages: Map<PieceType, Image>
         - blackPieceImages: Map<PieceType, Image>
         - boardController: BoardController
+        - gameMode: GameMode
         - turnChangedHandler: Runnable
         - promotionChooser: Function<PieceColor, PieceType>
         - gameOverHandler: Consumer<GameResult>
@@ -322,6 +375,7 @@ package view {
         + removeNotify(): void
         # paintComponent(graphics: Graphics): void
         - drawBoard(graphics: Graphics): void
+        - drawHillCrowns(graphics: Graphics): void
         - loadPieceImages(): void
         - loadPieceImage(type: PieceType, color: PieceColor, imagePath: String): void
         - drawPieces(graphics: Graphics): void
@@ -408,10 +462,17 @@ Board *-- "0..64" Piece
 Board ..> Location
 Game *-- Board
 Game *-- GameHistory
-Game ..> GameHelpers : position encoding / piece counts
+Game *-- MoveGenerator
+Game *-- GameStatus
+Game ..> GameHelpers : position encoding / hill center
+MoveGenerator --> GameHistory : castling rights / en passant
+GameStatus --> MoveGenerator : move legality
+GameStatus --> GameHistory : repetition counts
+GameStatus ..> GameMode
 Game ..> GameResult
 Game +-- GameInitialState : initial state preparation
 Game --> PieceColor
+Game --> GameMode
 Game ..> Location
 Game ..> Piece
 GameHistory ..> Location
@@ -424,6 +485,7 @@ BoardController --> "0..*" Location
 BoardView --> BoardController
 BoardView *-- BoardMouseListener
 BoardView ..> Piece
+BoardView --> GameMode
 BoardView ..> GameResult : completion callback
 GameOverDialog ..> GameResult : localized result
 GameStatsView --> BoardController
@@ -437,8 +499,11 @@ WelcomeView ..> MainView
 Main ..> WelcomeView
 
 note right of GameMode
-  Present in source but not connected
-  to the current Game/UI flow.
+  Selected in WelcomeView and carried
+  through MainView and BoardController.
+  Game latches the King of the Hill win;
+  GameStatus gates dead-position draws
+  on CLASSIC.
 end note
 
 note right of GameHistory
