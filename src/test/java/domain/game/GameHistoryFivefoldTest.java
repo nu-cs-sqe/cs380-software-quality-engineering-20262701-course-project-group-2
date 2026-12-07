@@ -133,6 +133,20 @@ public class GameHistoryFivefoldTest {
         assertEquals(currentPosition(withoutTarget), currentPosition(withTarget));
     }
 
+    // GHR17
+    @Test
+    public void RecordMove_EnPassantWindowExpires_DifferentThenEquivalent() {
+        GameHistory history = new GameHistory();
+        history.recordPosition("A:noTarget");
+        history.recordMove(new Pawn(PieceColor.BLACK), new Location(3, 1), new Location(3, 3));
+        history.recordPosition("A:legalTarget");
+        assertEquals(1, history.getCurrentPositionCount());
+        history.recordMove(new Knight(PieceColor.WHITE), new Location(6, 7),
+                new Location(5, 5));
+        history.recordPosition("A:noTarget");
+        assertEquals(2, history.getCurrentPositionCount());
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
