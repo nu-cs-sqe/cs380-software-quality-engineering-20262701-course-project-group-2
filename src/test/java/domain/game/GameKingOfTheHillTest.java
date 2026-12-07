@@ -73,6 +73,13 @@ public class GameKingOfTheHillTest {
                 new Location(3, 3));
     }
 
+    // KOH8
+    @Test
+    public void WhiteKing_E5_Wins() {
+        assertKingWins(PieceColor.WHITE, new Location(5, 3),
+                new Location(4, 3));
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
