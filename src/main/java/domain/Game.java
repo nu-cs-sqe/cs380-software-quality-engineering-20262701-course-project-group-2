@@ -7,8 +7,10 @@ import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Queen;
 import domain.piece.Rook;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import static domain.piece.PieceType.KING;
@@ -203,7 +205,21 @@ public class Game {
     }
 
     public boolean isDeadPosition() {
-        return true;
+        return findNonKingPieces(board.getSnapshot()).isEmpty();
+    }
+
+    private static List<Piece> findNonKingPieces(Piece[][] boardSnapshot) {
+        List<Piece> nonKingPieces = new ArrayList<>();
+
+        for (Piece[] row : boardSnapshot) {
+            for (Piece piece : row) {
+                if (piece != null && piece.getType() != KING) {
+                    nonKingPieces.add(piece);
+                }
+            }
+        }
+
+        return nonKingPieces;
     }
 
     private boolean hasPlayableMove(PieceColor color) {
