@@ -68,6 +68,12 @@ public class MainView extends JFrame {
     }
 
     private void showGameOverDialog(GameResult result) {
-        new GameOverDialog(locale, player1Name, player2Name, result).showDialog(this);
+        new GameOverDialog(locale, player1Name, player2Name, result).showDialog(
+                this, this::returnToWelcome, this::dispose);
+    }
+
+    private void returnToWelcome() {
+        dispose();
+        new WelcomeView().setVisible(true);
     }
 }

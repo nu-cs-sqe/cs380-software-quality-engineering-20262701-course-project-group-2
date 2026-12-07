@@ -16,3 +16,16 @@ When a move ends the game, a dialog announces the result in the language chosen 
 | GOV8  | Manual: start a game and play Fool's mate: `(5,6)→(5,5)`, `(4,1)→(4,3)`, `(6,6)→(6,4)`, `(3,0)→(7,4)`.                                                                                                                                                                                                                          | A "Game Over" dialog says Player 2 (Black) wins; after closing it, board ignores clicks. | :white_check_mark: |
 | GOV9  | Build the dialog for `DRAW_STALEMATE` in English.                                                                                                                                                                                                                                                                               | The message is `Stalemate! The game is a draw.`                                          | :white_check_mark: |
 | GOV10 | Manual: play the 10-move stalemate `(4,6)→(4,5)`, `(0,1)→(0,3)`, `(3,7)→(7,3)`, `(0,0)→(0,2)`, `(7,3)→(0,3)`, `(7,1)→(7,3)`, `(7,6)→(7,4)`, `(0,2)→(7,2)`, `(0,3)→(2,1)`, `(5,1)→(5,2)`, `(2,1)→(3,1)`, `(4,0)→(5,1)`, `(3,1)→(1,1)`, `(3,0)→(3,5)`, `(1,1)→(1,0)`, `(3,5)→(7,1)`, `(1,0)→(2,0)`, `(5,1)→(6,2)`, `(2,0)→(4,2)`. | A "Game Over" dialog says `Stalemate! The game is a draw.`                               | :white_check_mark: |
+
+## New Game / Exit and locale verification
+
+| ID    | Scenario                                             | Expected result                                                 | Status             |
+|-------|------------------------------------------------------|-----------------------------------------------------------------|--------------------|
+| GOV11  | Create a checkmate dialog in English.                | New Game and Exit Game options appear.                          | :white_check_mark: |
+| GOV12 | Create a checkmate dialog in Spanish.                | Options are `Nueva partida` and `Salir del juego`.              | :white_check_mark: |
+| GOV13 | Create a checkmate dialog in French.                 | Options are `Nouvelle partie` and `Quitter le jeu`.             | :white_check_mark: |
+| GOV14 | Click the New Game option in the dialog.             | New-game choice is recorded.                                    | :white_check_mark: |
+| GOV15 | Click the Exit Game option in the dialog.            | Exit-game choice is recorded.                                   | :white_check_mark: |
+| GOV16 | Manual: complete a checkmate, then choose New Game.  | Completed game closes and a fresh Welcome screen opens.         | :x:                |
+| GOV17 | Manual: complete a checkmate, then choose Exit Game. | Completed game closes.                                          | :x:                |
+| GOV18 | Manual: complete a checkmate in each locale.         | Same purple/white Arial UI style; localized result and buttons. | :x:                |

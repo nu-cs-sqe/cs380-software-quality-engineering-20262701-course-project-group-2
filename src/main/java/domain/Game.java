@@ -22,14 +22,19 @@ public class Game {
     private final Board board;
     private final GameHistory history;
     private PieceColor currentTurn;
+    private boolean movePending;
 
     public Game() {
         this(new Board());
     }
 
     public Game(Board board) {
-        this.board = new Board(board);
-        history = new GameHistory();
+        this(new InitialState(board));
+    }
+
+    private Game(InitialState state) {
+        this.board = state.board;
+        history = state.history;
         currentTurn = PieceColor.WHITE;
     }
 
@@ -86,11 +91,16 @@ public class Game {
         if (enPassant) {
             board.removePiece(new Location(to.getColumn(), from.getRow()));
         }
-        history.recordMove(movingPiece.getType(), movingPiece.getColor(), from, to);
+        history.recordMove(movingPiece, from, to);
+        movePending = true;
     }
 
     public void switchTurn() {
         currentTurn = currentTurn == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
+        if (movePending) {
+            history.recordPosition(positionKey());
+            movePending = false;
+        }
     }
 
     public Set<Location> getLegalMoves(Location from) {
@@ -239,7 +249,53 @@ public class Game {
         if (isStalemate(currentTurn)) {
             return GameResult.DRAW_STALEMATE;
         }
+        if (history.isFivefoldRepetition()) {
+            return GameResult.DRAW_FIVEFOLD_REPETITION;
+        }
         return GameResult.IN_PROGRESS;
+    }
+
+    private String positionKey() {
+        Piece[][] snapshot = board.getSnapshot();
+        StringBuilder position = new StringBuilder(boardPositionKey(snapshot, currentTurn));
+        Location target = history.getEnPassantTarget(currentTurn);
+        if (target != null && canCaptureEnPassant(snapshot, target)) {
+            position.append(target.getColumn()).append(',').append(target.getRow());
+        }
+        return position.toString();
+    }
+
+    private static String boardPositionKey(Piece[][] snapshot, PieceColor turn) {
+        StringBuilder position = new StringBuilder();
+        for (Piece[] row : snapshot) {
+            for (Piece piece : row) {
+                if (piece == null) {
+                    position.append("-;");
+                } else {
+                    position.append(piece.getColor()).append('_')
+                            .append(piece.getType()).append(';');
+                }
+            }
+        }
+        return position.append(turn).append(':').toString();
+    }
+
+    private boolean canCaptureEnPassant(Piece[][] snapshot, Location target) {
+        int row = currentTurn == PieceColor.WHITE ? WHITE_EN_PASSANT_ROW : BLACK_EN_PASSANT_ROW;
+        for (int offset = -1; offset <= 1; offset += 2) {
+            int column = target.getColumn() + offset;
+            if (column < 0 || column >= BOARD_SIZE) {
+                continue;
+            }
+            Location from = new Location(column, row);
+            Piece pawn = pieceAt(snapshot, from);
+            if (pawn != null && pawn.getType() == PAWN && pawn.getColor() == currentTurn
+                    && isEnPassantMove(snapshot, from, target)
+                    && !isInCheck(afterMove(snapshot, from, target), currentTurn)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Piece[][] afterMove(Piece[][] boardSnapshot, Location from, Location to) {
@@ -335,5 +391,16 @@ public class Game {
         }
 
         return captureSet;
+    }
+
+    private static final class InitialState {
+        private final Board board;
+        private final GameHistory history;
+
+        private InitialState(Board original) {
+            board = new Board(original);
+            history = new GameHistory();
+            history.recordPosition(boardPositionKey(board.getSnapshot(), PieceColor.WHITE));
+        }
     }
 }
