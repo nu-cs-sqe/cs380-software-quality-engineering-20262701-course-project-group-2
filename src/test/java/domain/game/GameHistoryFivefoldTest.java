@@ -174,6 +174,21 @@ public class GameHistoryFivefoldTest {
         assertFalse(history(game).isFivefoldRepetition());
     }
 
+    // GHR20
+    @Test
+    public void PromotionPending_NoIntermediatePositionRecorded() {
+        Game game = gameWith(square(7, 7, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(0, 1, new Pawn(PieceColor.WHITE)));
+        game.movePiece(new Location(0, 1), new Location(0, 0));
+        assertEquals(1, history(game).getCurrentPositionCount());
+        game.promotePawn(new Location(0, 0), domain.piece.PieceType.QUEEN);
+        game.switchTurn();
+        assertEquals(1, history(game).getCurrentPositionCount());
+        assertTrue(currentPosition(game).contains("WHITE_QUEEN"));
+        assertFalse(currentPosition(game).contains("WHITE_PAWN"));
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
