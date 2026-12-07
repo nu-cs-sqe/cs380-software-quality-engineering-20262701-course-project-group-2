@@ -239,6 +239,7 @@ public class Game {
                 && to.getRow() == homeRow
                 && isCastleColumn(to.getColumn())
                 && hasFriendlyRook(snapshot, castleRookLocation(to, homeRow), king)
+                && history.canCastle(castleRookLocation(to, homeRow))
                 && isPathClear(snapshot, from, castleRookLocation(to, homeRow))
                 && !isInCheck(snapshot, king.getColor())
                 && !isInCheck(afterMove(snapshot, from, to), king.getColor())
