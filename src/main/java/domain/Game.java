@@ -237,13 +237,27 @@ public class Game {
                 && from.getColumn() == KING_HOME_COLUMN
                 && from.getRow() == homeRow
                 && to.getRow() == homeRow
-                && to.getColumn() == KING_SIDE_CASTLE_COLUMN
-                && hasFriendlyRook(snapshot, new Location(KING_SIDE_ROOK_COLUMN, homeRow), king)
+                && isCastleColumn(to.getColumn())
+                && hasFriendlyRook(snapshot, castleRookLocation(to, homeRow), king)
                 && isPathClear(snapshot, from, to)
                 && !isInCheck(snapshot, king.getColor())
                 && !isInCheck(afterMove(snapshot, from, to), king.getColor())
                 && !isInCheck(afterMove(snapshot, from, new Location(
-                        (from.getColumn() + to.getColumn()) / 2, homeRow)), king.getColor());
+                        transitColumn(to.getColumn()), homeRow)), king.getColor());
+    }
+
+    private static boolean isCastleColumn(int column) {
+        return column == KING_SIDE_CASTLE_COLUMN || column == QUEEN_SIDE_CASTLE_COLUMN;
+    }
+
+    private static int transitColumn(int destinationColumn) {
+        return destinationColumn == KING_SIDE_CASTLE_COLUMN
+                ? KING_HOME_COLUMN + 1 : KING_HOME_COLUMN - 1;
+    }
+
+    private static Location castleRookLocation(Location kingDestination, int homeRow) {
+        return new Location(kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN
+                ? KING_SIDE_ROOK_COLUMN : QUEEN_SIDE_ROOK_COLUMN, homeRow);
     }
 
     public Location calculateCastleRookLocation(Location kingDestination) {
