@@ -169,4 +169,13 @@ public class GameOverDialogTest {
         assertEquals("King of the Hill! Alice (White) wins.",
                 ((JLabel) dialog.getMessage()).getText());
     }
+
+    @Test
+    public void GameOverDialog_SpanishHillWin_Localized() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.forLanguageTag("es"), "Alice", "Bob",
+                GameResult.BLACK_WINS_KING_OF_THE_HILL);
+        assertEquals("¡Rey de la colina! Bob (Negro) gana.",
+                ((JLabel) dialog.getMessage()).getText());
+    }
 }
