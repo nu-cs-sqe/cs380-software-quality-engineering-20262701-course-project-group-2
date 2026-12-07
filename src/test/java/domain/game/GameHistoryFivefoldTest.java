@@ -321,4 +321,54 @@ public class GameHistoryFivefoldTest {
             throw new AssertionError(exception);
         }
     }
+
+    // GHR11
+    @Test
+    public void PositionKey_KingMovedAndReturned_CastlingRightsDiffer() {
+        Game game = gameWith(square(4, 7, new King(PieceColor.WHITE)),
+                square(0, 7, new Rook(PieceColor.WHITE)),
+                square(7, 7, new Rook(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(6, 0, new Knight(PieceColor.BLACK)));
+        String initial = currentPosition(game);
+        move(game, new Location(4, 7), new Location(4, 6));
+        move(game, new Location(6, 0), new Location(5, 2));
+        move(game, new Location(4, 6), new Location(4, 7));
+        move(game, new Location(5, 2), new Location(6, 0));
+
+        assertNotEquals(initial, currentPosition(game));
+        assertEquals(1, history(game).getCurrentPositionCount());
+    }
+
+    // GHR12
+    @Test
+    public void PositionKey_RookMovedAndReturned_OneWingLost() {
+        Game game = gameWith(square(4, 7, new King(PieceColor.WHITE)),
+                square(0, 7, new Rook(PieceColor.WHITE)),
+                square(7, 7, new Rook(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(6, 0, new Knight(PieceColor.BLACK)));
+        String initial = currentPosition(game);
+        move(game, new Location(0, 7), new Location(0, 6));
+        move(game, new Location(6, 0), new Location(5, 2));
+        move(game, new Location(0, 6), new Location(0, 7));
+        move(game, new Location(5, 2), new Location(6, 0));
+
+        assertNotEquals(initial, currentPosition(game));
+        assertFalse(history(game).canCastle(new Location(0, 7)));
+        assertTrue(history(game).canCastle(new Location(7, 7)));
+    }
+
+    // GHR13
+    @Test
+    public void CastlingRights_HomeRookCaptured_RightNotRestored() {
+        GameHistory history = new GameHistory();
+        String before = history.getCastlingRightsKey();
+        history.recordMove(new Rook(PieceColor.BLACK),
+                new Location(7, 3), new Location(7, 7));
+
+        assertNotEquals(before, history.getCastlingRightsKey());
+        assertFalse(history.canCastle(new Location(7, 7)));
+    }
+
 }

@@ -5,6 +5,7 @@ import domain.piece.PieceColor;
 import java.util.ArrayList;
 import java.util.List;
 
+import static domain.piece.PieceType.BISHOP;
 import static domain.piece.PieceType.KING;
 
 final class GameHelpers {
@@ -24,6 +25,27 @@ final class GameHelpers {
             }
         }
         return position.append(turn).append(':').toString();
+    }
+
+    static boolean onlySameSquareColorBishops(Piece[][] snapshot) {
+        int bishopSquareColor = -1;
+        for (int row = 0; row < snapshot.length; row++) {
+            for (int column = 0; column < snapshot[row].length; column++) {
+                Piece piece = snapshot[row][column];
+                if (piece == null || piece.getType() == KING) {
+                    continue;
+                }
+                if (piece.getType() != BISHOP) {
+                    return false;
+                }
+                int squareColor = (row + column) % 2;
+                if (bishopSquareColor >= 0 && bishopSquareColor != squareColor) {
+                    return false;
+                }
+                bishopSquareColor = squareColor;
+            }
+        }
+        return bishopSquareColor >= 0;
     }
 
     static List<Piece> findNonKingPieces(Piece[][] boardSnapshot) {

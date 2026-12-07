@@ -47,6 +47,23 @@ public class GameHistory {
         return rookLocationsWhereCastlingAllowed.contains(rookLocation);
     }
 
+    public String getCastlingRightsKey() {
+        StringBuilder rights = new StringBuilder();
+        if (canCastle(new Location(7, 7))) {
+            rights.append('K');
+        }
+        if (canCastle(new Location(0, 7))) {
+            rights.append('Q');
+        }
+        if (canCastle(new Location(7, 0))) {
+            rights.append('k');
+        }
+        if (canCastle(new Location(0, 0))) {
+            rights.append('q');
+        }
+        return rights.length() == 0 ? "-" : rights.toString();
+    }
+
     public void disallowCastling(Piece piece, Location from, Location to) {
         if (piece.getType() == PieceType.KING) {
             rookLocationsWhereCastlingAllowed.removeIf(rook -> rook.getRow() == from.getRow());

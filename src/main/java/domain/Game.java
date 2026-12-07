@@ -250,12 +250,13 @@ public class Game {
     }
 
     public boolean isDeadPosition() {
-        List<Piece> nonKingPieces = GameHelpers.findNonKingPieces(board.getSnapshot());
+        Piece[][] snapshot = board.getSnapshot();
+        List<Piece> nonKingPieces = GameHelpers.findNonKingPieces(snapshot);
         if (nonKingPieces.size() == 1) {
             PieceType type = nonKingPieces.get(0).getType();
             return type == KNIGHT || type == BISHOP;
         }
-        return nonKingPieces.isEmpty();
+        return nonKingPieces.isEmpty() || GameHelpers.onlySameSquareColorBishops(snapshot);
     }
 
     private boolean hasPlayableMove(PieceColor color) {
@@ -286,6 +287,9 @@ public class Game {
         Piece king = pieceAt(snapshot, from);
         PieceColor color = king.getColor();
         int homeRow = color == PieceColor.WHITE ? WHITE_HOME_ROW : BLACK_HOME_ROW;
+        if (!isCastleDestination(to, homeRow)) {
+            return false;
+        }
         Location corner = calculateCastleRookLocation(to);
         Piece rook = pieceAt(snapshot, corner);
         return king.getType() == KING
@@ -294,6 +298,12 @@ public class Game {
                 && isRookOfColor(rook, color)
                 && isPathClear(snapshot, from, corner)
                 && isSafeCastlePath(snapshot, from, to, corner);
+    }
+
+    private static boolean isCastleDestination(Location destination, int homeRow) {
+        return destination.getRow() == homeRow
+                && (destination.getColumn() == KING_SIDE_CASTLE_COLUMN
+                        || destination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN);
     }
 
     private static boolean isRookOfColor(Piece rook, PieceColor color) {
@@ -310,9 +320,13 @@ public class Game {
     }
 
     public Location calculateCastleRookLocation(Location kingDestination) {
-        int column = kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN
-                ? KING_SIDE_ROOK_COLUMN : QUEEN_SIDE_ROOK_COLUMN;
-        return new Location(column, kingDestination.getRow());
+        if (kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN) {
+            return new Location(KING_SIDE_ROOK_COLUMN, kingDestination.getRow());
+        }
+        if (kingDestination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN) {
+            return new Location(QUEEN_SIDE_ROOK_COLUMN, kingDestination.getRow());
+        }
+        return null;
     }
 
     private static int side(Location corner) {
@@ -345,6 +359,7 @@ public class Game {
         Piece[][] snapshot = board.getSnapshot();
         StringBuilder position = new StringBuilder(
                 GameHelpers.boardPositionKey(snapshot, currentTurn));
+        position.append(history.getCastlingRightsKey()).append(':');
         Location target = history.getEnPassantTarget(currentTurn);
         if (target != null && canCaptureEnPassant(snapshot, target)) {
             position.append(target.getColumn()).append(',').append(target.getRow());
@@ -472,7 +487,7 @@ public class Game {
             board = new Board(original);
             history = new GameHistory();
             history.recordPosition(GameHelpers.boardPositionKey(board.getSnapshot(),
-                    PieceColor.WHITE));
+                    PieceColor.WHITE) + history.getCastlingRightsKey() + ':');
         }
     }
 }
