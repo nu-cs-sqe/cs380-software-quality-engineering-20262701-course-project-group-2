@@ -117,6 +117,14 @@ public class GameHistoryFivefoldTest {
         assertFalse(currentPosition(rights).equals(currentPosition(noRights)));
     }
 
+    // GHR15
+    @Test
+    public void PositionKey_NoAdjacentCaptor_EnPassantTargetIgnored() {
+        Game withTarget = noAdjacentCapturer(true);
+        Game withoutTarget = noAdjacentCapturer(false);
+        assertEquals(currentPosition(withoutTarget), currentPosition(withTarget));
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);
