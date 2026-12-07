@@ -46,5 +46,8 @@ public class GameHistory {
             rookLocationsWhereCastlingAllowed.removeIf(
                     rook -> rook.getRow() == from.getRow());
         }
+        if (piece.getType() == PieceType.ROOK) {
+            rookLocationsWhereCastlingAllowed.remove(from);
+        }
     }
 }
