@@ -42,5 +42,9 @@ public class GameHistory {
     }
 
     public void disallowCastling(Piece piece, Location from, Location to) {
+        if (piece.getType() == PieceType.KING) {
+            rookLocationsWhereCastlingAllowed.removeIf(
+                    rook -> rook.getRow() == from.getRow());
+        }
     }
 }
