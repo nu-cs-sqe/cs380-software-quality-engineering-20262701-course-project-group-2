@@ -113,7 +113,7 @@ These cases use a real Game and Board. They are intentionally separate from C5/C
 
 ## Fivefold repetition controller integration — planned (User Story 11)
 
-| Test Case ID                                        | Method(s) under test                                  | State of the System                                               | Expected Output                                                         | Implemented? |
-|-----------------------------------------------------|-------------------------------------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------------|--------------|
-| CFR1<br><sub>FivefoldResult_Delegated</sub>         | `getResult()`                                         | Mock `Game.getResult()` returns the planned fivefold draw result. | Controller returns the same draw result without changing board/history. | :x:          |
-| CFR2<br><sub>FifthOccurrence_DisablesNextMove</sub> | `handleSquareClick()`, `getResult()` with `BoardView` | A legal move completes the fifth occurrence of a position.        | Draw is reported once; subsequent board clicks cannot move a piece.     | :x:          |
+| Test Case ID                                        | Method(s) under test                                  | State of the System                                               | Expected Output                                                         | Implemented?       |
+|-----------------------------------------------------|-------------------------------------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------------|--------------------|
+| CFR1<br><sub>FivefoldResult_Delegated</sub>         | `getResult()`                                         | Mock `Game.getResult()` returns the planned fivefold draw result. | Controller returns the same draw result without changing board/history. | :white_check_mark: |
+| CFR2<br><sub>FifthOccurrence_DisablesNextMove</sub> | `handleSquareClick()`, `getResult()` with `BoardView` | A legal move completes the fifth occurrence of a position.        | Draw is reported once; subsequent board clicks cannot move a piece.     | :x:                |
