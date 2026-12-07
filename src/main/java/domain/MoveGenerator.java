@@ -99,7 +99,7 @@ final class MoveGenerator {
                 && history.canCastle(corner)
                 && isRookOfColor(rook, color)
                 && Board.isPathClear(snapshot, from, corner)
-                && isSafeCastlePath(snapshot, from, to, corner);
+                && isSafeCastlePath(snapshot, from, to);
     }
 
     Location calculateCastleRookLocation(Location kingDestination) {
@@ -228,10 +228,9 @@ final class MoveGenerator {
         return rook != null && rook.getType() == ROOK && rook.getColor() == color;
     }
 
-    private boolean isSafeCastlePath(
-            Piece[][] snapshot, Location from, Location to, Location corner) {
+    private boolean isSafeCastlePath(Piece[][] snapshot, Location from, Location to) {
         PieceColor color = Board.pieceAt(snapshot, from).getColor();
-        Location transit = new Location(KING_HOME_COLUMN + side(corner), to.getRow());
+        Location transit = new Location((from.getColumn() + to.getColumn()) / 2, to.getRow());
         return !isInCheck(snapshot, color)
                 && !isInCheck(simulateMove(snapshot, from, to), color)
                 && !isInCheck(simulateMove(snapshot, from, transit), color);
