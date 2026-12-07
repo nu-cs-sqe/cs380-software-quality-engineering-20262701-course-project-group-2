@@ -58,25 +58,28 @@ we didn't lock in this week sorry (thanksgiving got away from us)
 >PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/30
 
 # Week 10 (12/1/2026-12/7/2026)
-1. [done] Andres: implemented pawn promotion
+1. [done] Annie, Andres: discussion + design to support new game draw user stories, gamehistory class
+2. [done] Andres: create new user stories 7-12 for draws + special moves
+3. [done] Andres: implemented pawn promotion
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/31
-2. [done] Andres: implemented en passant
+4. [done] Andres: implemented en passant
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/38
-3. [done] Ian: implemented ending the game, end game dialog 
+5. [done] Ian: implemented ending the game, end game dialog 
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/40
-4. [done] Ian: implemented stalemate, draw dialog
+6. [done] Ian: implemented stalemate, draw dialog
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/42
-5. [done] Andres: implemented fivefold repetition calculation
+7. [done] Andres: implemented fivefold repetition calculation
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/43
-6. [done] Ian: implemented dead position calculation
+8. [done] Ian: implemented dead position calculation
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/44
-7. [done] Annie: implemented castling
+9. [done] Annie: implemented castling
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/45
-8. [done] Andres: implemented king of the hill mode
+10. [done] Andres: implemented king of the hill mode
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/46
-9. [done] Annie: fixed mutation coverage
+11. [done] Annie: fixed mutation coverage
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/47
-10. [done] Ian: added 75-move rule
+12. [done] Ian: added 75-move rule
+> PR: [placeholder link]
 
 # One section per week until the last week of class (the week before the Finals week)
 
