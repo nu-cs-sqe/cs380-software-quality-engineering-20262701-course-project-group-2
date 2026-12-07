@@ -3,9 +3,7 @@ package domain;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import static domain.piece.PieceType.BISHOP;
 import static domain.piece.PieceType.KING;
@@ -50,31 +48,6 @@ final class GameHelpers {
             }
         }
         return bishopSquareColor >= 0;
-    }
-
-    static Set<Location> getPawnCaptures(Piece[][] boardState, Piece pawn, Location from) {
-        int direction = pawn.getColor() == PieceColor.WHITE ? -1 : 1;
-        int row = from.getRow() + direction;
-        Set<Location> captureSet = new HashSet<>();
-
-        for (int columnOffset = -1; columnOffset <= 1; columnOffset += 2) {
-            int column = from.getColumn() + columnOffset;
-
-            if (column < 0 || column >= boardState.length
-                    || row < 0 || row >= boardState.length) {
-                continue;
-            }
-
-            Location destination = new Location(column, row);
-
-            Piece destinationPiece = boardState[destination.getRow()][destination.getColumn()];
-
-            if (destinationPiece != null && destinationPiece.getColor() != pawn.getColor()) {
-                captureSet.add(destination);
-            }
-        }
-
-        return captureSet;
     }
 
     static boolean isCenterSquare(Location square) {
