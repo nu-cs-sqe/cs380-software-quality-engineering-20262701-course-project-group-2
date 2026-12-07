@@ -24,7 +24,7 @@
 
 ## Method under test: `hashCode()`
 
-The required contract is consistency with `equals`. The implementation uses a fixed formula, so a known-coordinate test pins the exact value.
+The required contract is consistency with `equals`; the exact numeric formula is an implementation detail.
 
 | Test Case ID                                                  | Method(s) under test | State of the System                              | Expected Output  | Implemented? |
 |---------------------------------------------------------------|----------------------|--------------------------------------------------|------------------|--------------|
