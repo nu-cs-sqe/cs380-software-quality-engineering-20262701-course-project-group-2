@@ -7,7 +7,6 @@ import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Queen;
 import domain.piece.Rook;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -251,26 +250,12 @@ public class Game {
     }
 
     public boolean isDeadPosition() {
-        List<Piece> nonKingPieces = findNonKingPieces(board.getSnapshot());
+        List<Piece> nonKingPieces = GameHelpers.findNonKingPieces(board.getSnapshot());
         if (nonKingPieces.size() == 1) {
             PieceType type = nonKingPieces.get(0).getType();
             return type == KNIGHT || type == BISHOP;
         }
         return nonKingPieces.isEmpty();
-    }
-
-    private static List<Piece> findNonKingPieces(Piece[][] boardSnapshot) {
-        List<Piece> nonKingPieces = new ArrayList<>();
-
-        for (Piece[] row : boardSnapshot) {
-            for (Piece piece : row) {
-                if (piece != null && piece.getType() != KING) {
-                    nonKingPieces.add(piece);
-                }
-            }
-        }
-
-        return nonKingPieces;
     }
 
     private boolean hasPlayableMove(PieceColor color) {
@@ -358,27 +343,13 @@ public class Game {
 
     private String positionKey() {
         Piece[][] snapshot = board.getSnapshot();
-        StringBuilder position = new StringBuilder(boardPositionKey(snapshot, currentTurn));
+        StringBuilder position = new StringBuilder(
+                GameHelpers.boardPositionKey(snapshot, currentTurn));
         Location target = history.getEnPassantTarget(currentTurn);
         if (target != null && canCaptureEnPassant(snapshot, target)) {
             position.append(target.getColumn()).append(',').append(target.getRow());
         }
         return position.toString();
-    }
-
-    private static String boardPositionKey(Piece[][] snapshot, PieceColor turn) {
-        StringBuilder position = new StringBuilder();
-        for (Piece[] row : snapshot) {
-            for (Piece piece : row) {
-                if (piece == null) {
-                    position.append("-;");
-                } else {
-                    position.append(piece.getColor()).append('_')
-                            .append(piece.getType()).append(';');
-                }
-            }
-        }
-        return position.append(turn).append(':').toString();
     }
 
     private boolean canCaptureEnPassant(Piece[][] snapshot, Location target) {
@@ -500,7 +471,8 @@ public class Game {
         private InitialState(Board original) {
             board = new Board(original);
             history = new GameHistory();
-            history.recordPosition(boardPositionKey(board.getSnapshot(), PieceColor.WHITE));
+            history.recordPosition(GameHelpers.boardPositionKey(board.getSnapshot(),
+                    PieceColor.WHITE));
         }
     }
 }
