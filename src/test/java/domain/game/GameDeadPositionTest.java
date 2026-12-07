@@ -1,6 +1,7 @@
 package domain.game;
 
 import domain.Game;
+import domain.piece.Bishop;
 import domain.piece.King;
 import domain.piece.Knight;
 import domain.piece.PieceColor;
@@ -46,6 +47,20 @@ public class GameDeadPositionTest {
                 square(7, 7, new King(PieceColor.WHITE)),
                 square(0, 0, new King(PieceColor.BLACK)),
                 square(3, 3, new Knight(PieceColor.WHITE))
+        );
+
+        boolean expected = true;
+        boolean actual = game.isDeadPosition();
+
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    public void IsDeadPosition_KingAndBishopVersusKing_ReturnTrue() {
+        Game game = gameWith(
+                square(7, 7, new King(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(3, 3, new Bishop(PieceColor.WHITE))
         );
 
         boolean expected = true;

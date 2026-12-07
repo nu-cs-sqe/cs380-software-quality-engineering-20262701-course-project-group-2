@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static domain.piece.PieceType.BISHOP;
 import static domain.piece.PieceType.KING;
 import static domain.piece.PieceType.KNIGHT;
 import static domain.piece.PieceType.PAWN;
@@ -218,7 +219,8 @@ public class Game {
     public boolean isDeadPosition() {
         List<Piece> nonKingPieces = findNonKingPieces(board.getSnapshot());
         if (nonKingPieces.size() == 1) {
-            return nonKingPieces.get(0).getType() == KNIGHT;
+            PieceType type = nonKingPieces.get(0).getType();
+            return type == KNIGHT || type == BISHOP;
         }
         return nonKingPieces.isEmpty();
     }
