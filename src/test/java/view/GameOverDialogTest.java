@@ -140,4 +140,13 @@ public class GameOverDialogTest {
                 ((JLabel) dialog.getMessage()).getText());
     }
 
+
+    @Test
+    public void GameOverDialog_FivefoldDraw_FrenchLocalizedMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.FRENCH, "Alice", "Bob", GameResult.DRAW_FIVEFOLD_REPETITION);
+        assertEquals("Partie nulle par répétition quintuple.",
+                ((JLabel) dialog.getMessage()).getText());
+    }
+
 }
