@@ -13,11 +13,19 @@ import java.util.Set;
 
 import static domain.piece.PieceType.KING;
 import static domain.piece.PieceType.PAWN;
+import static domain.piece.PieceType.ROOK;
 
 public class Game {
     private static final int BOARD_SIZE = 8;
     private static final int WHITE_EN_PASSANT_ROW = 3;
     private static final int BLACK_EN_PASSANT_ROW = 4;
+    private static final int KING_HOME_COLUMN = 4;
+    private static final int KING_SIDE_CASTLE_COLUMN = 6;
+    private static final int QUEEN_SIDE_CASTLE_COLUMN = 2;
+    private static final int WHITE_HOME_ROW = 7;
+    private static final int BLACK_HOME_ROW = 0;
+    private static final int KING_SIDE_ROOK_COLUMN = 7;
+    private static final int QUEEN_SIDE_ROOK_COLUMN = 0;
 
     private final Board board;
     private final GameHistory history;
@@ -220,6 +228,32 @@ public class Game {
         }
 
         return true;
+    }
+
+    public boolean isCastleMove(Piece[][] snapshot, Location from, Location to) {
+        Piece king = pieceAt(snapshot, from);
+        int homeRow = king.getColor() == PieceColor.WHITE ? WHITE_HOME_ROW : BLACK_HOME_ROW;
+        return king.getType() == KING
+                && from.getColumn() == KING_HOME_COLUMN
+                && from.getRow() == homeRow
+                && to.getRow() == homeRow
+                && to.getColumn() == KING_SIDE_CASTLE_COLUMN
+                && hasFriendlyRook(snapshot, new Location(KING_SIDE_ROOK_COLUMN, homeRow), king)
+                && isPathClear(snapshot, from, to)
+                && !isInCheck(snapshot, king.getColor())
+                && !isInCheck(afterMove(snapshot, from, to), king.getColor())
+                && !isInCheck(afterMove(snapshot, from, new Location(
+                        (from.getColumn() + to.getColumn()) / 2, homeRow)), king.getColor());
+    }
+
+    public Location calculateCastleRookLocation(Location kingDestination) {
+        return null;
+    }
+
+    private static boolean hasFriendlyRook(Piece[][] snapshot, Location corner, Piece king) {
+        Piece rook = pieceAt(snapshot, corner);
+        return rook != null && rook.getType() == ROOK
+                && rook.getColor() == king.getColor();
     }
 
     public GameResult getResult() {
