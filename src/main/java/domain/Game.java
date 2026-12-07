@@ -32,25 +32,40 @@ public class Game {
 
     private final Board board;
     private final GameHistory history;
+    private final GameMode mode;
     private PieceColor currentTurn;
     private boolean movePending;
+    private GameResult hillWinner = GameResult.IN_PROGRESS;
 
     public Game() {
-        this(new Board());
+        this(new Board(), GameMode.CLASSIC);
     }
 
     public Game(Board board) {
-        this(new InitialState(board));
+        this(board, GameMode.CLASSIC);
     }
 
-    private Game(InitialState state) {
+    public Game(GameMode mode) {
+        this(new Board(), mode);
+    }
+
+    public Game(Board board, GameMode mode) {
+        this(new InitialState(board), mode);
+    }
+
+    private Game(InitialState state, GameMode mode) {
         this.board = state.board;
         history = state.history;
         currentTurn = PieceColor.WHITE;
+        this.mode = mode;
     }
 
     public PieceColor getCurrentTurn() {
         return currentTurn;
+    }
+
+    public GameMode getGameMode() {
+        return mode;
     }
 
     public Piece[][] getBoardSnapshot() {
@@ -99,6 +114,7 @@ public class Game {
         }
         boolean enPassant = isEnPassantMove(snapshot, from, to);
         boolean castle = isCastleMove(snapshot, from, to);
+        final boolean hillWin = isHillWinningMove(movingPiece, from, to);
         board.movePiece(from, to);
         if (enPassant) {
             board.removePiece(new Location(to.getColumn(), from.getRow()));
@@ -107,7 +123,18 @@ public class Game {
             moveCastleRook(to);
         }
         history.recordMove(movingPiece, from, to);
+        if (hillWin) {
+            hillWinner = movingPiece.getColor() == PieceColor.WHITE
+                    ? GameResult.WHITE_WINS_KING_OF_THE_HILL
+                    : GameResult.BLACK_WINS_KING_OF_THE_HILL;
+        }
         movePending = true;
+    }
+
+    private boolean isHillWinningMove(Piece piece, Location from, Location to) {
+        return mode == GameMode.KING_OF_THE_HILL && piece.getType() == KING
+                && piece.getColor() == currentTurn && GameHelpers.isCenterSquare(to)
+                && getPlayableMoves(getLegalMoves(from), from).contains(to);
     }
 
     public void switchTurn() {
@@ -135,7 +162,7 @@ public class Game {
         }
 
         if (currentPiece.getType() == PAWN) {
-            legalMoves.addAll(getPawnCaptures(boardSnapshot, currentPiece, from));
+            legalMoves.addAll(GameHelpers.getPawnCaptures(boardSnapshot, currentPiece, from));
         }
 
         return Collections.unmodifiableSet(legalMoves);
@@ -250,12 +277,13 @@ public class Game {
     }
 
     public boolean isDeadPosition() {
-        List<Piece> nonKingPieces = GameHelpers.findNonKingPieces(board.getSnapshot());
+        Piece[][] snapshot = board.getSnapshot();
+        List<Piece> nonKingPieces = GameHelpers.findNonKingPieces(snapshot);
         if (nonKingPieces.size() == 1) {
             PieceType type = nonKingPieces.get(0).getType();
             return type == KNIGHT || type == BISHOP;
         }
-        return nonKingPieces.isEmpty();
+        return nonKingPieces.isEmpty() || GameHelpers.onlySameSquareColorBishops(snapshot);
     }
 
     private boolean hasPlayableMove(PieceColor color) {
@@ -286,6 +314,9 @@ public class Game {
         Piece king = pieceAt(snapshot, from);
         PieceColor color = king.getColor();
         int homeRow = color == PieceColor.WHITE ? WHITE_HOME_ROW : BLACK_HOME_ROW;
+        if (!isCastleDestination(to, homeRow)) {
+            return false;
+        }
         Location corner = calculateCastleRookLocation(to);
         Piece rook = pieceAt(snapshot, corner);
         return king.getType() == KING
@@ -294,6 +325,12 @@ public class Game {
                 && isRookOfColor(rook, color)
                 && isPathClear(snapshot, from, corner)
                 && isSafeCastlePath(snapshot, from, to, corner);
+    }
+
+    private static boolean isCastleDestination(Location destination, int homeRow) {
+        return destination.getRow() == homeRow
+                && (destination.getColumn() == KING_SIDE_CASTLE_COLUMN
+                        || destination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN);
     }
 
     private static boolean isRookOfColor(Piece rook, PieceColor color) {
@@ -310,9 +347,13 @@ public class Game {
     }
 
     public Location calculateCastleRookLocation(Location kingDestination) {
-        int column = kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN
-                ? KING_SIDE_ROOK_COLUMN : QUEEN_SIDE_ROOK_COLUMN;
-        return new Location(column, kingDestination.getRow());
+        if (kingDestination.getColumn() == KING_SIDE_CASTLE_COLUMN) {
+            return new Location(KING_SIDE_ROOK_COLUMN, kingDestination.getRow());
+        }
+        if (kingDestination.getColumn() == QUEEN_SIDE_CASTLE_COLUMN) {
+            return new Location(QUEEN_SIDE_ROOK_COLUMN, kingDestination.getRow());
+        }
+        return null;
     }
 
     private static int side(Location corner) {
@@ -320,6 +361,9 @@ public class Game {
     }
 
     public GameResult getResult() {
+        if (hillWinner != GameResult.IN_PROGRESS) {
+            return hillWinner;
+        }
         if (isCheckmate(currentTurn)) {
             return currentTurn == PieceColor.WHITE
                     ? GameResult.BLACK_WINS
@@ -335,7 +379,7 @@ public class Game {
         if (history.isFivefoldRepetition()) {
             return GameResult.DRAW_FIVEFOLD_REPETITION;
         }
-        if (isDeadPosition()) {
+        if (mode == GameMode.CLASSIC && isDeadPosition()) {
             return GameResult.DRAW_DEAD_POSITION;
         }
         return GameResult.IN_PROGRESS;
@@ -345,6 +389,7 @@ public class Game {
         Piece[][] snapshot = board.getSnapshot();
         StringBuilder position = new StringBuilder(
                 GameHelpers.boardPositionKey(snapshot, currentTurn));
+        position.append(history.getCastlingRightsKey()).append(':');
         Location target = history.getEnPassantTarget(currentTurn);
         if (target != null && canCaptureEnPassant(snapshot, target)) {
             position.append(target.getColumn()).append(',').append(target.getRow());
@@ -440,30 +485,6 @@ public class Game {
         return true;
     }
 
-    private static Set<Location> getPawnCaptures(Piece[][] boardState, Piece pawn, Location from) {
-        int direction = pawn.getColor() == PieceColor.WHITE ? -1 : 1;
-        int row = from.getRow() + direction;
-        Set<Location> captureSet = new HashSet<>();
-
-        for (int columnOffset = -1; columnOffset <= 1; columnOffset += 2) {
-            int column = from.getColumn() + columnOffset;
-
-            if (column < 0 || column >= BOARD_SIZE || row < 0 || row >= BOARD_SIZE) {
-                continue;
-            }
-
-            Location destination = new Location(column, row);
-
-            Piece destinationPiece = pieceAt(boardState, destination);
-
-            if (destinationPiece != null && destinationPiece.getColor() != pawn.getColor()) {
-                captureSet.add(destination);
-            }
-        }
-
-        return captureSet;
-    }
-
     private static final class InitialState {
         private final Board board;
         private final GameHistory history;
@@ -472,7 +493,7 @@ public class Game {
             board = new Board(original);
             history = new GameHistory();
             history.recordPosition(GameHelpers.boardPositionKey(board.getSnapshot(),
-                    PieceColor.WHITE));
+                    PieceColor.WHITE) + history.getCastlingRightsKey() + ':');
         }
     }
 }

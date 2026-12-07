@@ -21,6 +21,8 @@ package controller {
         + BoardController(game: Game)
         + getBoardSnapshot(): Piece[][]
         + getCurrentTurn(): PieceColor
+        + getResult(): GameResult
+        + getCheckedKingLocation(): Location
         + getSelectedSquare(): Location
         + getHighlightedSquares(): Set<Location>
         + isPromotionPending(): boolean
@@ -51,8 +53,10 @@ package domain {
         - {static} RIGHT_ROOK_COLUMN: int
         - pieces: Piece[][]
         + Board()
+        + Board(other: Board)
         + getSnapshot(): Piece[][]
         + movePiece(from: Location, to: Location): void
+        + removePiece(location: Location): void
         + replacePiece(location: Location, replacement: Piece): void
         - initializeBoard(): void
         - initializePieces(color: PieceColor, pieceRow: int, pawnRow: int): void
@@ -61,9 +65,12 @@ package domain {
     class Game {
         - {static} BOARD_SIZE: int
         - board: Board
+        - history: GameHistory
         - currentTurn: PieceColor
+        - movePending: boolean
         + Game()
         + Game(board: Board)
+        - Game(state: InitialState)
         + getCurrentTurn(): PieceColor
         + getBoardSnapshot(): Piece[][]
         + isPromotionRequired(location: Location): boolean
@@ -72,17 +79,70 @@ package domain {
         + switchTurn(): void
         + getLegalMoves(from: Location): Set<Location>
         - {static} getLegalMoves(boardSnapshot: Piece[][], from: Location): Set<Location>
+        - getLegalMovesWithEnPassant(snapshot: Piece[][], from: Location): Set<Location>
+        - isEnPassantMove(snapshot: Piece[][], from: Location, to: Location): boolean
+        - {static} isValidEnPassantTarget(snapshot: Piece[][], from: Location, to: Location, target: Location): boolean
         + getPlayableMoves(moves: Set<Location>, from: Location): Set<Location>
         + isInCheck(color: PieceColor): boolean
         - {static} isInCheck(boardSnapshot: Piece[][], color: PieceColor): boolean
         + isCheckmate(color: PieceColor): boolean
-        - {static} afterMove(boardSnapshot: Piece[][], from: Location, to: Location): Piece[][]
+        + isStalemate(color: PieceColor): boolean
+        + isDeadPosition(): boolean
+        - hasPlayableMove(color: PieceColor): boolean
+        + isCastleMove(snapshot: Piece[][], from: Location, to: Location): boolean
+        - {static} isCastleDestination(destination: Location, homeRow: int): boolean
+        + calculateCastleRookLocation(kingDestination: Location): Location
+        - moveCastleRook(kingTo: Location): void
+        - isSafeCastlePath(snapshot: Piece[][], from: Location, to: Location, corner: Location): boolean
+        + getResult(): GameResult
+        - checkDraw(): GameResult
+        - positionKey(): String
+        - canCaptureEnPassant(snapshot: Piece[][], target: Location): boolean
+        - afterMove(boardSnapshot: Piece[][], from: Location, to: Location): Piece[][]
         - {static} findKing(boardState: Piece[][], color: PieceColor): Location
         - {static} pieceAt(boardState: Piece[][], location: Location): Piece
         - {static} isPathAvailableForPiece(boardState: Piece[][], piece: Piece, from: Location, destination: Location): boolean
         - {static} isBlockedByFriendly(boardState: Piece[][], piece: Piece, destination: Location): boolean
         - {static} isPathClear(boardState: Piece[][], from: Location, to: Location): boolean
         - {static} getPawnCaptures(boardState: Piece[][], pawn: Piece, from: Location): Set<Location>
+    }
+
+    class GameHistory {
+        - rookLocationsWhereCastlingAllowed: Set<Location>
+        - enPassantTarget: Location
+        - eligibleCapturer: PieceColor
+        - positionCounts: Map<String, Integer>
+        - currentPosition: String
+        + recordMove(piece: Piece, from: Location, to: Location): void
+        + getEnPassantTarget(capturingColor: PieceColor): Location
+        + canCastle(rookLocation: Location): boolean
+        + getCastlingRightsKey(): String
+        + disallowCastling(piece: Piece, from: Location, to: Location): void
+        + recordPosition(positionKey: String): void
+        + getCurrentPositionCount(): int
+        + isFivefoldRepetition(): boolean
+    }
+
+    class GameHelpers <<final>> {
+        - GameHelpers()
+        ~ {static} boardPositionKey(snapshot: Piece[][], turn: PieceColor): String
+        ~ {static} findNonKingPieces(boardSnapshot: Piece[][]): List<Piece>
+        ~ {static} onlySameSquareColorBishops(snapshot: Piece[][]): boolean
+    }
+
+    class "Game.InitialState" as GameInitialState <<private, final>> {
+        - board: Board
+        - history: GameHistory
+        - InitialState(original: Board)
+    }
+
+    enum GameResult {
+        IN_PROGRESS
+        WHITE_WINS
+        BLACK_WINS
+        DRAW_STALEMATE
+        DRAW_FIVEFOLD_REPETITION
+        DRAW_DEAD_POSITION
     }
 
     class Location {
@@ -232,6 +292,8 @@ package view {
         - configureMainView(): void
         - addGameStatsView(): void
         - addBoardView(): void
+        - showGameOverDialog(result: GameResult): void
+        - returnToWelcome(): void
     }
 
     class BoardView <<final>> {
@@ -248,9 +310,16 @@ package view {
         - boardController: BoardController
         - turnChangedHandler: Runnable
         - promotionChooser: Function<PieceColor, PieceType>
+        - gameOverHandler: Consumer<GameResult>
+        - checkPulseTimer: Timer
+        - checkAlpha: float
+        - checkAlphaStep: float
         + BoardView(boardController: BoardController)
         ~ BoardView(boardController: BoardController, turnChangedHandler: Runnable)
         ~ BoardView(boardController: BoardController, turnChangedHandler: Runnable, promotionChooser: Function<PieceColor, PieceType>)
+        ~ BoardView(boardController: BoardController, turnChangedHandler: Runnable, promotionChooser: Function<PieceColor, PieceType>, gameOverHandler: Consumer<GameResult>)
+        + addNotify(): void
+        + removeNotify(): void
         # paintComponent(graphics: Graphics): void
         - drawBoard(graphics: Graphics): void
         - loadPieceImages(): void
@@ -258,6 +327,19 @@ package view {
         - drawPieces(graphics: Graphics): void
         - drawSelectedSquare(graphics: Graphics): void
         - drawMoveIndicators(graphics: Graphics): void
+        - drawCheckGlow(graphics: Graphics): void
+        - updateCheckPulse(): void
+        - pulseCheckGlow(): void
+        - reportGameOver(): void
+    }
+
+    class GameOverDialog <<final>> {
+        - locale: Locale
+        ~ GameOverDialog(locale: Locale, whitePlayerName: String, blackPlayerName: String, result: GameResult)
+        ~ showDialog(parent: Component, onNewGame: Runnable, onExit: Runnable): void
+        - createButton(label: String, option: String): JButton
+        - {static} matchBackground(component: Component): void
+        - {static} messageFor(labels: ResourceBundle, whitePlayerName: String, blackPlayerName: String, result: GameResult): String
     }
 
     class PromotionChooser <<final>> {
@@ -313,6 +395,7 @@ WelcomeView --|> JFrame
 MainView --|> JFrame
 BoardView --|> JPanel
 PromotionChooser --|> JOptionPane
+GameOverDialog --|> JOptionPane
 GameStatsView --|> JPanel
 BoardMouseListener --|> MouseAdapter
 
@@ -324,25 +407,45 @@ Piece ..> Location
 Board *-- "0..64" Piece
 Board ..> Location
 Game *-- Board
+Game *-- GameHistory
+Game ..> GameHelpers : position encoding / piece counts
+Game ..> GameResult
+Game +-- GameInitialState : initial state preparation
 Game --> PieceColor
 Game ..> Location
 Game ..> Piece
+GameHistory ..> Location
+GameHistory ..> Piece
+GameHistory ..> PieceColor
+GameHelpers ..> Piece
 BoardController --> Game
+BoardController ..> GameResult
 BoardController --> "0..*" Location
 BoardView --> BoardController
 BoardView *-- BoardMouseListener
 BoardView ..> Piece
+BoardView ..> GameResult : completion callback
+GameOverDialog ..> GameResult : localized result
 GameStatsView --> BoardController
 MainView *-- BoardController
 MainView ..> Game
 MainView *-- BoardView
 MainView *-- GameStatsView
+MainView ..> GameOverDialog : shows result
+MainView ..> WelcomeView : New Game
 WelcomeView ..> MainView
 Main ..> WelcomeView
 
 note right of GameMode
   Present in source but not connected
   to the current Game/UI flow.
+end note
+
+note right of GameHistory
+  Tracks en passant and castling rights,
+  plus fivefold repetition counts.
+  Game.positionKey includes those rights
+  when comparing repeated positions.
 end note
 
 @enduml

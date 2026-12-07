@@ -14,6 +14,7 @@ import static domain.game.GameHelpers.square;
 import static domain.game.GameHelpers.standardGameWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GameCastleTests {
@@ -263,4 +264,87 @@ public class GameCastleTests {
 
         assertEquals(expected, actual);
     }
+
+    @Test
+    public void IsCastleMove_OneSquareQueensideWithRook_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(0, 7, new Rook(PieceColor.WHITE)),
+                square(7, 7, new Rook(PieceColor.WHITE))
+        );
+
+        assertFalse(game.isCastleMove(
+                game.getBoardSnapshot(), new Location(4, 7), new Location(3, 7)));
+    }
+
+    @Test
+    public void IsCastleMove_DestinationOnDifferentRank_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(7, 6, new Rook(PieceColor.WHITE))
+        );
+
+        assertFalse(game.isCastleMove(
+                game.getBoardSnapshot(), new Location(4, 7), new Location(6, 6)));
+    }
+
+    @Test
+    public void CalculateCastleRookLocation_TransitColumn_ReturnNull() {
+        Game game = new Game();
+
+        assertNull(game.calculateCastleRookLocation(new Location(5, 7)));
+    }
+
+
+    @Test
+    public void CalculateCastleRookLocation_KingHomeColumn_ReturnNull() {
+        Game game = new Game();
+
+        assertNull(game.calculateCastleRookLocation(new Location(4, 7)));
+    }
+
+    @Test
+    public void CalculateCastleRookLocation_RookHomeColumn_ReturnNull() {
+        Game game = new Game();
+
+        assertNull(game.calculateCastleRookLocation(new Location(7, 7)));
+    }
+
+    // CAS20
+    @Test
+    public void IsCastleMove_KingOnWrongRank_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 6, new King(PieceColor.WHITE)),
+                square(7, 7, new Rook(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK))
+        );
+
+        assertFalse(game.isCastleMove(
+                game.getBoardSnapshot(), new Location(4, 6), new Location(6, 7)));
+    }
+
+    // CAS21
+    @Test
+    public void IsCastleMove_KnightOnCorner_ReturnFalse() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(7, 7, new Knight(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK))
+        );
+
+        assertFalse(game.isCastleMove(
+                game.getBoardSnapshot(), new Location(4, 7), new Location(6, 7)));
+    }
+
+    // CAS22
+    @Test
+    public void IsCastleMove_RookMovedAndReturned_RightRevoked() {
+        Game game = standardGameWith(cleared(5, 7), cleared(6, 7));
+        game.movePiece(new Location(7, 7), new Location(6, 7));
+        game.movePiece(new Location(6, 7), new Location(7, 7));
+
+        assertFalse(game.isCastleMove(
+                game.getBoardSnapshot(), new Location(4, 7), new Location(6, 7)));
+    }
+
 }

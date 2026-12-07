@@ -68,4 +68,66 @@ public class GameDeadPositionTest {
 
         assertEquals(expected, actual);
     }
+
+    @Test
+    public void IsDeadPosition_TwoSameSquareColorBishops_ReturnTrue() {
+        Game game = gameWith(
+                square(7, 7, new King(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(2, 7, new Bishop(PieceColor.WHITE)),
+                square(5, 0, new Bishop(PieceColor.BLACK))
+        );
+
+        assertEquals(true, game.isDeadPosition());
+    }
+
+    @Test
+    public void IsDeadPosition_BishopsOnOppositeSquareColors_ReturnFalse() {
+        Game game = gameWith(
+                square(7, 7, new King(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(2, 7, new Bishop(PieceColor.WHITE)),
+                square(2, 0, new Bishop(PieceColor.BLACK))
+        );
+
+        assertEquals(false, game.isDeadPosition());
+    }
+
+    @Test
+    public void IsDeadPosition_ThreeSameSquareColorBishops_ReturnTrue() {
+        Game game = gameWith(
+                square(7, 7, new King(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(2, 7, new Bishop(PieceColor.WHITE)),
+                square(5, 0, new Bishop(PieceColor.BLACK)),
+                square(4, 5, new Bishop(PieceColor.WHITE))
+        );
+
+        assertEquals(true, game.isDeadPosition());
+    }
+
+    @Test
+    public void IsDeadPosition_BishopAndKnight_ReturnFalse() {
+        Game game = gameWith(
+                square(7, 7, new King(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(2, 7, new Bishop(PieceColor.WHITE)),
+                square(5, 0, new Knight(PieceColor.BLACK))
+        );
+
+        assertEquals(false, game.isDeadPosition());
+    }
+
+    @Test
+    public void IsDeadPosition_TwoKnights_ReturnFalse() {
+        Game game = gameWith(
+                square(7, 7, new King(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(1, 7, new Knight(PieceColor.WHITE)),
+                square(6, 0, new Knight(PieceColor.WHITE))
+        );
+
+        assertEquals(false, game.isDeadPosition());
+    }
+
 }

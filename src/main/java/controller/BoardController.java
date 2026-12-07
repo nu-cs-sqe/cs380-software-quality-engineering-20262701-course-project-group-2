@@ -1,6 +1,7 @@
 package controller;
 
 import domain.Game;
+import domain.GameMode;
 import domain.GameResult;
 import domain.Location;
 import domain.piece.Piece;
@@ -26,6 +27,10 @@ public class BoardController {
 
     public PieceColor getCurrentTurn() {
         return game.getCurrentTurn();
+    }
+
+    public GameMode getGameMode() {
+        return game.getGameMode();
     }
 
     public GameResult getResult() {

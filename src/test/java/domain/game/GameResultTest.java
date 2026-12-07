@@ -2,6 +2,7 @@ package domain.game;
 
 import domain.Game;
 import domain.GameResult;
+import domain.piece.Bishop;
 import domain.piece.King;
 import domain.piece.Pawn;
 import domain.piece.PieceColor;
@@ -87,5 +88,17 @@ public class GameResultTest {
         GameResult actual = game.getResult();
 
         assertEquals(expected, actual);
+    }
+
+    @Test
+    public void GetResult_SameSquareColorBishops_ReturnDrawDeadPosition() {
+        Game game = gameWith(
+                square(7, 7, new King(PieceColor.WHITE)),
+                square(0, 0, new King(PieceColor.BLACK)),
+                square(2, 7, new Bishop(PieceColor.WHITE)),
+                square(5, 0, new Bishop(PieceColor.BLACK))
+        );
+
+        assertEquals(GameResult.DRAW_DEAD_POSITION, game.getResult());
     }
 }
