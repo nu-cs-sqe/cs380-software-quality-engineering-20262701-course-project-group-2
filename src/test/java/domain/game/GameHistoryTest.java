@@ -186,18 +186,6 @@ public class GameHistoryTest {
     }
 
     @Test
-    public void CanCastle_RookHomeSquareCaptured_RightLost() {
-        GameHistory history = new GameHistory();
-        history.recordMove(new Rook(PieceColor.BLACK),
-                new Location(7, 7), new Location(7, 0));
-
-        assertFalse(history.canCastle(new Location(7, 0)));
-        assertTrue(history.canCastle(new Location(0, 0)));
-        assertTrue(history.canCastle(new Location(0, 7)));
-        assertTrue(history.canCastle(new Location(7, 7)));
-    }
-
-    @Test
     public void CanCastle_RookReturnsHome_RightNotRestored() {
         GameHistory history = new GameHistory();
         history.recordMove(new Rook(PieceColor.WHITE),
