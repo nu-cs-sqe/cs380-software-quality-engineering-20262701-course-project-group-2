@@ -113,6 +113,15 @@ public class GameFivefoldTest {
         assertEquals(GameResult.WHITE_WINS, game.getResult());
     }
 
+    // GRF8
+    @Test
+    public void NewGame_AfterDraw_NoRepetitionHistoryCarriedOver() {
+        Game completed = new Game();
+        repeatKnightCycles(completed, 4);
+        assertEquals(GameResult.DRAW_FIVEFOLD_REPETITION, completed.getResult());
+        assertEquals(GameResult.IN_PROGRESS, new Game().getResult());
+    }
+
     private static void repeatKnightCycles(Game game, int count) {
         for (int i = 0; i < count; i++) {
             knightCycle(game);
