@@ -151,6 +151,13 @@ public class GameKingOfTheHillTest {
                 new Location(3, 2));
     }
 
+    // KOH16
+    @Test
+    public void King_BelowCenter_NoWin() {
+        assertNoHillWin(PieceColor.WHITE, new Location(4, 6),
+                new Location(4, 5));
+    }
+
     private static void play(Game game, Location from, Location to) {
         assertTrue(game.getPlayableMoves(game.getLegalMoves(from), from).contains(to));
         game.movePiece(from, to);
