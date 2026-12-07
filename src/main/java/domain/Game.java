@@ -239,7 +239,7 @@ public class Game {
                 && to.getRow() == homeRow
                 && isCastleColumn(to.getColumn())
                 && hasFriendlyRook(snapshot, castleRookLocation(to, homeRow), king)
-                && isPathClear(snapshot, from, to)
+                && isPathClear(snapshot, from, castleRookLocation(to, homeRow))
                 && !isInCheck(snapshot, king.getColor())
                 && !isInCheck(afterMove(snapshot, from, to), king.getColor())
                 && !isInCheck(afterMove(snapshot, from, new Location(
