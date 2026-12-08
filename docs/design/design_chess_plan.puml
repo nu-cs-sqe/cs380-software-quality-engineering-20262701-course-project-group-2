@@ -127,6 +127,7 @@ package domain {
         ~ canCaptureEnPassant(snapshot: Piece[][], target: Location, turn: PieceColor): boolean
         ~ simulateMove(snapshot: Piece[][], from: Location, to: Location): Piece[][]
         - {static} legalMoves(snapshot: Piece[][], from: Location): Set<Location>
+        - {static} capturesKing(snapshot: Piece[][], destination: Location): boolean
         - {static} isCastleCandidate(snapshot: Piece[][], from: Location): boolean
         - isValidEnPassantTarget(snapshot: Piece[][], from: Location, to: Location): boolean
         - {static} isCastleDestination(destination: Location, homeRow: int): boolean
@@ -158,11 +159,13 @@ package domain {
         - {static} BLACK_DOUBLE_ADVANCE: int
         - {static} FIVEFOLD_THRESHOLD: int
         - {static} LAST_BOARD_INDEX: int
+        - {static} SEVENTY_FIVE_MOVE_LIMIT: int
         - rookLocationsWhereCastlingAllowed: Set<Location>
         - enPassantTarget: Location
         - eligibleCapturer: PieceColor
         - positionCounts: Map<String, Integer>
         - currentPosition: String
+        - quietHalfMoveCount: int
         + recordMove(piece: Piece, from: Location, to: Location): void
         + getEnPassantTarget(capturingColor: PieceColor): Location
         + canCastle(rookLocation: Location): boolean
@@ -171,6 +174,8 @@ package domain {
         + recordPosition(positionKey: String): void
         + getCurrentPositionCount(): int
         + isFivefoldRepetition(): boolean
+        + recordHalfMove(piece: Piece, capture: boolean): void
+        + isSeventyFiveMoveDraw(): boolean
     }
 
     class GameHelpers <<final>> {
@@ -194,6 +199,7 @@ package domain {
         DRAW_STALEMATE
         DRAW_FIVEFOLD_REPETITION
         DRAW_DEAD_POSITION
+        DRAW_SEVENTY_FIVE_MOVES
     }
 
     class Location {
@@ -561,7 +567,7 @@ end note
 
 note right of GameHistory
   Tracks en passant and castling rights,
-  plus fivefold repetition counts.
+  plus fivefold repetition and quiet half-move counts.
   Game.positionKey includes those rights
   when comparing repeated positions.
 end note

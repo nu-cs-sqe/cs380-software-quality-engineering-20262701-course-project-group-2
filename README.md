@@ -58,6 +58,10 @@ These equivalent mutants are documented exceptions, **not automatically removed*
 
 ### Others
 
-N/A. The view mutation-testing exclusion does not exempt view classes from Checkstyle or SpotBugs.
+Dead-position detection intentionally covers bare kings, a single bishop or knight versus a king, and bishop-only positions where all bishops occupy the same square color. It does not exhaustively detect rare blocked positions where no legal sequence could lead to checkmate.
+
+The project implements automatic draws only; player-claimed threefold repetition, the 50-move rule, and draw by agreement are outside the agreed scope. 
+
+View classes remain subject to Checkstyle and SpotBugs.
 
 https://github.com/nu-cs-sqe

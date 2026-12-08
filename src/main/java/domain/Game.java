@@ -101,6 +101,10 @@ public class Game {
         if (movingPiece == null) {
             throw new IllegalArgumentException("No piece at source square");
         }
+        Piece destinationPiece = Board.pieceAt(snapshot, to);
+        if (destinationPiece != null && destinationPiece.getType() == KING) {
+            throw new IllegalArgumentException("Cannot capture a king");
+        }
         boolean enPassant = moveGenerator.isEnPassantMove(snapshot, from, to);
         boolean castle = moveGenerator.isCastleMove(snapshot, from, to);
         final boolean hillWin = isHillWinningMove(movingPiece, from, to);

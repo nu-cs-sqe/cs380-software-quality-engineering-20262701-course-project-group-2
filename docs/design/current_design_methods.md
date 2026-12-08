@@ -30,8 +30,8 @@ manages the `Piece[][]` array (moves, removes, and replaces pieces) and has help
 ## `domain.MoveGenerator`
 Generates the actual playable set of moves for the piece including castling rights and the en passant target 
 
-- `getLegalMovesWithSpecialMovesConsidered(Piece[][] snapshot, Location from)` — geometric moves, ordinary captures, and the en passant and castling candidates that are currently available.
-- `getPlayableMoves(Piece[][] snapshot, Set<Location> moves, Location from)` — filters out candidates that would leave the moving side's king in check.
+- `getLegalMovesWithSpecialMovesConsidered(Piece[][] snapshot, Location from)` — geometric moves, ordinary captures (excluding king capture), and the en passant and castling candidates that are currently available.
+- `getPlayableMoves(Piece[][] snapshot, Set<Location> moves, Location from)` — filters out candidates that would leave the moving side's king in check or capture the opposing king.
 - `isInCheck(Piece[][] snapshot, PieceColor color)` — true when any opposing piece can reach that color's king.
 - `isCastleMove(Piece[][] snapshot, Location from, Location to)` — validates a castling destination against the king's home square, the remaining right, the own rook, the clear path, and king safety before, during and after the move.
 - `castleRookLocation(Location kingDestination)` — maps a castling destination column to its corner rook square.
@@ -44,7 +44,7 @@ checks status of the game, helper for game calcs
 
 - `isCheckmate(Piece[][] snapshot, PieceColor color)` / `isStalemate(Piece[][] snapshot, PieceColor color)` — checkmate and stalemate from check state plus the absence of a playable move.
 - `isDeadPosition(Piece[][] snapshot)` — recognizes bare kings, bare kings plus a single bishop/knight, and bishop-only positions where all bishops occupy the same square color. It does not exhaustively detect every geometrically locked dead position.
-- `getResult(Piece[][] snapshot, PieceColor color)` — checkmate first, then `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION` (from `GameHistory`), `DRAW_DEAD_POSITION` (only in `CLASSIC` mode), or `IN_PROGRESS`.
+- `getResult(Piece[][] snapshot, PieceColor color)` — checkmate first, then `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION`, `DRAW_DEAD_POSITION` (only in `CLASSIC` mode), `DRAW_SEVENTY_FIVE_MOVES`, or `IN_PROGRESS`.
 - `onlySameSquareColorBishops(Piece[][] snapshot)` — package-private static, also exercised directly by `GameHelpersCoverageTest`.
 
 private `hasPlayableMove(...)` and `findNonKingPieces(...)` support the checks above
@@ -57,7 +57,7 @@ private `hasPlayableMove(...)` and `findNonKingPieces(...)` support the checks a
 - `getCurrentTurn()` / `getGameMode()` / `getBoardSnapshot()` — expose the player to move, the selected mode and a defensive board snapshot.
 - `getLegalMoves(Location from)` — delegates to `MoveGenerator.getLegalMovesWithSpecialMovesConsidered(...)`.
 - `getPlayableMoves(Set<Location> moves, Location from)` — delegates to `MoveGenerator.getPlayableMoves(...)`.
-- `movePiece(Location from, Location to)` — executes an approved move; removes the bypassed pawn for en passant, moves the rook during castling, records the move in `GameHistory`, latches the King of the Hill result when the moved king lands on a center square, and marks a turn as pending. It does not switch turns.
+- `movePiece(Location from, Location to)` — executes an approved move, rejects king capture, handles en passant and castling, updates `GameHistory`, latches a King of the Hill win on a legal center arrival, and marks a turn as pending without switching turns.
 - `switchTurn()` — changes the player to move and records the resulting position only when a move was pending. A promotion is completed before the controller switches turns.
 - `isPromotionRequired(Location location)` / `promotePawn(Location location, PieceType promotionType)` — detect and complete promotion without separately switching turns.
 - `isInCheck(PieceColor color)` / `isCheckmate(PieceColor color)` / `isStalemate(PieceColor color)` / `isDeadPosition()` — one-line delegates to `MoveGenerator` or `GameStatus`.

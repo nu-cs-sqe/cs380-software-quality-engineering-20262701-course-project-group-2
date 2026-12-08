@@ -46,7 +46,7 @@
 
 ## Removed stale API plans
 
-`getPieceAt(...)`, `getValidMovesByPiece(...)`, and `findKing(...)` are not current `Board` methods. They are not active BVA targets. Any future need for them must be reconsidered during the feature that requires them; see [`../../design/future_design_scope.md`](../../design/future_design_scope.md).
+`getPieceAt(...)` and `getValidMovesByPiece(...)` are not current `Board` methods. `findKing(Piece[][], PieceColor)` is a package-private static helper used by `MoveGenerator`; it is exercised through the check and checkmate cases in `Game.md`.
 
 ---
 
