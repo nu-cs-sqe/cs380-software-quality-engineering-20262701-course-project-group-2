@@ -50,7 +50,6 @@ The following mutants were reviewed and determined to be equivalent:
 - `Knight#getValidMoves`: Changing row addition to subtraction produces the same set for the same reason.
 - `Pawn#getValidMoves`: Replacing the newly created empty set with another empty set does not change the specified collection contents.
 - `Game#getLegalMoves`: Changing `isCastleCandidate` to `true` has no effect because `canCastle` still validates and rejects the additional squares; `isCastleCandidate` is only an optimization that avoids unnecessary checks.
-- `Game#positionKey`: Checking `{target.getColumn() - 1, target.getColumn() + 1}` in the opposite order yields the same result.
 - `Pawn#getCaptureMoves`:  `from.getColumn() + columnOffset` is equivalent to `from.getColumn() - columnOffset` b/c `columnOffset` takes both `-1` and `1`, this only reverses the order in which the two adjacent columns are checked
 - `MoveGenerator#canCaptureEnPassant`:  `target.getColumn() + offset` is equivalent to `target.getColumn() - offset` for the same rason as above.
 
