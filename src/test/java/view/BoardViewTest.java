@@ -34,7 +34,6 @@ public class BoardViewTest {
 
         BufferedImage classicImage = render(classic);
         BufferedImage hillImage = render(hill);
-        int tileSize = getTileSize(hill);
 
         for (int row = 3; row <= 4; row++) {
             for (int column = 3; column <= 4; column++) {
