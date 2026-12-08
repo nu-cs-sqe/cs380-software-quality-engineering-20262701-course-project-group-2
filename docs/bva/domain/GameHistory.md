@@ -1,6 +1,6 @@
 # BVA Analysis: `GameHistory`
 
-The existing en passant methods are `recordMove(Piece piece, Location from, Location to)` and `getEnPassantTarget(PieceColor capturingColor)`. The former tracks the latest two-square pawn advance; `Game` validates the capture. The additional fivefold-repetition behavior below is planned, not yet implemented.
+The existing en passant methods are `recordMove(Piece piece, Location from, Location to)` and `getEnPassantTarget(PieceColor capturingColor)`. The former tracks the latest two-square pawn advance; `Game` validates the capture. Fivefold repetition and the 75-move rule are implemented below.
 
 ## Method under test: `recordMove(...)` / `getEnPassantTarget(PieceColor)`
 
@@ -41,7 +41,7 @@ The existing en passant methods are `recordMove(Piece piece, Location from, Loca
 | GH21<br><sub>DisallowCastling_QueenSideRookMoves_ClearsQueenSideOnly</sub>       | `disallowCastling(...)`, `canCastle(...)` | WHITE ROOK a1 `(0,7)` moves to a5 `(0,3)`.                                    | `false` for a1; `true` for h1, a8, h8.                                                   | :white_check_mark: |
 | GH22<br><sub>DisallowCastling_RookMovesFromNonHomeSquare_NoChange</sub>          | `disallowCastling(...)`, `canCastle(...)` | WHITE ROOK `(7,5)` moves to `(7,4)`.                                          | All four rights unchanged; a non-home source square is not in the set to begin with.     | :white_check_mark: |
 | GH23<br><sub>DisallowCastling_OtherPieceMoves_NoChange</sub>                     | `disallowCastling(...)`, `canCastle(...)` | WHITE KNIGHT g1 `(6,7)` moves to f3 `(5,5)`.                                  | All four rights unchanged.                                                               | :white_check_mark: |
-| GH24<br><sub>DisallowCastling_MoveOntoRookHomeSquare_ClearsThatRight</sub>       | `disallowCastling(...)`, `canCastle(...)` | BLACK QUEEN `(3,0)` captures the WHITE rook on h1 `(7,0)`.                    | `false` for h1 even though the mover is not a rook; `true` for a1, a8, h8.               | :white_check_mark: |
+| GH24<br><sub>DisallowCastling_MoveOntoRookHomeSquare_ClearsThatRight</sub>       | `disallowCastling(...)`, `canCastle(...)` | BLACK QUEEN `(3,0)` captures the WHITE rook on h1 `(7,7)`.                    | `false` for h1 even though the mover is not a rook; `true` for a1, a8, h8.               | :white_check_mark: |
 | GH25<br><sub>DisallowCastling_RookLeavesOneHomeAndCapturesOther_ClearsBoth</sub> | `disallowCastling(...)`, `canCastle(...)` | WHITE ROOK h1 `(7,7)` captures the BLACK rook on h8 `(7,0)`.                  | `false` for both h1 and h8; `true` for a1 and a8.                                        | :white_check_mark: |
 | GH26<br><sub>DisallowCastling_RepeatedCall_StaysCleared</sub>                    | `disallowCastling(...)`, `canCastle(...)` | WHITE KING `(4,7)` moves to `(4,6)`, and the same move is recorded again.     | No exception; `false` for a1 and h1; `true` for a8 and h8.                               | :white_check_mark: |
 ---

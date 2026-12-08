@@ -8,6 +8,7 @@ import domain.piece.PieceType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class BoardTest {
@@ -110,6 +111,29 @@ public class BoardTest {
             assertPiece(snapshot[6][column], PieceType.PAWN, PieceColor.WHITE);
             assertPiece(snapshot[7][column], majorPieces[column], PieceColor.WHITE);
         }
+    }
+
+    // B5
+    @Test
+    public void GetSnapshot_ModifyReturnedArray_InternalBoardUnchanged() {
+        Board board = new Board();
+        Piece[][] first = board.getSnapshot();
+        first[6][4] = null;
+
+        assertPiece(board.getSnapshot()[6][4], PieceType.PAWN, PieceColor.WHITE);
+    }
+
+    // B6
+    @Test
+    public void GetSnapshot_TwoSnapshots_ReturnDistinctPieceObjects() {
+        Board board = new Board();
+        Piece[][] first = board.getSnapshot();
+        Piece[][] second = board.getSnapshot();
+
+        assertNotSame(first, second);
+        assertNotSame(first[6][4], second[6][4]);
+        assertPiece(first[6][4], PieceType.PAWN, PieceColor.WHITE);
+        assertPiece(second[6][4], PieceType.PAWN, PieceColor.WHITE);
     }
 
     // M37

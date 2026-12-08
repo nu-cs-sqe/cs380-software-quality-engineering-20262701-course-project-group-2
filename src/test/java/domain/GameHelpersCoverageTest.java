@@ -34,7 +34,7 @@ public class GameHelpersCoverageTest {
         assertTrue(GameStatus.onlySameSquareColorBishops(snapshot));
     }
 
-    // DP11
+    // DP13
     @Test
     public void OnlySameSquareColorBishops_OppositeColorsAtTopEdge_ReturnFalse() {
         Piece[][] snapshot = new Piece[BOARD_SIZE][BOARD_SIZE];

@@ -29,7 +29,8 @@ final class MoveGenerator {
     }
 
     Set<Location> getLegalMovesWithSpecialMovesConsidered(Piece[][] snapshot, Location from) {
-        Set<Location> moves = legalMoves(snapshot, from);
+        Set<Location> moves = new HashSet<>(legalMoves(snapshot, from));
+        moves.removeIf(destination -> capturesKing(snapshot, destination));
         Piece piece = Board.pieceAt(snapshot, from);
         if (isCastleCandidate(snapshot, from)) {
             Set<Location> withCastle = new HashSet<>(moves);
@@ -49,7 +50,7 @@ final class MoveGenerator {
                 return Collections.unmodifiableSet(withEnPassant);
             }
         }
-        return moves;
+        return Collections.unmodifiableSet(moves);
     }
 
     Set<Location> getPlayableMoves(Piece[][] snapshot, Set<Location> moves, Location from) {
@@ -57,7 +58,8 @@ final class MoveGenerator {
         Set<Location> playableMoves = new HashSet<>();
 
         for (Location candidate : moves) {
-            if (!isInCheck(simulateMove(snapshot, from, candidate), piece.getColor())) {
+            if (!capturesKing(snapshot, candidate)
+                    && !isInCheck(simulateMove(snapshot, from, candidate), piece.getColor())) {
                 playableMoves.add(candidate);
             }
         }
@@ -172,6 +174,11 @@ final class MoveGenerator {
         }
 
         return Collections.unmodifiableSet(legalMoves);
+    }
+
+    private static boolean capturesKing(Piece[][] snapshot, Location destination) {
+        Piece target = Board.pieceAt(snapshot, destination);
+        return target != null && target.getType() == KING;
     }
 
     private static boolean isCastleCandidate(Piece[][] snapshot, Location from) {

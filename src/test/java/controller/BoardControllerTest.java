@@ -2,6 +2,7 @@ package controller;
 
 import domain.Board;
 import domain.Game;
+import domain.GameResult;
 import domain.Location;
 import domain.piece.Pawn;
 import domain.piece.Piece;
@@ -31,6 +32,7 @@ public class BoardControllerTest {
     @BeforeEach
     public void setUp() {
         mockGame = createMock(Game.class);
+        expect(mockGame.getResult()).andStubReturn(GameResult.IN_PROGRESS);
         controller = new BoardController(mockGame);
     }
 
@@ -115,6 +117,21 @@ public class BoardControllerTest {
         controller.handleSquareClick(WHITE_PAWN);
 
         assertSelection(WHITE_PAWN, WHITE_PAWN_MOVES);
+        verify(mockGame);
+    }
+
+    // C29
+    @Test
+    public void HandleSquareClick_GameFiltersDestinations_UsePlayableMovesForHighlights() {
+        Set<Location> playable = Set.of(new Location(4, 5));
+        expectStartingBoard(PieceColor.WHITE);
+        expect(mockGame.getLegalMoves(WHITE_PAWN)).andReturn(WHITE_PAWN_MOVES);
+        expect(mockGame.getPlayableMoves(WHITE_PAWN_MOVES, WHITE_PAWN)).andReturn(playable);
+        replay(mockGame);
+
+        controller.handleSquareClick(WHITE_PAWN);
+
+        assertSelection(WHITE_PAWN, playable);
         verify(mockGame);
     }
 

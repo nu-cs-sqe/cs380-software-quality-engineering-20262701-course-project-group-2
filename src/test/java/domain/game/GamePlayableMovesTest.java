@@ -7,6 +7,7 @@ import domain.piece.King;
 import domain.piece.Knight;
 import domain.piece.Pawn;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
 import domain.piece.Rook;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import static domain.game.GameHelpers.gameWith;
 import static domain.game.GameHelpers.square;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GamePlayableMovesTest {
@@ -200,6 +202,24 @@ public class GamePlayableMovesTest {
         Set<Location> actual = game.getPlayableMoves(input, new Location(0, 0));
 
         assertEquals(input, actual);
+    }
+
+    // PM8
+    @Test
+    public void GetPlayableMoves_PawnCaptureOpposingKing_ExcludeKingSquare() {
+        Game game = gameWith(
+                square(4, 1, new Pawn(PieceColor.WHITE)),
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(5, 0, new King(PieceColor.BLACK))
+        );
+        Location from = new Location(4, 1);
+        Location forward = new Location(4, 0);
+        Location kingSquare = new Location(5, 0);
+
+        assertFalse(game.getLegalMoves(from).contains(kingSquare));
+        assertEquals(Set.of(forward), game.getPlayableMoves(Set.of(forward, kingSquare), from));
+        assertThrows(IllegalArgumentException.class, () -> game.movePiece(from, kingSquare));
+        assertEquals(PieceType.KING, game.getBoardSnapshot()[0][5].getType());
     }
 
     // PPG33

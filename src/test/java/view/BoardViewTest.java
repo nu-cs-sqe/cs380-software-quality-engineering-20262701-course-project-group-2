@@ -145,6 +145,7 @@ public class BoardViewTest {
         );
 
         assertNull(controller.getSelectedSquare());
+        assertEquals(Set.of(), controller.getHighlightedSquares());
         assertEquals(ordinaryDarkSquareColor, clickedSquareColor);
     }
 
@@ -192,11 +193,14 @@ public class BoardViewTest {
 
         clickSquare(boardView, 4, 6);
 
-        Location selectedBefore = controller.getSelectedSquare();
-        Set<Location> highlightsBefore = controller.getHighlightedSquares();
+        final Location selectedBefore = controller.getSelectedSquare();
+        final Set<Location> highlightsBefore = controller.getHighlightedSquares();
         Piece[][] boardBefore = controller.getBoardSnapshot();
 
         clickSquare(boardView, 8, 6);
+        clickSquare(boardView, 6, 8);
+        clickSquare(boardView, -1, 6);
+        clickSquare(boardView, 6, -1);
 
         assertEquals(selectedBefore, controller.getSelectedSquare());
         assertEquals(highlightsBefore, controller.getHighlightedSquares());
