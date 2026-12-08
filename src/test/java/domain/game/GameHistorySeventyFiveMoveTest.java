@@ -45,6 +45,19 @@ public class GameHistorySeventyFiveMoveTest {
         assertEquals(expected, actual);
     }
 
+    @Test
+    public void IsSeventyFiveMoveDraw_CaptureAfter149QuietHalfMoves_ResetCount() {
+        GameHistory history = new GameHistory();
+        recordQuietHalfMoves(history, 149);
+        history.recordHalfMove(new Knight(PieceColor.WHITE), true);
+        recordQuietHalfMoves(history, 1);
+
+        boolean expected = false;
+        boolean actual = history.isSeventyFiveMoveDraw();
+
+        assertEquals(expected, actual);
+    }
+
     private static void recordQuietHalfMoves(GameHistory history, int count) {
         for (int halfMove = 0; halfMove < count; halfMove++) {
             history.recordHalfMove(new Knight(PieceColor.WHITE), false);
