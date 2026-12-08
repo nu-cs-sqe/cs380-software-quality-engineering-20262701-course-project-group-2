@@ -13,19 +13,17 @@ public class MainView extends JFrame {
     private static final int WINDOW_WIDTH = 800;
     private static final int WINDOW_HEIGHT = 1200;
 
-    private final String player1Name;
-    private final String player2Name;
+    private final PlayerNames players;
     private final BoardController boardController;
     private final Locale locale;
     private GameStatsView gameStatsView;
 
     public MainView(String player1Name, String player2Name, Locale locale) {
-        this(player1Name, player2Name, locale, GameMode.CLASSIC);
+        this(new PlayerNames(player1Name, player2Name), locale, GameMode.CLASSIC);
     }
 
-    public MainView(String player1Name, String player2Name, Locale locale, GameMode mode) {
-        this.player1Name = player1Name;
-        this.player2Name = player2Name;
+    public MainView(PlayerNames players, Locale locale, GameMode mode) {
+        this.players = players;
         this.locale = locale;
 
         Game game = new Game(mode);
@@ -49,8 +47,7 @@ public class MainView extends JFrame {
     }
 
     private void addGameStatsView() {
-        gameStatsView = new GameStatsView(
-                new PlayerNames(player1Name, player2Name), boardController, locale);
+        gameStatsView = new GameStatsView(players, boardController, locale);
         add(gameStatsView, BorderLayout.PAGE_START);
     }
 
@@ -65,7 +62,7 @@ public class MainView extends JFrame {
     }
 
     private void showGameOverDialog(GameResult result) {
-        new GameOverDialog(locale, new PlayerNames(player1Name, player2Name), result).showDialog(
+        new GameOverDialog(locale, players, result).showDialog(
                 this, this::returnToWelcome, this::dispose);
     }
 
