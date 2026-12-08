@@ -4,7 +4,9 @@ import domain.Game;
 import domain.Location;
 import domain.piece.King;
 import domain.piece.Knight;
+import domain.piece.Piece;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
 import domain.piece.Rook;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +16,8 @@ import static domain.game.GameHelpers.square;
 import static domain.game.GameHelpers.standardGameWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GameCastleTests {
@@ -324,6 +328,22 @@ public class GameCastleTests {
 
         assertFalse(game.isCastleMove(
                 game.getBoardSnapshot(), new Location(4, 7), new Location(6, 7)));
+    }
+
+    @Test
+    public void QueensideCastle_RookLandsOnD1() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(0, 7, new Rook(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK))
+        );
+
+        game.movePiece(new Location(4, 7), new Location(2, 7));
+
+        Piece rook = game.getBoardSnapshot()[7][3];
+        assertNotNull(rook);
+        assertEquals(PieceType.ROOK, rook.getType());
+        assertNull(game.getBoardSnapshot()[7][5]);
     }
 
 }

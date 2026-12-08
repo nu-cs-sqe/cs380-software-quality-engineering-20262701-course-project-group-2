@@ -47,6 +47,7 @@
 | M82<br><sub>getLegalMoves_Pawn_RightEdge_NoOffBoardDiagonal</sub>     | `getLegalMoves(Location from)` | WHITE pawn `(7,4)`; BLACK piece `(6,3)`                                    | `{(7,3), (6,3)}`; no column `8`                  | :white_check_mark: |
 | M83<br><sub>getLegalMoves_WhitePawn_LastRank_ReturnEmpty</sub>        | `getLegalMoves(Location from)` | WHITE pawn `(4,0)`                                                         | `{}`                                             | :white_check_mark: |
 | M84<br><sub>getLegalMoves_BlackPawn_LastRank_ReturnEmpty</sub>        | `getLegalMoves(Location from)` | BLACK pawn `(4,7)`                                                         | `{}`                                             | :white_check_mark: |
+| M85<br><sub>getLegalMoves_Pawn_ColumnZeroCapture</sub>                | `getLegalMoves(Location from)` | WHITE pawn `(1,4)`; BLACK piece `(0,3)`; forward square empty              | `{(1,3), (0,3)}`; column `0` capture kept        | :white_check_mark: |
 
 ### Knight cases
 
@@ -192,6 +193,10 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 | CAS17<br><sub>IsCastleMove_BlackQueensideBFileOccupied_ReturnFalse</sub>         | `isCastleMove(...)`                                     | BLACK king `(4,0)`, BLACK rook `(0,0)`, BLACK KNIGHT `(1,0)`; `(2,0)` and `(3,0)` empty; `to = (2,0)`.                      | `false`; b8 must be empty for BLACK as well.                                                      | :white_check_mark: |
 | CAS18<br><sub>IsCastleMove_OneSquareQueensideWithRook_ReturnFalse</sub> | `isCastleMove(...)` | WHITE king e1 with white rooks on a1 and h1; destination d1 (one square). | `false`; a normal king move must not be treated as castling. | :white_check_mark: |
 | CAS19<br><sub>IsCastleMove_DestinationOnDifferentRank_ReturnFalse</sub> | `isCastleMove(...)` | WHITE king e1, WHITE rook h2; destination g2 instead of g1. | `false`; castling is confined to the king's home rank. | :white_check_mark: |
+| CAS20<br><sub>IsCastleMove_KingOnWrongRank_ReturnFalse</sub> | `isCastleMove(...)` | WHITE king `(4,6)`, WHITE rook `(7,7)`, BLACK king `(0,0)`; `to = (6,7)` on the home rank but the king is a rank above. | `false`; the king must stand on its own home row. | :white_check_mark: |
+| CAS21<br><sub>IsCastleMove_KnightOnCorner_ReturnFalse</sub> | `isCastleMove(...)` | WHITE king `(4,7)`, WHITE KNIGHT `(7,7)`, BLACK king `(0,0)`; `to = (6,7)`. | `false`; the corner piece must be a rook, not any friendly piece. | :white_check_mark: |
+| CAS22<br><sub>IsCastleMove_RookMovedAndReturned_RightRevoked</sub> | `recordMove(...)`, `isCastleMove(...)` | Standard board with `(5,7)` and `(6,7)` cleared; move WHITE rook h1 `(7,7)` to g1 `(6,7)` and back to h1; then `to = (6,7)`. | `false`; the rook right is gone although the board looks reset. | :white_check_mark: |
+| CAS23<br><sub>QueensideCastle_RookLandsOnD1</sub> | `movePiece(...)`, `getBoardSnapshot()` | WHITE king e1 `(4,7)`, WHITE rook a1 `(0,7)`, BLACK king e8 `(4,0)`; execute `movePiece((4,7), (2,7))`. | WHITE rook stands on d1 `(3,7)` and f1 `(5,7)` is empty; the rook follows the king's side, not the opposite side. | :white_check_mark: |
 
 ---
 
@@ -340,6 +345,7 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 | GEP23<br><sub>EnPassantCompletesOnce_TurnAndHistoryConsistent</sub> | `movePiece`, `getBoardSnapshot`, `getCurrentTurn`, `switchTurn`      | WHITE en passant e5 to d6 is eligible; execute the move using `Game.movePiece`, then invoke `switchTurn` once as the current controller does.                                       | Exactly one move/capture occurs; before switch the turn remains WHITE and afterward becomes BLACK; BLACK pawn d5 is removed once, and the previous en passant target is not retained. | :white_check_mark: |
 | GEP24<br><sub>BlackEnPassantExposesOwnKingToRook_NotPlayable</sub>  | `getLegalMoves`, `getPlayableMoves`                                  | BLACK king h4 (7,4), BLACK pawn g4 (6,4); WHITE rook a4 (0,4), last move WHITE PAWN f2 to f4 (5,4); WHITE king safe elsewhere, rank 4 otherwise empty.                              | f3 is an en passant candidate from g4 but excluded from playable moves: moving g4 and removing f4 exposes the BLACK king to the rook on a4.                                           | :white_check_mark: |
 | GEP25<br><sub>BlackEnPassantRemovesCheckingPawn_Playable</sub>      | `isInCheck`, `getLegalMoves`, `getPlayableMoves`, `movePiece`        | BLACK king e5 (4,3), BLACK pawn e4 (4,4), WHITE pawn just advanced d2 to d4 (3,4), WHITE king a1; other squares empty.                                                              | BLACK is initially in check from WHITE pawn d4; e4 to d3 en passant is playable, captures d4, and removes the check.                                                                  | :white_check_mark: |
+| GEP26<br><sub>EnPassantJumpOnHFileWithoutAdjacentPawn_NoCandidate</sub> | `movePiece`, `switchTurn` (via `canCaptureEnPassant`) | BLACK pawn h7 (7,1) jumps to h5 (7,3); no WHITE pawn on g5 (6,3); WHITE to move. | Switching to WHITE computes the repetition key without reading column 8: no en passant capture exists and the BLACK pawn remains on h5. | :white_check_mark: |
 
 ---
 
@@ -382,6 +388,8 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 | DP7 | `isDeadPosition()` | Kings plus three bishops all on the same square color. | `true`, including bishops gained by promotion. | :white_check_mark: |
 | DP8 | `isDeadPosition()` | Kings plus a bishop and knight. | `false`; mate is possible. | :white_check_mark: |
 | DP9 | `isDeadPosition()` | Kings plus two knights. | `false`; mate is possible even if not forced. | :white_check_mark: |
+| DP10 | `onlySameSquareColorBishops(Piece[][])` | Only two kings, no non-king pieces. | `false`; the bishop square color is never set (boundary `-1`). | :white_check_mark: |
+| DP11 | `onlySameSquareColorBishops(Piece[][])` | White bishop `(0,0)` and black bishop `(2,2)`, both on even-parity squares, plus kings. | `true`; the bishop square color is set to `0` (boundary `0`, first even parity value). | :white_check_mark: |
 
 ---
 

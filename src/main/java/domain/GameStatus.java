@@ -11,8 +11,6 @@ import static domain.piece.PieceType.KING;
 import static domain.piece.PieceType.KNIGHT;
 
 final class GameStatus {
-    private static final int BOARD_SIZE = 8;
-
     private final GameHistory history;
     private final GameMode mode;
     private final MoveGenerator moveGenerator;
@@ -85,8 +83,8 @@ final class GameStatus {
     }
 
     private boolean hasPlayableMove(Piece[][] snapshot, PieceColor color) {
-        for (int row = 0; row < BOARD_SIZE; row++) {
-            for (int column = 0; column < BOARD_SIZE; column++) {
+        for (int row = 0; row < snapshot.length; row++) {
+            for (int column = 0; column < snapshot[row].length; column++) {
                 Piece piece = snapshot[row][column];
 
                 if (piece == null || piece.getColor() != color) {
@@ -95,12 +93,10 @@ final class GameStatus {
 
                 Location from = new Location(column, row);
 
-                for (Location to : moveGenerator.getLegalMovesWithSpecialMovesConsidered(
-                        snapshot, from)) {
-                    if (!moveGenerator.isInCheck(
-                            moveGenerator.simulateMove(snapshot, from, to), color)) {
-                        return true;
-                    }
+                if (!moveGenerator.getPlayableMoves(snapshot,
+                        moveGenerator.getLegalMovesWithSpecialMovesConsidered(snapshot, from),
+                        from).isEmpty()) {
+                    return true;
                 }
             }
         }

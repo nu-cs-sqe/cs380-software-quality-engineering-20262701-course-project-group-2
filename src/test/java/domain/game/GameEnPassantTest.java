@@ -475,4 +475,21 @@ public class GameEnPassantTest {
         assertFalse(game.getLegalMoves(new Location(4, 3)).contains(new Location(2, 2)));
     }
 
+    // GEP26
+    @Test
+    public void EnPassant_JumpOnHFileWithoutAdjacentPawn_NoCandidate() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK)),
+                square(7, 1, new Pawn(PieceColor.BLACK))
+        );
+        game.switchTurn();
+        game.movePiece(new Location(7, 1), new Location(7, 3));
+        game.switchTurn();
+
+        Piece[][] board = game.getBoardSnapshot();
+        assertEquals(PieceColor.WHITE, game.getCurrentTurn());
+        assertEquals(PieceType.PAWN, board[3][7].getType());
+    }
+
 }

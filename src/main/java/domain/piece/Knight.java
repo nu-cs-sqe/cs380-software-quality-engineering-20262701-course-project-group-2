@@ -25,6 +25,11 @@ public class Knight extends Piece {
         return new Knight(getColor());
     }
 
+    @Override
+    public boolean jumpsOverPieces() {
+        return true;
+    }
+
     public Set<Location> getValidMoves(Location from) {
         Set<Location> moves = new HashSet<>();
         for (int[] offset : JUMP_OFFSETS) {

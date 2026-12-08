@@ -12,6 +12,7 @@ This document describes the classes and responsibilities implemented in the curr
 - `equals(Object)` / `hashCode()` — define coordinate-based identity for move sets and selections.
 
 ## `domain.Board`
+manages the `Piece[][]` array (moves, removes, and replaces pieces) and has helpers for assisitng with Game calculation
 
 - `Board()` — creates the standard starting position.
 - `Board(Board other)` — creates an independent copy of another board.
@@ -19,28 +20,51 @@ This document describes the classes and responsibilities implemented in the curr
 - `movePiece(Location from, Location to)` — relocates a piece, replacing a destination occupant for ordinary captures; move legality is decided elsewhere.
 - `removePiece(Location location)` — clears a square (used for an en passant capture).
 - `replacePiece(Location location, Piece replacement)` — replaces a piece (used for promotion).
+- `afterMove(Piece[][] snapshot, Location from, Location to)` — package-private; returns a copy of the snapshot with the move applied, leaving the input untouched.
+- `findKing(Piece[][] boardState, PieceColor color)` — package-private; returns the king's square or throws when that color has no king.
+- `pieceAt(Piece[][] boardState, Location location)` — package-private; returns the occupant of a square, or `null`.
+- `isBlockedByFriendly(Piece[][] boardState, Piece piece, Location destination)` — package-private; true when the destination holds a piece of the same color.
+- `isPathClear(Piece[][] boardState, Location from, Location to)` — package-private; true when no piece lies strictly between the two squares.
 
-Board owns the mutable `Piece[][]` but does not enforce turns or chess rules.
+
+## `domain.MoveGenerator`
+Generates the actual playable set of moves for the piece including castling rights and the en passant target 
+
+- `getLegalMovesWithSpecialMovesConsidered(Piece[][] snapshot, Location from)` — geometric moves, ordinary captures, and the en passant and castling candidates that are currently available.
+- `getPlayableMoves(Piece[][] snapshot, Set<Location> moves, Location from)` — filters out candidates that would leave the moving side's king in check.
+- `isInCheck(Piece[][] snapshot, PieceColor color)` — true when any opposing piece can reach that color's king.
+- `isCastleMove(Piece[][] snapshot, Location from, Location to)` — validates a castling destination against the king's home square, the remaining right, the own rook, the clear path, and king safety before, during and after the move.
+- `castleRookLocation(Location kingDestination)` — maps a castling destination column to its corner rook square.
+- `castleRookDestination(Location corner)` — returns the square the corner rook moves to.
+- `isEnPassantMove(Piece[][] snapshot, Location from, Location to)` / `canCaptureEnPassant(Piece[][] snapshot, Location target, PieceColor turn)` — validate an en passant capture and decide whether a recorded target is still legally available for repetition counting.
+- `simulateMove(Piece[][] snapshot, Location from, Location to)` — returns the snapshot after the move, removing the bypassed pawn in en passant simulations; used for king-safety filtering.
+
+## `domain.GameStatus`
+checks status of the game, helper for game calcs
+
+- `isCheckmate(Piece[][] snapshot, PieceColor color)` / `isStalemate(Piece[][] snapshot, PieceColor color)` — checkmate and stalemate from check state plus the absence of a playable move.
+- `isDeadPosition(Piece[][] snapshot)` — recognizes bare kings, bare kings plus a single bishop/knight, and bishop-only positions where all bishops occupy the same square color. It does not exhaustively detect every geometrically locked dead position.
+- `getResult(Piece[][] snapshot, PieceColor color)` — checkmate first, then `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION` (from `GameHistory`), `DRAW_DEAD_POSITION` (only in `CLASSIC` mode), or `IN_PROGRESS`.
+- `onlySameSquareColorBishops(Piece[][] snapshot)` — package-private static, also exercised directly by `GameHelpersCoverageTest`.
+
+private `hasPlayableMove(...)` and `findNonKingPieces(...)` support the checks above
 
 ## `domain.Game`
 
-- `Game()` / `Game(Board board)` — start with WHITE; the supplied board is copied, and the initial position is recorded in `GameHistory` using a private `InitialState` during construction.
-- `getCurrentTurn()` / `getBoardSnapshot()` — expose the player to move and a defensive board snapshot.
-- `getLegalMoves(Location from)` — generates board-aware movement, ordinary captures, en passant and castling candidates; ordinary moves still require king-safety filtering.
-- `getPlayableMoves(Set<Location> moves, Location from)` — excludes moves that would leave the moving side's king in check.
-- `movePiece(Location from, Location to)` — executes an approved move; removes the bypassed pawn for en passant or moves the rook during castling, records the move in `GameHistory`, and marks a turn as pending. It does not switch turns.
+`Game` is the method aggregate/root which the controller talks to. It manages the turn, the pending move, and the King of the Hill winner.
+
+- `Game()` / `Game(Board board)` / `Game(GameMode mode)` / `Game(Board board, GameMode mode)` — start with WHITE; the supplied board is copied and the initial position is recorded in `GameHistory` using a private `InitialState` during construction.
+- `getCurrentTurn()` / `getGameMode()` / `getBoardSnapshot()` — expose the player to move, the selected mode and a defensive board snapshot.
+- `getLegalMoves(Location from)` — delegates to `MoveGenerator.getLegalMovesWithSpecialMovesConsidered(...)`.
+- `getPlayableMoves(Set<Location> moves, Location from)` — delegates to `MoveGenerator.getPlayableMoves(...)`.
+- `movePiece(Location from, Location to)` — executes an approved move; removes the bypassed pawn for en passant, moves the rook during castling, records the move in `GameHistory`, latches the King of the Hill result when the moved king lands on a center square, and marks a turn as pending. It does not switch turns.
 - `switchTurn()` — changes the player to move and records the resulting position only when a move was pending. A promotion is completed before the controller switches turns.
 - `isPromotionRequired(Location location)` / `promotePawn(Location location, PieceType promotionType)` — detect and complete promotion without separately switching turns.
-- `isInCheck(PieceColor color)` / `isCheckmate(PieceColor color)` — detect threats and checkmate.
-- `isStalemate(PieceColor color)` — true if that color is not in check and has no playable move.
-- `isDeadPosition()` — recognizes bare kings, bare kings plus a single bishop/knight, and bishop-only positions where all bishops occupy the same square color. It does not exhaustively detect every geometrically locked dead position.
-- `getResult()` — checks for checkmate first, then returns `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION`, `DRAW_DEAD_POSITION`, or `IN_PROGRESS` as appropriate.
-- `isCastleMove(Piece[][] snapshot, Location from, Location to)` — checks the proper two-square destination on the king's home rank, remaining right, own rook, unobstructed path, and king safety before/during/after castling.
-- `calculateCastleRookLocation(Location kingDestination)` — maps the castling destination column to its corresponding corner rook square.
-- `getLegalMovesWithEnPassant(...)`, `isEnPassantMove(...)` and `isValidEnPassantTarget(...)` — handle en passant move generation and validation.
-- `afterMove(...)` — simulates moves for king safety, removing the captured pawn in en passant simulations.
-- `hasPlayableMove(...)` — supports checkmate and stalemate detection.
-- `positionKey()` / `canCaptureEnPassant(...)` — encode the board, player to move, castling rights, and a *legally available* en passant target for repetition counting. The initial position includes the same castling-rights key.
+- `isInCheck(PieceColor color)` / `isCheckmate(PieceColor color)` / `isStalemate(PieceColor color)` / `isDeadPosition()` — one-line delegates to `MoveGenerator` or `GameStatus`.
+- `isCastleMove(Piece[][] snapshot, Location from, Location to)` / `castleRookLocation(Location kingDestination)` — delegates that keep the snapshot-taking test surface.
+- `getResult()` — returns the latched King of the Hill result when present, otherwise delegates to `GameStatus.getResult(...)`.
+- private `moveCastleRook(Location kingTo)` and `isHillWinningMove(Piece piece, Location from, Location to)` — castling rook placement and the King of the Hill check (king moving to a playable center square in `KING_OF_THE_HILL` mode).
+- private `positionKey()` — combines `GameHelpers.boardPositionKey(...)` with castling rights and a legally available en passant target for repetition counting. The initial position includes the same castling-rights key.
 
 ## `domain.GameHistory`
 
@@ -59,16 +83,19 @@ Board owns the mutable `Piece[][]` but does not enforce turns or chess rules.
 
 ## `domain.GameHelpers`
 
-Package-private utility class with `boardPositionKey(Piece[][] snapshot, PieceColor turn)` to encode piece locations and the player to move, and `findNonKingPieces(Piece[][] snapshot)` plus `onlySameSquareColorBishops(Piece[][] snapshot)` to support dead-position checks.
+Package-private final utility class with `boardPositionKey(Piece[][] snapshot, PieceColor turn)`, which encodes piece locations in row-major order plus the player to move, and `isCenterSquare(Location square)`, which identifies the four central squares used by King of the Hill.
 
 ## `domain.piece.Piece`
 
 - `getType()` / `getColor()` — return immutable piece metadata.
 - `makeCopy()` — abstract same-type/same-color copy.
 - `getValidMoves(Location from)` — abstract geometric move generation.
+- `getCaptureMoves(Location from)` — diagonal capture squares; only `Pawn` returns any, every other piece returns an empty set.
+- `jumpsOverPieces()` — true only for `Knight`, which tells `MoveGenerator` to skip the path check.
+- `mustLandOnEmptySquare()` — true only for `Pawn`, which stops a pawn's forward move from landing on an occupied square.
 - `getDirectionalMoves(...)` / `isInsideBoard(...)` — protected helpers.
 
-`Pawn`, `Knight`, `Bishop`, `Rook`, `Queen`, and `King` implement `makeCopy()` and geometric `getValidMoves(...)`; `Game` enforces occupancy, special-move, and king-safety rules.
+`Pawn`, `Knight`, `Bishop`, `Rook`, `Queen`, and `King` implement `makeCopy()` and geometric `getValidMoves(...)`; `Pawn` also overrides the capture and empty-square rules and `Knight` overrides `jumpsOverPieces()`. `MoveGenerator` enforces occupancy, special-move, and king-safety rules.
 
 ## `controller.BoardController`
 
@@ -76,22 +103,25 @@ Package-private utility class with `boardPositionKey(Piece[][] snapshot, PieceCo
 - `getSelectedSquare()` / `getHighlightedSquares()` — expose selection and playable destinations.
 - `isPromotionPending()` / `promotePawn(PieceType)` — manage promotion and complete the turn after the replacement.
 - `getCheckedKingLocation()` — finds the current player's king when in check, for visual highlighting.
-- `getCurrentTurn()` / `getBoardSnapshot()` / `getResult()` — delegate game state and result queries to `Game`.
+- `getCurrentTurn()` / `getGameMode()` / `getBoardSnapshot()` / `getResult()` — delegate game state and result queries to `Game`.
 
 ## Views
 
-- `WelcomeView` — collects player names, validates input, selects among the supported locales, and launches `MainView`.
-- `MainView` — constructs the game/controller/views, wires promotion, turn updates and game-over callbacks, and returns players to a new `WelcomeView` when New Game is selected.
-- `BoardView` — renders the board, pieces, selections and move indicators, animates a check glow with a Swing timer, handles clicks/promotion, and reports completed game results. It ignores board clicks after the game is over.
-- `GameOverDialog` — displays localized checkmate or draw messages with New Game and Exit Game actions, using the existing UI styling.
+- `PlayerNames` — a small immutable pair carrying the white and black player names, so the views pass one value instead of two loose strings.
+- `BoardViewHandlers` — bundles the three callbacks `BoardView` needs (turn changed, promotion choice, game over), so the view takes one constructor argument instead of three.
+- `WelcomeView` — collects player names, validates input, selects among the supported locales and game modes, and launches `MainView` with the selected `GameMode`.
+- `MainView` — constructs the game/controller/views for the selected locale and mode, groups the promotion, turn-update and game-over callbacks into `BoardViewHandlers`, and returns players to a new `WelcomeView` when New Game is selected.
+- `BoardView` — renders the board, pieces, selections and move indicators, draws the center-square crowns in King of the Hill mode, animates a check glow with a Swing timer, handles clicks/promotion, and reports completed game results. It ignores board clicks after the game is over.
+- `GameOverDialog` — takes the `PlayerNames` pair and displays localized checkmate, King of the Hill or draw messages with New Game and Exit Game actions, using the existing UI styling.
 - `PromotionChooser` — modal, localized queen/rook/bishop/knight selection with images; promotion cannot be dismissed without choosing.
-- `GameStatsView` — displays names and localized turn information; `refreshCurrentPlayer()` updates after a turn switch.
+- `GameStatsView` — displays the `PlayerNames` pair and localized turn information; `refreshCurrentPlayer()` updates after a turn switch.
 
 Localized UI text is provided by the `labels` resource bundles (English, Spanish and French).
 
 ## `domain.GameResult`
 
-Current values: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `WHITE_WINS_KING_OF_THE_HILL`, `BLACK_WINS_KING_OF_THE_HILL`, `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION`, `DRAW_DEAD_POSITION`, `DRAW_SEVENTY_FIVE_MOVES`.
+Current values: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `WHITE_WINS_KING_OF_THE_HILL`, `BLACK_WINS_KING_OF_THE_HILL`, `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION`, `DRAW_DEAD_POSITION`, and `DRAW_SEVENTY_FIVE_MOVES`.
+
 ## `domain.GameMode`
 
-`CLASSIC` and `KING_OF_THE_HILL` are declared, but mode selection and King of the Hill gameplay are not wired into `Game` or the views.
+`CLASSIC` and `KING_OF_THE_HILL` are declared. Mode selection and King of the Hill gameplay are wired into `Game` and the views now. Yay
