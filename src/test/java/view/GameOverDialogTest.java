@@ -125,6 +125,17 @@ public class GameOverDialogTest {
         assertEquals(expected, actual);
     }
 
+    @Test
+    public void GameOverDialog_EnglishSeventyFiveMoveDraw_ShowDrawMessage() {
+        GameOverDialog dialog = new GameOverDialog(
+                Locale.ENGLISH, "Alice", "Bob", GameResult.DRAW_SEVENTY_FIVE_MOVES);
+
+        String expected = "Draw by the 75-move rule.";
+        Object actual = ((JLabel) dialog.getMessage()).getText();
+
+        assertEquals(expected, actual);
+    }
+
 
     @Test
     public void GameOverDialog_FivefoldDraw_EnglishLocalizedMessage() {
