@@ -76,10 +76,13 @@ we didn't lock in this week sorry (thanksgiving got away from us)
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/45
 10. [done] Andres: implemented king of the hill mode
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/46
-11. [done] Annie: fixed mutation coverage
-> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/47
+11. [done] Annie, Andres: fixed mutation coverage
+> PR 1: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/47
+> PR 2: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/49
 12. [done] Ian: added 75-move rule
 > PR: [placeholder link]
+13. [done] Andres: fix mutation badge (added retry attempts)
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/50
 
 # One section per week until the last week of class (the week before the Finals week)
 
