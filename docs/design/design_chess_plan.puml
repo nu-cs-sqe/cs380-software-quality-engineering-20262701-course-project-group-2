@@ -127,18 +127,16 @@ package domain {
         ~ canCaptureEnPassant(snapshot: Piece[][], target: Location, turn: PieceColor): boolean
         ~ simulateMove(snapshot: Piece[][], from: Location, to: Location): Piece[][]
         - {static} legalMoves(snapshot: Piece[][], from: Location): Set<Location>
-        - {static} getPawnCaptures(snapshot: Piece[][], pawn: Piece, from: Location): Set<Location>
         - {static} isCastleCandidate(snapshot: Piece[][], from: Location): boolean
         - isValidEnPassantTarget(snapshot: Piece[][], from: Location, to: Location): boolean
         - {static} isCastleDestination(destination: Location, homeRow: int): boolean
         - {static} isRookOfColor(rook: Piece, color: PieceColor): boolean
         - isSafeCastlePath(snapshot: Piece[][], from: Location, to: Location): boolean
-        - {static} isPathAvailableForPiece(boardState: Piece[][], from: Location, destination: Location): boolean
+        - {static} isPathAvailable(boardState: Piece[][], from: Location, destination: Location): boolean
         - {static} side(corner: Location): int
     }
 
     class GameStatus <<final>> {
-        - {static} BOARD_SIZE: int
         - history: GameHistory
         - mode: GameMode
         - moveGenerator: MoveGenerator
@@ -154,6 +152,12 @@ package domain {
     }
 
     class GameHistory {
+        - {static} WHITE_PAWN_START_ROW: int
+        - {static} BLACK_PAWN_START_ROW: int
+        - {static} WHITE_DOUBLE_ADVANCE: int
+        - {static} BLACK_DOUBLE_ADVANCE: int
+        - {static} FIVEFOLD_THRESHOLD: int
+        - {static} LAST_BOARD_INDEX: int
         - rookLocationsWhereCastlingAllowed: Set<Location>
         - enPassantTarget: Location
         - eligibleCapturer: PieceColor
@@ -218,6 +222,9 @@ package domain {
             + getColor(): PieceColor
             + {abstract} makeCopy(): Piece
             + {abstract} getValidMoves(from: Location): Set<Location>
+            + getCaptureMoves(from: Location): Set<Location>
+            + jumpsOverPieces(): boolean
+            + mustLandOnEmptySquare(): boolean
             # getDirectionalMoves(from: Location, directions: int[][]): Set<Location>
             # isInsideBoard(column: int, row: int): boolean
             + toString(): String
@@ -231,6 +238,8 @@ package domain {
             + Pawn(color: PieceColor)
             + makeCopy(): Piece
             + getValidMoves(from: Location): Set<Location>
+            + getCaptureMoves(from: Location): Set<Location>
+            + mustLandOnEmptySquare(): boolean
         }
 
         class Knight {
@@ -238,6 +247,7 @@ package domain {
             + Knight(color: PieceColor)
             + makeCopy(): Piece
             + getValidMoves(from: Location): Set<Location>
+            + jumpsOverPieces(): boolean
         }
 
         class Bishop {
@@ -285,6 +295,24 @@ package domain {
 }
 
 package view {
+    class PlayerNames <<final>> {
+        - white: String
+        - black: String
+        ~ PlayerNames(white: String, black: String)
+        ~ white(): String
+        ~ black(): String
+    }
+
+    class BoardViewHandlers <<final>> {
+        - turnChangedHandler: Runnable
+        - promotionChooser: Function<PieceColor, PieceType>
+        - gameOverHandler: Consumer<GameResult>
+        ~ BoardViewHandlers(turnChangedHandler: Runnable, promotionChooser: Function<PieceColor, PieceType>, gameOverHandler: Consumer<GameResult>)
+        ~ turnChangedHandler(): Runnable
+        ~ promotionChooser(): Function<PieceColor, PieceType>
+        ~ gameOverHandler(): Consumer<GameResult>
+    }
+
     class WelcomeView {
         - {static} MAX_PLAYER_NAME_LENGTH: int
         - {static} WINDOW_WIDTH: int
@@ -334,13 +362,11 @@ package view {
     class MainView {
         - {static} WINDOW_WIDTH: int
         - {static} WINDOW_HEIGHT: int
-        - player1Name: String
-        - player2Name: String
+        - players: PlayerNames
         - boardController: BoardController
         - locale: Locale
         - gameStatsView: GameStatsView
-        + MainView(player1Name: String, player2Name: String, locale: Locale)
-        + MainView(player1Name: String, player2Name: String, locale: Locale, mode: GameMode)
+        ~ MainView(players: PlayerNames, locale: Locale, mode: GameMode)
         - configureMainView(): void
         - addGameStatsView(): void
         - addBoardView(): void
@@ -357,6 +383,20 @@ package view {
         - {static} MOVE_INDICATOR_COLOR: Color
         - {static} MOVE_INDICATOR_DIAMETER: int
         - {static} MOVE_INDICATOR_OFFSET: int
+        - {static} CHECK_GLOW_COLOR: Color
+        - {static} CHECK_GLOW_TRANSPARENT_COLOR: Color
+        - {static} CHECK_PULSE_DELAY: int
+        - {static} MIN_CHECK_ALPHA: float
+        - {static} MAX_CHECK_ALPHA: float
+        - {static} CHECK_ALPHA_STEP: float
+        - {static} CHECK_GLOW_FADE_START: float
+        - {static} CHECK_GLOW_RADIUS_SCALE: float
+        - {static} CENTER_MIN: int
+        - {static} CENTER_MAX: int
+        - {static} CROWN_OPACITY: float
+        - {static} CROWN_COLOR: Color
+        - {static} CROWN_X: int[]
+        - {static} CROWN_Y: int[]
         - whitePieceImages: Map<PieceType, Image>
         - blackPieceImages: Map<PieceType, Image>
         - boardController: BoardController
@@ -370,7 +410,7 @@ package view {
         + BoardView(boardController: BoardController)
         ~ BoardView(boardController: BoardController, turnChangedHandler: Runnable)
         ~ BoardView(boardController: BoardController, turnChangedHandler: Runnable, promotionChooser: Function<PieceColor, PieceType>)
-        ~ BoardView(boardController: BoardController, turnChangedHandler: Runnable, promotionChooser: Function<PieceColor, PieceType>, gameOverHandler: Consumer<GameResult>)
+        ~ BoardView(boardController: BoardController, handlers: BoardViewHandlers)
         + addNotify(): void
         + removeNotify(): void
         # paintComponent(graphics: Graphics): void
@@ -388,12 +428,19 @@ package view {
     }
 
     class GameOverDialog <<final>> {
+        - {static} BACKGROUND_COLOR: Color
+        - {static} MESSAGE_FONT_SIZE: int
+        - {static} BUTTON_FONT_SIZE: int
+        - {static} MESSAGE_PADDING: int
+        - {static} FONT_NAME: String
+        - {static} NEW_GAME_OPTION: String
+        - {static} EXIT_GAME_OPTION: String
         - locale: Locale
-        ~ GameOverDialog(locale: Locale, whitePlayerName: String, blackPlayerName: String, result: GameResult)
+        ~ GameOverDialog(locale: Locale, players: PlayerNames, result: GameResult)
         ~ showDialog(parent: Component, onNewGame: Runnable, onExit: Runnable): void
-        - createButton(label: String, option: String): JButton
         - {static} matchBackground(component: Component): void
-        - {static} messageFor(labels: ResourceBundle, whitePlayerName: String, blackPlayerName: String, result: GameResult): String
+        - createButton(label: String, option: String): JButton
+        - messageFor(players: PlayerNames, result: GameResult): String
     }
 
     class PromotionChooser <<final>> {
@@ -402,8 +449,8 @@ package view {
         ~ PromotionChooser(locale: Locale)
         ~ PromotionChooser(locale: Locale, color: PieceColor)
         ~ showDialog(parent: Component): PieceType
-        - createOptionButton(labels: ResourceBundle, key: String, type: PieceType, color: PieceColor): JButton
-        - loadPieceIcon(type: PieceType, color: PieceColor): ImageIcon
+        - createOptionButton(labels: ResourceBundle, key: String, type: PieceType): JButton
+        - loadPieceIcon(type: PieceType): ImageIcon
     }
 
     class "BoardView.BoardMouseListener" as BoardMouseListener <<private, final>> {
@@ -416,12 +463,11 @@ package view {
         - {static} HEADER_FONT_SIZE: int
         - {static} PLAYER_FONT_SIZE: int
         - {static} TURN_FONT_SIZE: int
-        - player1Name: String
-        - player2Name: String
+        - players: PlayerNames
         - boardController: BoardController
         - locale: Locale
         - currentPlayerLabel: JLabel
-        + GameStatsView(player1Name: String, player2Name: String, boardController: BoardController, locale: Locale)
+        ~ GameStatsView(players: PlayerNames, boardController: BoardController, locale: Locale)
         - createPlayerInfoPanel(): JPanel
         - createCurrentTurnPanel(): JPanel
         ~ refreshCurrentPlayer(): void
@@ -483,18 +529,25 @@ BoardController --> Game
 BoardController ..> GameResult
 BoardController --> "0..*" Location
 BoardView --> BoardController
+BoardView ..> BoardViewHandlers : callbacks
 BoardView *-- BoardMouseListener
 BoardView ..> Piece
 BoardView --> GameMode
 BoardView ..> GameResult : completion callback
 GameOverDialog ..> GameResult : localized result
+GameOverDialog ..> PlayerNames : player names
 GameStatsView --> BoardController
+GameStatsView ..> PlayerNames
 MainView *-- BoardController
 MainView ..> Game
 MainView *-- BoardView
 MainView *-- GameStatsView
 MainView ..> GameOverDialog : shows result
 MainView ..> WelcomeView : New Game
+MainView ..> BoardViewHandlers : wires callbacks
+MainView ..> PromotionChooser : promotion dialog
+MainView ..> PlayerNames
+WelcomeView ..> PlayerNames
 WelcomeView ..> MainView
 Main ..> WelcomeView
 
