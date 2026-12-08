@@ -88,9 +88,12 @@ Package-private final utility class with `boardPositionKey(Piece[][] snapshot, P
 - `getType()` / `getColor()` — return immutable piece metadata.
 - `makeCopy()` — abstract same-type/same-color copy.
 - `getValidMoves(Location from)` — abstract geometric move generation.
+- `getCaptureMoves(Location from)` — diagonal capture squares; only `Pawn` returns any, every other piece returns an empty set.
+- `jumpsOverPieces()` — true only for `Knight`, which tells `MoveGenerator` to skip the path check.
+- `mustLandOnEmptySquare()` — true only for `Pawn`, which stops a pawn's forward move from landing on an occupied square.
 - `getDirectionalMoves(...)` / `isInsideBoard(...)` — protected helpers.
 
-`Pawn`, `Knight`, `Bishop`, `Rook`, `Queen`, and `King` implement `makeCopy()` and geometric `getValidMoves(...)`; `MoveGenerator` enforces occupancy, special-move, and king-safety rules.
+`Pawn`, `Knight`, `Bishop`, `Rook`, `Queen`, and `King` implement `makeCopy()` and geometric `getValidMoves(...)`; `Pawn` also overrides the capture and empty-square rules and `Knight` overrides `jumpsOverPieces()`. `MoveGenerator` enforces occupancy, special-move, and king-safety rules.
 
 ## `controller.BoardController`
 
@@ -102,12 +105,14 @@ Package-private final utility class with `boardPositionKey(Piece[][] snapshot, P
 
 ## Views
 
+- `PlayerNames` — a small immutable pair carrying the white and black player names, so the views pass one value instead of two loose strings.
+- `BoardViewHandlers` — bundles the three callbacks `BoardView` needs (turn changed, promotion choice, game over), so the view takes one constructor argument instead of three.
 - `WelcomeView` — collects player names, validates input, selects among the supported locales and game modes, and launches `MainView` with the selected `GameMode`.
-- `MainView` — constructs the game/controller/views for the selected locale and mode, wires promotion, turn updates and game-over callbacks, and returns players to a new `WelcomeView` when New Game is selected.
+- `MainView` — constructs the game/controller/views for the selected locale and mode, groups the promotion, turn-update and game-over callbacks into `BoardViewHandlers`, and returns players to a new `WelcomeView` when New Game is selected.
 - `BoardView` — renders the board, pieces, selections and move indicators, draws the center-square crowns in King of the Hill mode, animates a check glow with a Swing timer, handles clicks/promotion, and reports completed game results. It ignores board clicks after the game is over.
-- `GameOverDialog` — displays localized checkmate, King of the Hill or draw messages with New Game and Exit Game actions, using the existing UI styling.
+- `GameOverDialog` — takes the `PlayerNames` pair and displays localized checkmate, King of the Hill or draw messages with New Game and Exit Game actions, using the existing UI styling.
 - `PromotionChooser` — modal, localized queen/rook/bishop/knight selection with images; promotion cannot be dismissed without choosing.
-- `GameStatsView` — displays names and localized turn information; `refreshCurrentPlayer()` updates after a turn switch.
+- `GameStatsView` — displays the `PlayerNames` pair and localized turn information; `refreshCurrentPlayer()` updates after a turn switch.
 
 Localized UI text is provided by the `labels` resource bundles (English, Spanish and French).
 
