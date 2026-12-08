@@ -15,8 +15,7 @@ public class GameStatsViewTest {
         BoardController controller = new BoardController(game);
 
         GameStatsView view = new GameStatsView(
-                "Alice",
-                "Bob",
+                new PlayerNames("Alice", "Bob"),
                 controller,
                 Locale.ENGLISH
         );
@@ -34,8 +33,7 @@ public class GameStatsViewTest {
         BoardController controller = new BoardController(game);
 
         GameStatsView view = new GameStatsView(
-                "Alice",
-                "Bob",
+                new PlayerNames("Alice", "Bob"),
                 controller,
                 Locale.ENGLISH
         );
@@ -56,8 +54,7 @@ public class GameStatsViewTest {
         BoardController controller = new BoardController(game);
 
         GameStatsView view = new GameStatsView(
-                "Alice",
-                "Bob",
+                new PlayerNames("Alice", "Bob"),
                 controller,
                 Locale.forLanguageTag("es")
         );
@@ -74,8 +71,7 @@ public class GameStatsViewTest {
         BoardController controller = new BoardController(game);
 
         GameStatsView view = new GameStatsView(
-                "Alice",
-                "Bob",
+                new PlayerNames("Alice", "Bob"),
                 controller,
                 Locale.FRENCH
         );

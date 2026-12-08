@@ -14,6 +14,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -65,7 +66,8 @@ public class BoardViewPromotionTest {
     @Test
     public void CompletePromotion_UpdateTurnIndicatorExactlyOnce() {
         BoardController controller = new BoardController(new Game(whitePromotionBoard()));
-        GameStatsView stats = new GameStatsView("Alice", "Bob", controller, Locale.ENGLISH);
+        GameStatsView stats = new GameStatsView(
+                new PlayerNames("Alice", "Bob"), controller, Locale.ENGLISH);
         AtomicInteger refreshes = new AtomicInteger();
         BoardView boardView = new BoardView(controller, () -> {
             refreshes.incrementAndGet();
@@ -168,7 +170,7 @@ public class BoardViewPromotionTest {
         assertNull(controller.getBoardSnapshot()[1][4]);
         assertEquals(PieceType.QUEEN, controller.getBoardSnapshot()[0][4].getType());
         assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][4].getColor());
-        assertRenderedPiece(boardView, 4, 0, "/images/white_queen.png");
+        assertRenderedPiece(boardView, new Location(4, 0), "/images/white_queen.png");
     }
 
     // PPV14
@@ -190,7 +192,7 @@ public class BoardViewPromotionTest {
         assertEquals(PieceType.KNIGHT, controller.getBoardSnapshot()[7][4].getType());
         assertEquals(PieceColor.BLACK, controller.getBoardSnapshot()[7][4].getColor());
         assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
-        assertRenderedPiece(boardView, 4, 7, "/images/black_knight.png");
+        assertRenderedPiece(boardView, new Location(4, 7), "/images/black_knight.png");
     }
 
     // PPV15
@@ -211,7 +213,7 @@ public class BoardViewPromotionTest {
         assertEquals(PieceType.BISHOP, controller.getBoardSnapshot()[0][5].getType());
         assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][5].getColor());
         assertEquals(occupiedBefore - 1, countPieces(controller.getBoardSnapshot()));
-        assertRenderedPiece(boardView, 5, 0, "/images/white_bishop.png");
+        assertRenderedPiece(boardView, new Location(5, 0), "/images/white_bishop.png");
     }
 
     // PPV18
@@ -284,8 +286,10 @@ public class BoardViewPromotionTest {
         return board;
     }
 
-    private void assertRenderedPiece(BoardView boardView, int column, int row,
-                                     String imagePath) throws IOException {
+    private void assertRenderedPiece(BoardView boardView, Location square, String imagePath)
+            throws IOException {
+        int column = square.getColumn();
+        int row = square.getRow();
         int tileSize = boardView.getPreferredSize().width / 8;
         final BufferedImage rendered = render(boardView);
         int referenceRow = row == 0 ? 2 : 3;
@@ -296,14 +300,18 @@ public class BoardViewPromotionTest {
         Graphics2D graphics = expected.createGraphics();
         graphics.setColor(new Color(rendered.getRGB(referenceX, referenceY), true));
         graphics.fillRect(0, 0, tileSize, tileSize);
-        graphics.drawImage(ImageIO.read(getClass().getResource(imagePath)),
-                0, 0, tileSize, tileSize, null);
+        graphics.drawImage(referencePiece(imagePath), 0, 0, tileSize, tileSize, null);
         graphics.dispose();
 
         int[] expectedPixels = expected.getRGB(0, 0, tileSize, tileSize, null, 0, tileSize);
         int[] actualPixels = rendered.getRGB(column * tileSize, row * tileSize,
                 tileSize, tileSize, null, 0, tileSize);
         assertArrayEquals(expectedPixels, actualPixels, imagePath);
+    }
+
+    private BufferedImage referencePiece(String imagePath) throws IOException {
+        Path fixture = Path.of("src", "main", "resources", imagePath.substring(1));
+        return ImageIO.read(fixture.toFile());
     }
 
     private BufferedImage render(BoardView boardView) {

@@ -45,10 +45,15 @@ jobs:
         run: |
           for badge in complexity mutation checkstyle spotbugs; do
             curl -fsSL -G "https://img.shields.io/static/v1" \
+              --retry 5 \
+              --retry-all-errors \
+              --retry-delay 10 \
+              --connect-timeout 15 \
+              --max-time 60 \
               --data-urlencode "label=$(jq -r .label build/badges/$badge.json)" \
               --data-urlencode "message=$(jq -r .message build/badges/$badge.json)" \
               --data-urlencode "color=$(jq -r .color build/badges/$badge.json)" \
-              -o build/badges/$badge.svg
+              -o "build/badges/$badge.svg"
           done
 
       - name: Publish badges

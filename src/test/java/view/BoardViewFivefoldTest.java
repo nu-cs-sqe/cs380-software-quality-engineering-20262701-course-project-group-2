@@ -22,8 +22,8 @@ public class BoardViewFivefoldTest {
         Game game = new Game();
         BoardController controller = new BoardController(game);
         List<GameResult> reported = new ArrayList<>();
-        BoardView view = new BoardView(controller, () -> { },
-                color -> PieceType.QUEEN, reported::add);
+        BoardView view = new BoardView(controller,
+                new BoardViewHandlers(() -> { }, color -> PieceType.QUEEN, reported::add));
         view.setSize(view.getPreferredSize());
 
         for (int i = 0; i < 4; i++) {

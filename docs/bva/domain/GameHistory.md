@@ -75,6 +75,7 @@ Two positions are equivalent only when the same color is to move, the same type/
 | GHR19<br><sub>ReadOnlyQueries_NoExtraOccurrence</sub>              | `recordPosition(...)`, `isFivefoldRepetition()`  | Four appearances of A; request snapshots, legal/playable moves and result repeatedly without completing a move.                           | Count stays four; no automatic draw.                                                                | :white_check_mark: |
 | GHR20<br><sub>UnfinishedMove_NoExtraOccurrence</sub>               | `recordPosition(...)`, `isFivefoldRepetition()`  | Four appearances of A; a pawn reaches the last rank but promotion choice is still pending.                                                | The incomplete position is not recorded as a finished turn.                                         | :white_check_mark: |
 | GHR21<br><sub>NewGame_ResetsCounts</sub>                           | `GameHistory()` / position tracking              | Game A reached five occurrences; start a fresh Game B.                                                                                    | Game B starts with its own initial count of one and no repetition draw.                             | :white_check_mark: |
+| GHR24<br><sub>PositionKey_LeftmostCaptor_EnPassantKept</sub>       | `recordPosition(...)`, `getEnPassantTarget(...)` | WHITE pawn `(0,3)`; BLACK pawn double-pushes `(1,1)` to `(1,3)`; the same board with the BLACK pawn already on `(1,3)`                    | Different positions; the en passant right is legal for the leftmost captor.                         | :white_check_mark: |
 
 ### `getCastlingRightsKey()`
 
@@ -82,3 +83,22 @@ Two positions are equivalent only when the same color is to move, the same type/
 |-----------------------------------------------------------------------|---------------------------------------------|-------------------------------------------------------|-----------------|--------------------|
 | GH27<br><sub>GetCastlingRightsKey_NewHistory_ReturnAllRights</sub>    | `getCastlingRightsKey()`                    | New `GameHistory`, before any king or rook has moved. | `KQkq`          | :white_check_mark: |
 | GH28<br><sub>GetCastlingRightsKey_BothKingsMoved_ReturnNoRights</sub> | `getCastlingRightsKey()`, `recordMove(...)` | Both kings have moved off their original squares.     | `-`             | :white_check_mark: |
+
+---
+
+## Method under test: `recordHalfMove(Piece piece, boolean capture)` / `isSeventyFiveMoveDraw()`
+
+**Purpose / use:** Counts half-moves since the last pawn move or capture, for the automatic draw after 75 moves by each player (150 half-moves).
+
+**Expected behavior:** `recordHalfMove` resets the count to 0 for a pawn move or a capture and adds 1 otherwise; `isSeventyFiveMoveDraw()` returns `true` once the count reaches 150, otherwise `false`.
+
+**Inputs:** the moving piece and whether it captured
+
+**Output:** boolean
+
+| Test Case ID | Method(s) under test                             | State of the System                                                 | Expected Output                                    | Implemented?       |
+|--------------|--------------------------------------------------|---------------------------------------------------------------------|----------------------------------------------------|--------------------|
+| SF1          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | New GameHistory; record 149 quiet half-moves (knight, no capture)   | `false`; one half-move short of the limit          | :white_check_mark:                |
+| SF2          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | New GameHistory; record 150 quiet half-moves                        | `true`; 75 moves each with no pawn move or capture | :white_check_mark:                |
+| SF3          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | 149 quiet half-moves, then a pawn half-move, then 1 quiet half-move | `false`; the pawn move reset the count             | :white_check_mark:                |
+| SF4          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | 149 quiet half-moves, then a knight capture, then 1 quiet half-move | `false`; the capture reset the count               | :white_check_mark:                |
