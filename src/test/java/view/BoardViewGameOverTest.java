@@ -59,8 +59,8 @@ public class BoardViewGameOverTest {
         board.replacePiece(new Location(7, 7), new King(PieceColor.WHITE));
         board.replacePiece(new Location(0, 5), new Rook(PieceColor.WHITE));
         BoardController controller = new BoardController(new Game(board));
-        BoardView boardView = new BoardView(controller, () -> { }, color -> PieceType.QUEEN,
-                reported::add);
+        BoardView boardView = new BoardView(controller,
+                new BoardViewHandlers(() -> { }, color -> PieceType.QUEEN, reported::add));
         boardView.setSize(boardView.getPreferredSize());
         return boardView;
     }

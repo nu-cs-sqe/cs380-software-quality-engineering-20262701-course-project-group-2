@@ -28,24 +28,23 @@ public class BoardViewTest {
         BoardView classic = new BoardView(new BoardController(new Game()));
         BoardView hill = new BoardView(
                 new BoardController(new Game(GameMode.KING_OF_THE_HILL)),
-                () -> { }, color -> PieceType.QUEEN, result -> { });
+                new BoardViewHandlers(() -> { }, color -> PieceType.QUEEN, result -> { }));
         classic.setSize(classic.getPreferredSize());
         hill.setSize(hill.getPreferredSize());
 
         BufferedImage classicImage = render(classic);
         BufferedImage hillImage = render(hill);
-        int tileSize = getTileSize(hill);
 
         for (int row = 3; row <= 4; row++) {
             for (int column = 3; column <= 4; column++) {
                 assertNotEquals(
-                        getSquareCenterPixel(classicImage, column, row, tileSize),
-                        getSquareCenterPixel(hillImage, column, row, tileSize));
+                        getSquareCenterPixel(classicImage, column, row),
+                        getSquareCenterPixel(hillImage, column, row));
             }
         }
         assertEquals(
-                getSquareCenterPixel(classicImage, 5, 4, tileSize),
-                getSquareCenterPixel(hillImage, 5, 4, tileSize));
+                getSquareCenterPixel(classicImage, 5, 4),
+                getSquareCenterPixel(hillImage, 5, 4));
     }
 
     // V1
@@ -56,17 +55,16 @@ public class BoardViewTest {
         boardView.setSize(boardView.getPreferredSize());
 
         BufferedImage beforeSelection = render(boardView);
-        int tileSize = getTileSize(boardView);
 
-        int selectedSquareBefore = getSquareCornerPixel(beforeSelection, 4, 6, tileSize);
-        final int otherPawnSquareBefore = getSquareCornerPixel(beforeSelection, 2, 6, tileSize);
+        int selectedSquareBefore = getSquareCornerPixel(beforeSelection, 4, 6);
+        final int otherPawnSquareBefore = getSquareCornerPixel(beforeSelection, 2, 6);
 
         clickSquare(boardView, 4, 6);
 
         BufferedImage afterSelection = render(boardView);
 
-        int selectedSquareAfter = getSquareCornerPixel(afterSelection, 4, 6, tileSize);
-        int otherPawnSquareAfter = getSquareCornerPixel(afterSelection, 2, 6, tileSize);
+        int selectedSquareAfter = getSquareCornerPixel(afterSelection, 4, 6);
+        int otherPawnSquareAfter = getSquareCornerPixel(afterSelection, 2, 6);
 
         assertEquals(new Location(4, 6), controller.getSelectedSquare());
         assertNotEquals(selectedSquareBefore, selectedSquareAfter);
@@ -111,7 +109,6 @@ public class BoardViewTest {
         boardView.setSize(boardView.getPreferredSize());
 
         final BufferedImage beforeSelection = render(boardView);
-        final int tileSize = getTileSize(boardView);
 
         clickSquare(boardView, 4, 6);
         clickSquare(boardView, 3, 6);
@@ -121,7 +118,7 @@ public class BoardViewTest {
 
         assertEquals(new Location(3, 6), controller.getSelectedSquare());
         assertEquals(expectedHighlights, controller.getHighlightedSquares());
-        assertReselectionRendering(beforeSelection, afterReselection, tileSize);
+        assertReselectionRendering(beforeSelection, afterReselection);
     }
 
     // V4
@@ -158,8 +155,6 @@ public class BoardViewTest {
         BoardView boardView = new BoardView(controller);
         boardView.setSize(boardView.getPreferredSize());
 
-        final int tileSize = getTileSize(boardView);
-
         final BufferedImage beforeMove = render(boardView);
 
         clickSquare(boardView, 4, 6);
@@ -171,13 +166,13 @@ public class BoardViewTest {
         assertEquals(Set.of(), controller.getHighlightedSquares());
 
         assertNotEquals(
-                getSquareCenterPixel(beforeMove, 4, 5, tileSize),
-                getSquareCenterPixel(afterMove, 4, 5, tileSize)
+                getSquareCenterPixel(beforeMove, 4, 5),
+                getSquareCenterPixel(afterMove, 4, 5)
         );
 
         assertNotEquals(
-                getSquareCenterPixel(beforeMove, 4, 6, tileSize),
-                getSquareCenterPixel(afterMove, 4, 6, tileSize)
+                getSquareCenterPixel(beforeMove, 4, 6),
+                getSquareCenterPixel(afterMove, 4, 6)
         );
 
         Piece[][] snapshot = controller.getBoardSnapshot();
@@ -230,8 +225,7 @@ public class BoardViewTest {
         BoardController controller = new BoardController(new Game());
 
         GameStatsView gameStatsView = new GameStatsView(
-                "Alice",
-                "Bob",
+                new PlayerNames("Alice", "Bob"),
                 controller,
                 Locale.ENGLISH
         );
@@ -263,69 +257,64 @@ public class BoardViewTest {
         for (int row = 2; row <= 5; row++) {
             for (int column = 0; column < 8; column++) {
                 Location square = new Location(column, row);
-                assertMoveIndicator(
-                        beforeSelection,
-                        afterSelection,
-                        square,
-                        expectedHighlightedSquares.contains(square)
-                );
+                final int centerBefore = getSquareCenterPixel(beforeSelection, column, row);
+                final int centerAfter = getSquareCenterPixel(afterSelection, column, row);
+                final int cornerBefore = getSquareCornerPixel(beforeSelection, column, row);
+                final int cornerAfter = getSquareCornerPixel(afterSelection, column, row);
+
+                if (expectedHighlightedSquares.contains(square)) {
+                    assertNotEquals(
+                            centerBefore,
+                            centerAfter,
+                            "Expected move indicator at: " + square
+                    );
+                    assertEquals(
+                            cornerBefore,
+                            cornerAfter,
+                            "Move indicator should not fill square: " + square
+                    );
+                } else {
+                    assertEquals(
+                            centerBefore,
+                            centerAfter,
+                            "Unexpected center change at: " + square
+                    );
+                    assertEquals(
+                            cornerBefore,
+                            cornerAfter,
+                            "Unexpected corner change at: " + square
+                    );
+                }
             }
-        }
-    }
-
-    private void assertMoveIndicator(
-            BufferedImage beforeSelection,
-            BufferedImage afterSelection,
-            Location square,
-            boolean expectedHighlight) {
-        int tileSize = beforeSelection.getWidth() / 8;
-        int column = square.getColumn();
-        int row = square.getRow();
-        final int centerBefore = getSquareCenterPixel(beforeSelection, column, row, tileSize);
-        final int centerAfter = getSquareCenterPixel(afterSelection, column, row, tileSize);
-        final int cornerBefore = getSquareCornerPixel(beforeSelection, column, row, tileSize);
-        final int cornerAfter = getSquareCornerPixel(afterSelection, column, row, tileSize);
-
-        if (expectedHighlight) {
-            assertNotEquals(centerBefore, centerAfter, "Expected move indicator at: " + square);
-            assertEquals(
-                    cornerBefore,
-                    cornerAfter,
-                    "Move indicator should not fill square: " + square
-            );
-        } else {
-            assertEquals(centerBefore, centerAfter, "Unexpected center change at: " + square);
-            assertEquals(cornerBefore, cornerAfter, "Unexpected corner change at: " + square);
         }
     }
 
     private void assertReselectionRendering(
             BufferedImage beforeSelection,
-            BufferedImage afterReselection,
-            int tileSize) {
+            BufferedImage afterReselection) {
         assertEquals(
-                getSquareCornerPixel(beforeSelection, 4, 6, tileSize),
-                getSquareCornerPixel(afterReselection, 4, 6, tileSize)
+                getSquareCornerPixel(beforeSelection, 4, 6),
+                getSquareCornerPixel(afterReselection, 4, 6)
         );
         assertNotEquals(
-                getSquareCornerPixel(beforeSelection, 3, 6, tileSize),
-                getSquareCornerPixel(afterReselection, 3, 6, tileSize)
+                getSquareCornerPixel(beforeSelection, 3, 6),
+                getSquareCornerPixel(afterReselection, 3, 6)
         );
         assertEquals(
-                getSquareCenterPixel(beforeSelection, 4, 5, tileSize),
-                getSquareCenterPixel(afterReselection, 4, 5, tileSize)
+                getSquareCenterPixel(beforeSelection, 4, 5),
+                getSquareCenterPixel(afterReselection, 4, 5)
         );
         assertEquals(
-                getSquareCenterPixel(beforeSelection, 4, 4, tileSize),
-                getSquareCenterPixel(afterReselection, 4, 4, tileSize)
+                getSquareCenterPixel(beforeSelection, 4, 4),
+                getSquareCenterPixel(afterReselection, 4, 4)
         );
         assertNotEquals(
-                getSquareCenterPixel(beforeSelection, 3, 5, tileSize),
-                getSquareCenterPixel(afterReselection, 3, 5, tileSize)
+                getSquareCenterPixel(beforeSelection, 3, 5),
+                getSquareCenterPixel(afterReselection, 3, 5)
         );
         assertNotEquals(
-                getSquareCenterPixel(beforeSelection, 3, 4, tileSize),
-                getSquareCenterPixel(afterReselection, 3, 4, tileSize)
+                getSquareCenterPixel(beforeSelection, 3, 4),
+                getSquareCenterPixel(afterReselection, 3, 4)
         );
     }
 
@@ -377,9 +366,9 @@ public class BoardViewTest {
     private int getSquareCornerPixel(
             BufferedImage renderedBoard,
             int column,
-            int row,
-            int tileSize) {
+            int row) {
 
+        int tileSize = renderedBoard.getWidth() / 8;
         int inset = 5;
 
         return renderedBoard.getRGB(
@@ -391,8 +380,9 @@ public class BoardViewTest {
     private int getSquareCenterPixel(
             BufferedImage renderedBoard,
             int column,
-            int row,
-            int tileSize) {
+            int row) {
+
+        int tileSize = renderedBoard.getWidth() / 8;
 
         return renderedBoard.getRGB(
                 squareCenter(column, tileSize),

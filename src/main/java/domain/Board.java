@@ -11,6 +11,7 @@ import domain.piece.Rook;
 
 import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
+import static domain.piece.PieceType.KING;
 
 public class Board {
     private static final int BOARD_SIZE = 8;
@@ -83,5 +84,58 @@ public class Board {
 
     public void replacePiece(Location location, Piece replacement) {
         pieces[location.getRow()][location.getColumn()] = replacement;
+    }
+
+    static Piece[][] afterMove(Piece[][] snapshot, Location from, Location to) {
+        Piece[][] moved = new Piece[BOARD_SIZE][];
+
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            moved[row] = snapshot[row].clone();
+        }
+
+        moved[to.getRow()][to.getColumn()] = moved[from.getRow()][from.getColumn()];
+        moved[from.getRow()][from.getColumn()] = null;
+        return moved;
+    }
+
+    static Location findKing(Piece[][] boardState, PieceColor color) {
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int column = 0; column < BOARD_SIZE; column++) {
+                Piece piece = boardState[row][column];
+
+                if (piece != null && piece.getType() == KING && piece.getColor() == color) {
+                    return new Location(column, row);
+                }
+            }
+        }
+
+        throw new IllegalStateException("No king of " + color + " on the board");
+    }
+
+    static Piece pieceAt(Piece[][] boardState, Location location) {
+        return boardState[location.getRow()][location.getColumn()];
+    }
+
+    static boolean isBlockedByFriendly(Piece[][] boardState, Piece piece, Location destination) {
+        Piece destinationPiece = pieceAt(boardState, destination);
+        return destinationPiece != null && destinationPiece.getColor() == piece.getColor();
+    }
+
+    static boolean isPathClear(Piece[][] boardState, Location from, Location to) {
+        int columnStep = Integer.signum(to.getColumn() - from.getColumn());
+        int rowStep = Integer.signum(to.getRow() - from.getRow());
+
+        int column = from.getColumn() + columnStep;
+        int row = from.getRow() + rowStep;
+
+        while (column != to.getColumn() || row != to.getRow()) {
+            if (pieceAt(boardState, new Location(column, row)) != null) {
+                return false;
+            }
+            column += columnStep;
+            row += rowStep;
+        }
+
+        return true;
     }
 }

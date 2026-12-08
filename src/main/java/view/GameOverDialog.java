@@ -27,11 +27,9 @@ final class GameOverDialog extends JOptionPane {
 
     private final Locale locale;
 
-    GameOverDialog(Locale locale, String whitePlayerName, String blackPlayerName,
-                   GameResult result) {
+    GameOverDialog(Locale locale, PlayerNames players, GameResult result) {
         this.locale = locale;
-        ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
-        JLabel message = new JLabel(messageFor(labels, whitePlayerName, blackPlayerName, result));
+        JLabel message = new JLabel(messageFor(players, result));
         message.setFont(new Font(FONT_NAME, Font.BOLD, MESSAGE_FONT_SIZE));
         message.setForeground(Color.WHITE);
         message.setBackground(BACKGROUND_COLOR);
@@ -41,6 +39,7 @@ final class GameOverDialog extends JOptionPane {
         setMessage(message);
         setMessageType(PLAIN_MESSAGE);
         setBackground(BACKGROUND_COLOR);
+        ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
         setOptions(new Object[] {
                 createButton(labels.getString("newGameButton"), NEW_GAME_OPTION),
                 createButton(labels.getString("exitGameButton"), EXIT_GAME_OPTION)
@@ -85,19 +84,19 @@ final class GameOverDialog extends JOptionPane {
         return button;
     }
 
-    private static String messageFor(ResourceBundle labels, String whitePlayerName,
-                                     String blackPlayerName, GameResult result) {
+    private String messageFor(PlayerNames players, GameResult result) {
+        ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
         switch (result) {
             case WHITE_WINS:
-                return MessageFormat.format(labels.getString("whiteWins"), whitePlayerName);
+                return MessageFormat.format(labels.getString("whiteWins"), players.white());
             case BLACK_WINS:
-                return MessageFormat.format(labels.getString("blackWins"), blackPlayerName);
+                return MessageFormat.format(labels.getString("blackWins"), players.black());
             case WHITE_WINS_KING_OF_THE_HILL:
                 return MessageFormat.format(
-                        labels.getString("whiteWinsKingOfTheHill"), whitePlayerName);
+                        labels.getString("whiteWinsKingOfTheHill"), players.white());
             case BLACK_WINS_KING_OF_THE_HILL:
                 return MessageFormat.format(
-                        labels.getString("blackWinsKingOfTheHill"), blackPlayerName);
+                        labels.getString("blackWinsKingOfTheHill"), players.black());
             case DRAW_STALEMATE:
                 return labels.getString("drawStalemate");
             case DRAW_FIVEFOLD_REPETITION:

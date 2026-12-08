@@ -19,7 +19,19 @@ public class GameHelpersCoverageTest {
         snapshot[BOARD_SIZE - 1][BOARD_SIZE - 1] = new King(PieceColor.WHITE);
         snapshot[0][0] = new King(PieceColor.BLACK);
 
-        assertFalse(GameHelpers.onlySameSquareColorBishops(snapshot));
+        assertFalse(GameStatus.onlySameSquareColorBishops(snapshot));
+    }
+
+    // DP11
+    @Test
+    public void OnlySameSquareColorBishops_SameSquareColorBishops_ReturnTrue() {
+        Piece[][] snapshot = new Piece[BOARD_SIZE][BOARD_SIZE];
+        snapshot[BOARD_SIZE - 1][BOARD_SIZE - 1] = new King(PieceColor.WHITE);
+        snapshot[BOARD_SIZE - 1][0] = new King(PieceColor.BLACK);
+        snapshot[0][0] = new Bishop(PieceColor.WHITE);
+        snapshot[2][2] = new Bishop(PieceColor.BLACK);
+
+        assertTrue(GameStatus.onlySameSquareColorBishops(snapshot));
     }
 
     // DP11
@@ -31,7 +43,7 @@ public class GameHelpersCoverageTest {
         snapshot[0][1] = new Bishop(PieceColor.BLACK);
         snapshot[1][1] = new Bishop(PieceColor.WHITE);
 
-        assertFalse(GameHelpers.onlySameSquareColorBishops(snapshot));
+        assertFalse(GameStatus.onlySameSquareColorBishops(snapshot));
     }
 
     // DP12
@@ -43,6 +55,6 @@ public class GameHelpersCoverageTest {
         snapshot[0][0] = new Bishop(PieceColor.BLACK);
         snapshot[2][2] = new Bishop(PieceColor.WHITE);
 
-        assertTrue(GameHelpers.onlySameSquareColorBishops(snapshot));
+        assertTrue(GameStatus.onlySameSquareColorBishops(snapshot));
     }
 }
