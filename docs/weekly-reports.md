@@ -80,9 +80,11 @@ we didn't lock in this week sorry (thanksgiving got away from us)
 > PR 1: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/47
 > PR 2: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/49
 12. [done] Ian: added 75-move rule
-> PR: [placeholder link]
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/52
 13. [done] Andres: fix mutation badge (added retry attempts)
 > PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/50
+14. [done] Annie: refactoring game class, validating uncle bob's clean code standards on final repo
+> PR: https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-2/pull/51
 
 # One section per week until the last week of class (the week before the Finals week)
 
