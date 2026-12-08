@@ -157,7 +157,7 @@ final class MoveGenerator {
         Set<Location> legalMoves = new HashSet<>();
 
         for (Location candidate : piece.getValidMoves(from)) {
-            boolean pathAvailable = isPathAvailable(snapshot, piece, from, candidate);
+            boolean pathAvailable = isPathAvailable(snapshot, from, candidate);
             if (!Board.isBlockedByFriendly(snapshot, piece, candidate)
                     && pathAvailable) {
                 legalMoves.add(candidate);
@@ -211,7 +211,8 @@ final class MoveGenerator {
     }
 
     private static boolean isPathAvailable(
-            Piece[][] boardState, Piece piece, Location from, Location destination) {
+            Piece[][] boardState, Location from, Location destination) {
+        Piece piece = Board.pieceAt(boardState, from);
         if (piece.jumpsOverPieces()) {
             return true;
         }
