@@ -303,7 +303,7 @@ These cases apply occupancy rules only. King-safety restrictions are checked by 
 | GR4<br><sub>GetResult_BlackStalematedOnBlackTurn_ReturnDrawStalemate</sub> | `getResult()`        | Position ST1 (black king `(0,0)`, white king `(2,1)`, white queen `(1,2)`), BLACK to move                                       | `DRAW_STALEMATE`          | :white_check_mark: |
 | GR5<br><sub>GetResult_OnlyKingsLeft_ReturnDrawDeadPosition</sub>           | `getResult()`        | Only white king `(7,7)` and black king `(0,0)`, WHITE to move                                                                   | `DRAW_DEAD_POSITION`      | :white_check_mark: |
 | GR6<br><sub>GetResult_SameSquareColorBishops_ReturnDrawDeadPosition</sub>  | `getResult()`        | Kings plus a white and black bishop on same-colored squares, no other pieces.                                                   | `DRAW_DEAD_POSITION`      | :white_check_mark: |
-| GR7<br><sub>GetResult_150QuietHalfMoves_ReturnDrawSeventyFiveMoves</sub>   | `getResult()`        | Standard starting board after 150 quiet half-moves (knights shuffling with `movePiece`)                                         | `DRAW_SEVENTY_FIVE_MOVES` | :x:                |
+| GR7<br><sub>GetResult_150QuietHalfMoves_ReturnDrawSeventyFiveMoves</sub>   | `getResult()`        | Standard starting board after 150 quiet half-moves (knights shuffling with `movePiece`)                                         | `DRAW_SEVENTY_FIVE_MOVES` | :white_check_mark: |
 
 ---
 

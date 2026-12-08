@@ -112,6 +112,7 @@ public class Game {
             moveCastleRook(to);
         }
         history.recordMove(movingPiece, from, to);
+        history.recordHalfMove(movingPiece, Board.pieceAt(snapshot, to) != null);
         if (hillWin) {
             hillWinner = movingPiece.getColor() == PieceColor.WHITE
                     ? GameResult.WHITE_WINS_KING_OF_THE_HILL

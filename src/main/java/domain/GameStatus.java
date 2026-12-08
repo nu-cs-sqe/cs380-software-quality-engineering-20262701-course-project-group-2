@@ -78,6 +78,9 @@ final class GameStatus {
         if (mode == GameMode.CLASSIC && isDeadPosition(snapshot)) {
             return GameResult.DRAW_DEAD_POSITION;
         }
+        if (history.isSeventyFiveMoveDraw()) {
+            return GameResult.DRAW_SEVENTY_FIVE_MOVES;
+        }
         return GameResult.IN_PROGRESS;
     }
 
