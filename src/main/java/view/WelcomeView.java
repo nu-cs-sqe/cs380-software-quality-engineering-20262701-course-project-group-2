@@ -228,7 +228,7 @@ public class WelcomeView extends JFrame {
         GameMode mode = gameModeSelector.getSelectedIndex() == 1
                 ? GameMode.KING_OF_THE_HILL : GameMode.CLASSIC;
         dispose();
-        new MainView(player1Name, player2Name, selectedLocale, mode);
+        new MainView(new PlayerNames(player1Name, player2Name), selectedLocale, mode);
     }
 
     private Optional<String> validatePlayerNames(String player1Name, String player2Name) {

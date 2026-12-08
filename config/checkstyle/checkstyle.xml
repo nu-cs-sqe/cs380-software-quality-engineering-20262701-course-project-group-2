@@ -276,7 +276,7 @@
 
         <!-- Clean Code strongly favors small parameter lists. -->
         <module name="ParameterNumber">
-            <property name="max" value="4"/>
+            <property name="max" value="3"/>
             <property name="ignoreOverriddenMethods" value="true"/>
         </module>
 

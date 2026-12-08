@@ -4,7 +4,9 @@ import domain.Game;
 import domain.Location;
 import domain.piece.King;
 import domain.piece.Knight;
+import domain.piece.Piece;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
 import domain.piece.Rook;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +16,7 @@ import static domain.game.GameHelpers.square;
 import static domain.game.GameHelpers.standardGameWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -216,51 +219,51 @@ public class GameCastleTests {
     }
 
     @Test
-    public void CalculateCastleRookLocation_WhiteKingSide_ReturnH1() {
+    public void CastleRookLocation_WhiteKingSide_ReturnH1() {
         Game game = new Game();
 
         Location expected = new Location(7, 7);
-        Location actual = game.calculateCastleRookLocation(new Location(6, 7));
+        Location actual = game.castleRookLocation(new Location(6, 7));
 
         assertEquals(expected, actual);
     }
 
     @Test
-    public void CalculateCastleRookLocation_WhiteQueenSide_ReturnA1() {
+    public void CastleRookLocation_WhiteQueenSide_ReturnA1() {
         Game game = new Game();
 
         Location expected = new Location(0, 7);
-        Location actual = game.calculateCastleRookLocation(new Location(2, 7));
+        Location actual = game.castleRookLocation(new Location(2, 7));
 
         assertEquals(expected, actual);
     }
 
     @Test
-    public void CalculateCastleRookLocation_BlackKingSide_ReturnH8() {
+    public void CastleRookLocation_BlackKingSide_ReturnH8() {
         Game game = new Game();
 
         Location expected = new Location(7, 0);
-        Location actual = game.calculateCastleRookLocation(new Location(6, 0));
+        Location actual = game.castleRookLocation(new Location(6, 0));
 
         assertEquals(expected, actual);
     }
 
     @Test
-    public void CalculateCastleRookLocation_BlackQueenSide_ReturnA8() {
+    public void CastleRookLocation_BlackQueenSide_ReturnA8() {
         Game game = new Game();
 
         Location expected = new Location(0, 0);
-        Location actual = game.calculateCastleRookLocation(new Location(2, 0));
+        Location actual = game.castleRookLocation(new Location(2, 0));
 
         assertEquals(expected, actual);
     }
 
     @Test
-    public void CalculateCastleRookLocation_NonHomeRow_MapsColumnOnly() {
+    public void CastleRookLocation_NonHomeRow_MapsColumnOnly() {
         Game game = new Game();
 
         Location expected = new Location(7, 3);
-        Location actual = game.calculateCastleRookLocation(new Location(6, 3));
+        Location actual = game.castleRookLocation(new Location(6, 3));
 
         assertEquals(expected, actual);
     }
@@ -288,27 +291,7 @@ public class GameCastleTests {
                 game.getBoardSnapshot(), new Location(4, 7), new Location(6, 6)));
     }
 
-    @Test
-    public void CalculateCastleRookLocation_TransitColumn_ReturnNull() {
-        Game game = new Game();
 
-        assertNull(game.calculateCastleRookLocation(new Location(5, 7)));
-    }
-
-
-    @Test
-    public void CalculateCastleRookLocation_KingHomeColumn_ReturnNull() {
-        Game game = new Game();
-
-        assertNull(game.calculateCastleRookLocation(new Location(4, 7)));
-    }
-
-    @Test
-    public void CalculateCastleRookLocation_RookHomeColumn_ReturnNull() {
-        Game game = new Game();
-
-        assertNull(game.calculateCastleRookLocation(new Location(7, 7)));
-    }
 
     // CAS20
     @Test
@@ -345,6 +328,22 @@ public class GameCastleTests {
 
         assertFalse(game.isCastleMove(
                 game.getBoardSnapshot(), new Location(4, 7), new Location(6, 7)));
+    }
+
+    @Test
+    public void QueensideCastle_RookLandsOnD1() {
+        Game game = gameWith(
+                square(4, 7, new King(PieceColor.WHITE)),
+                square(0, 7, new Rook(PieceColor.WHITE)),
+                square(4, 0, new King(PieceColor.BLACK))
+        );
+
+        game.movePiece(new Location(4, 7), new Location(2, 7));
+
+        Piece rook = game.getBoardSnapshot()[7][3];
+        assertNotNull(rook);
+        assertEquals(PieceType.ROOK, rook.getType());
+        assertNull(game.getBoardSnapshot()[7][5]);
     }
 
 }

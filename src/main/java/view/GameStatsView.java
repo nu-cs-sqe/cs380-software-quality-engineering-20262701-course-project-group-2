@@ -19,20 +19,17 @@ public class GameStatsView extends JPanel {
     private static final int PLAYER_FONT_SIZE = 20;
     private static final int TURN_FONT_SIZE = 34;
 
-    private final String player1Name;
-    private final String player2Name;
+    private final PlayerNames players;
     private final BoardController boardController;
     private final Locale locale;
     private final JLabel currentPlayerLabel;
 
-    public GameStatsView(
-            String player1Name,
-            String player2Name,
+    GameStatsView(
+            PlayerNames players,
             BoardController boardController,
             Locale locale
     ) {
-        this.player1Name = player1Name;
-        this.player2Name = player2Name;
+        this.players = players;
         this.boardController = boardController;
         this.locale = locale;
 
@@ -63,7 +60,7 @@ public class GameStatsView extends JPanel {
         JLabel player1Label = new JLabel(
                 MessageFormat.format(
                         labels.getString("player1Information"),
-                        player1Name
+                        players.white()
                 )
         );
         player1Label.setFont(new Font(FONT_NAME, Font.BOLD, PLAYER_FONT_SIZE));
@@ -72,7 +69,7 @@ public class GameStatsView extends JPanel {
         JLabel player2Label = new JLabel(
                 MessageFormat.format(
                         labels.getString("player2Information"),
-                        player2Name
+                        players.black()
                 )
         );
         player2Label.setFont(new Font(FONT_NAME, Font.BOLD, PLAYER_FONT_SIZE));
@@ -112,8 +109,8 @@ public class GameStatsView extends JPanel {
         boolean isWhiteTurn = boardController.getCurrentTurn() == PieceColor.WHITE;
 
         String currentPlayerName = isWhiteTurn
-                ? player1Name
-                : player2Name;
+                ? players.white()
+                : players.black();
 
         String currentPlayerColor = isWhiteTurn
                 ? labels.getString("white")

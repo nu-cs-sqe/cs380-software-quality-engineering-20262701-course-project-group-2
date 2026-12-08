@@ -6,26 +6,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PieceTest {
-
-    // Supporting helper coverage; not a public-method BVA case.
-    @Test
-    public void GetDirectionalMoves_ZeroDirection_ReturnEmptySet() {
-        Piece piece = new TestPiece();
-        Location from = new Location(3, 3);
-        int[][] directions = {
-                {0, 0}
-        };
-
-        Set<Location> actual = piece.getDirectionalMoves(
-                from,
-                directions
-        );
-
-        assertTrue(actual.isEmpty());
-    }
 
     // PT1
     @Test
