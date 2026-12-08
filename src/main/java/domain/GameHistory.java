@@ -15,6 +15,7 @@ public class GameHistory {
     private static final int BLACK_DOUBLE_ADVANCE = 2;
     private static final int FIVEFOLD_THRESHOLD = 5;
     private static final int LAST_BOARD_INDEX = 7;
+    private static final int SEVENTY_FIVE_MOVE_LIMIT = 150;
 
     private final Set<Location> rookLocationsWhereCastlingAllowed = new HashSet<>(Set.of(
             new Location(0, 0), new Location(LAST_BOARD_INDEX, 0),
@@ -24,6 +25,7 @@ public class GameHistory {
     private PieceColor eligibleCapturer;
     private final Map<String, Integer> positionCounts = new HashMap<>();
     private String currentPosition;
+    private int quietHalfMoveCount;
 
     public void recordMove(Piece piece, Location from, Location to) {
         disallowCastling(piece, from, to);
@@ -76,7 +78,7 @@ public class GameHistory {
         }
         rookLocationsWhereCastlingAllowed.remove(to);
     }
-  
+
     public void recordPosition(String positionKey) {
         currentPosition = positionKey;
         positionCounts.merge(positionKey, 1, Integer::sum);
@@ -88,5 +90,14 @@ public class GameHistory {
 
     public boolean isFivefoldRepetition() {
         return getCurrentPositionCount() >= FIVEFOLD_THRESHOLD;
+    }
+
+    public void recordHalfMove(Piece piece, boolean capture) {
+        boolean resetsCount = piece.getType() == PieceType.PAWN || capture;
+        quietHalfMoveCount = resetsCount ? 0 : quietHalfMoveCount + 1;
+    }
+
+    public boolean isSeventyFiveMoveDraw() {
+        return quietHalfMoveCount >= SEVENTY_FIVE_MOVE_LIMIT;
     }
 }

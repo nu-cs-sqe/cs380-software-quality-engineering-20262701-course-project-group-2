@@ -83,3 +83,22 @@ Two positions are equivalent only when the same color is to move, the same type/
 |-----------------------------------------------------------------------|---------------------------------------------|-------------------------------------------------------|-----------------|--------------------|
 | GH27<br><sub>GetCastlingRightsKey_NewHistory_ReturnAllRights</sub>    | `getCastlingRightsKey()`                    | New `GameHistory`, before any king or rook has moved. | `KQkq`          | :white_check_mark: |
 | GH28<br><sub>GetCastlingRightsKey_BothKingsMoved_ReturnNoRights</sub> | `getCastlingRightsKey()`, `recordMove(...)` | Both kings have moved off their original squares.     | `-`             | :white_check_mark: |
+
+---
+
+## Method under test: `recordHalfMove(Piece piece, boolean capture)` / `isSeventyFiveMoveDraw()`
+
+**Purpose / use:** Counts half-moves since the last pawn move or capture, for the automatic draw after 75 moves by each player (150 half-moves).
+
+**Expected behavior:** `recordHalfMove` resets the count to 0 for a pawn move or a capture and adds 1 otherwise; `isSeventyFiveMoveDraw()` returns `true` once the count reaches 150, otherwise `false`.
+
+**Inputs:** the moving piece and whether it captured
+
+**Output:** boolean
+
+| Test Case ID | Method(s) under test                             | State of the System                                                 | Expected Output                                    | Implemented?       |
+|--------------|--------------------------------------------------|---------------------------------------------------------------------|----------------------------------------------------|--------------------|
+| SF1          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | New GameHistory; record 149 quiet half-moves (knight, no capture)   | `false`; one half-move short of the limit          | :white_check_mark:                |
+| SF2          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | New GameHistory; record 150 quiet half-moves                        | `true`; 75 moves each with no pawn move or capture | :white_check_mark:                |
+| SF3          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | 149 quiet half-moves, then a pawn half-move, then 1 quiet half-move | `false`; the pawn move reset the count             | :white_check_mark:                |
+| SF4          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | 149 quiet half-moves, then a knight capture, then 1 quiet half-move | `false`; the capture reset the count               | :white_check_mark:                |

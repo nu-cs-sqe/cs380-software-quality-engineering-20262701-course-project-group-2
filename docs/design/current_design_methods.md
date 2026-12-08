@@ -76,6 +76,8 @@ private `hasPlayableMove(...)` and `findNonKingPieces(...)` support the checks a
 - `recordPosition(String positionKey)` — records a completed position occurrence.
 - `getCurrentPositionCount()` — returns the number of occurrences of the current recorded position.
 - `isFivefoldRepetition()` — becomes true when that count reaches five.
+- `recordHalfMove(Piece piece, boolean capture)` — called by `Game.movePiece` for every half-move; resets the 75-move count on a pawn move or capture, otherwise adds 1.
+- `isSeventyFiveMoveDraw()` — true once 150 half-moves in a row had no pawn move and no capture.
 
 `GameHistory` contains an en passant target/eligible capturer, a set of eligible rook corners, and a map of position counts. `Game` determines *when* a completed position should be recorded.
 
@@ -118,7 +120,7 @@ Localized UI text is provided by the `labels` resource bundles (English, Spanish
 
 ## `domain.GameResult`
 
-Current values: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `WHITE_WINS_KING_OF_THE_HILL`, `BLACK_WINS_KING_OF_THE_HILL`, `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION`, and `DRAW_DEAD_POSITION`.
+Current values: `IN_PROGRESS`, `WHITE_WINS`, `BLACK_WINS`, `WHITE_WINS_KING_OF_THE_HILL`, `BLACK_WINS_KING_OF_THE_HILL`, `DRAW_STALEMATE`, `DRAW_FIVEFOLD_REPETITION`, `DRAW_DEAD_POSITION`, and `DRAW_SEVENTY_FIVE_MOVES`.
 
 ## `domain.GameMode`
 
