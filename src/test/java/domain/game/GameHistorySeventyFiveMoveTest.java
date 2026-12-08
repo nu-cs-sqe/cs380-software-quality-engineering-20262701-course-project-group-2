@@ -1,0 +1,28 @@
+package domain.game;
+
+import domain.GameHistory;
+import domain.piece.Knight;
+import domain.piece.PieceColor;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class GameHistorySeventyFiveMoveTest {
+
+    @Test
+    public void IsSeventyFiveMoveDraw_149QuietHalfMoves_ReturnFalse() {
+        GameHistory history = new GameHistory();
+        recordQuietHalfMoves(history, 149);
+
+        boolean expected = false;
+        boolean actual = history.isSeventyFiveMoveDraw();
+
+        assertEquals(expected, actual);
+    }
+
+    private static void recordQuietHalfMoves(GameHistory history, int count) {
+        for (int halfMove = 0; halfMove < count; halfMove++) {
+            history.recordHalfMove(new Knight(PieceColor.WHITE), false);
+        }
+    }
+}

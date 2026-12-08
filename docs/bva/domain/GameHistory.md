@@ -97,7 +97,7 @@ Two positions are equivalent only when the same color is to move, the same type/
 
 | Test Case ID | Method(s) under test                             | State of the System                                                 | Expected Output                                    | Implemented?       |
 |--------------|--------------------------------------------------|---------------------------------------------------------------------|----------------------------------------------------|--------------------|
-| SF1          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | New GameHistory; record 149 quiet half-moves (knight, no capture)   | `false`; one half-move short of the limit          | :x:                |
+| SF1          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | New GameHistory; record 149 quiet half-moves (knight, no capture)   | `false`; one half-move short of the limit          | :white_check_mark:                |
 | SF2          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | New GameHistory; record 150 quiet half-moves                        | `true`; 75 moves each with no pawn move or capture | :x:                |
 | SF3          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | 149 quiet half-moves, then a pawn half-move, then 1 quiet half-move | `false`; the pawn move reset the count             | :x:                |
 | SF4          | `recordHalfMove(...)`, `isSeventyFiveMoveDraw()` | 149 quiet half-moves, then a knight capture, then 1 quiet half-move | `false`; the capture reset the count               | :x:                |

@@ -76,7 +76,7 @@ public class GameHistory {
         }
         rookLocationsWhereCastlingAllowed.remove(to);
     }
-  
+
     public void recordPosition(String positionKey) {
         currentPosition = positionKey;
         positionCounts.merge(positionKey, 1, Integer::sum);
@@ -88,5 +88,12 @@ public class GameHistory {
 
     public boolean isFivefoldRepetition() {
         return getCurrentPositionCount() >= FIVEFOLD_THRESHOLD;
+    }
+
+    public void recordHalfMove(Piece piece, boolean capture) {
+    }
+
+    public boolean isSeventyFiveMoveDraw() {
+        return false;
     }
 }
