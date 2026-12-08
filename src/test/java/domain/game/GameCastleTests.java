@@ -258,6 +258,27 @@ public class GameCastleTests {
         assertEquals(expected, actual);
     }
 
+    // KR5
+    @Test
+    public void CastleRookLocation_KingHomeColumn_ReturnH1() {
+        Game game = new Game();
+        assertEquals(new Location(7, 7), game.castleRookLocation(new Location(4, 7)));
+    }
+
+    // KR6
+    @Test
+    public void CastleRookLocation_TransitColumn_ReturnH1() {
+        Game game = new Game();
+        assertEquals(new Location(7, 7), game.castleRookLocation(new Location(5, 7)));
+    }
+
+    // KR7
+    @Test
+    public void CastleRookLocation_RookHomeColumn_ReturnH1() {
+        Game game = new Game();
+        assertEquals(new Location(7, 7), game.castleRookLocation(new Location(7, 7)));
+    }
+
     @Test
     public void CastleRookLocation_NonHomeRow_MapsColumnOnly() {
         Game game = new Game();

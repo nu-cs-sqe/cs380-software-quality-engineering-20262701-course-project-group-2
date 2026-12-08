@@ -20,8 +20,8 @@
 | B2                                                                      | `getSnapshot()`      | Newly initialized `Board`                                          | Boundary positions are correct: `[0][0]` is a BLACK ROOK and `[7][7]` is a WHITE ROOK | :white_check_mark: |
 | B3                                                                      | `getSnapshot()`      | Newly initialized `Board`                                          | 32 occupied squares: 16 BLACK, 16 WHITE; 32 empty squares                             | :white_check_mark: |
 | B4                                                                      | `getSnapshot()`      | Newly initialized `Board`                                          | All 32 pieces are in their standard starting positions                                | :white_check_mark: |
-| B5<br><sub>getSnapshot_ModifyReturnedArray_InternalBoardUnchanged</sub> | `getSnapshot()`      | Obtain snapshot A; set `snapshotA[6][4] = null`; obtain snapshot B | Snapshot B still contains the WHITE PAWN at `[6][4]`                                  | :X:                |
-| B6<br><sub>getSnapshot_TwoSnapshots_ReturnDistinctPieceObjects</sub>    | `getSnapshot()`      | Obtain two snapshots from the same Board                           | Corresponding non-null pieces have the same type/color but are distinct objects       | :X:                |
+| B5<br><sub>getSnapshot_ModifyReturnedArray_InternalBoardUnchanged</sub> | `getSnapshot()`      | Obtain snapshot A; set `snapshotA[6][4] = null`; obtain snapshot B | Snapshot B still contains the WHITE PAWN at `[6][4]`                                  | :white_check_mark:                |
+| B6<br><sub>getSnapshot_TwoSnapshots_ReturnDistinctPieceObjects</sub>    | `getSnapshot()`      | Obtain two snapshots from the same Board                           | Corresponding non-null pieces have the same type/color but are distinct objects       | :white_check_mark:                |
 
 ---
 

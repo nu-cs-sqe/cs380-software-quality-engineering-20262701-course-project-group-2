@@ -303,6 +303,9 @@ public final class BoardView extends JPanel {
     private final class BoardMouseListener extends MouseAdapter {
         @Override
         public void mouseClicked(MouseEvent event) {
+            if (event.getX() < 0 || event.getY() < 0) {
+                return;
+            }
             int clickedColumn = event.getX() / TILE_SIZE;
             int clickedRow = event.getY() / TILE_SIZE;
 

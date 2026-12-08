@@ -68,7 +68,8 @@ public class BoardController {
     }
 
     public void handleSquareClick(Location location) {
-        if (isPromotionPending() || !isInsideBoard(location)) {
+        if (isPromotionPending() || !isInsideBoard(location)
+                || game.getResult() != GameResult.IN_PROGRESS) {
             return;
         }
         if (highlightedSquares.contains(location)) {

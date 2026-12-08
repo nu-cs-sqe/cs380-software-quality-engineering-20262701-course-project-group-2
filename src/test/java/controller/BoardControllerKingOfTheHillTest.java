@@ -11,6 +11,7 @@ import domain.piece.Rook;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class BoardControllerKingOfTheHillTest {
@@ -61,6 +62,24 @@ public class BoardControllerKingOfTheHillTest {
         controller.handleSquareClick(new Location(3, 5));
         controller.handleSquareClick(new Location(3, 4));
         assertEquals(GameResult.IN_PROGRESS, controller.getResult());
+    }
+
+    // C30
+    @Test
+    public void HandleSquareClick_FinishedGame_IgnoresFurtherClicks() {
+        Board board = boardWithKings(new Location(3, 5), new Location(7, 0));
+        BoardController controller = new BoardController(
+                new Game(board, GameMode.KING_OF_THE_HILL));
+        controller.handleSquareClick(new Location(3, 5));
+        controller.handleSquareClick(new Location(3, 4));
+        assertEquals(GameResult.WHITE_WINS_KING_OF_THE_HILL, controller.getResult());
+
+        controller.handleSquareClick(new Location(7, 0));
+
+        assertNull(controller.getSelectedSquare());
+        assertTrue(controller.getHighlightedSquares().isEmpty());
+        assertEquals(PieceColor.BLACK, controller.getBoardSnapshot()[0][7].getColor());
+        assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[4][3].getColor());
     }
 
     private static Board boardWithKings(Location white, Location black) {
