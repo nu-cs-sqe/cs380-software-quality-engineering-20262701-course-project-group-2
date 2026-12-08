@@ -93,7 +93,11 @@ public class GameHistory {
     }
 
     public void recordHalfMove(Piece piece, boolean capture) {
-        quietHalfMoveCount++;
+        if (piece.getType() == PieceType.PAWN) {
+            quietHalfMoveCount = 0;
+        } else {
+            quietHalfMoveCount++;
+        }
     }
 
     public boolean isSeventyFiveMoveDraw() {

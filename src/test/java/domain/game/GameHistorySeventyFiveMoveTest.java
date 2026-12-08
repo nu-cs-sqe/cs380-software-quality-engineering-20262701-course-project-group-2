@@ -2,6 +2,7 @@ package domain.game;
 
 import domain.GameHistory;
 import domain.piece.Knight;
+import domain.piece.Pawn;
 import domain.piece.PieceColor;
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +27,19 @@ public class GameHistorySeventyFiveMoveTest {
         recordQuietHalfMoves(history, 150);
 
         boolean expected = true;
+        boolean actual = history.isSeventyFiveMoveDraw();
+
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    public void IsSeventyFiveMoveDraw_PawnMoveAfter149QuietHalfMoves_ResetCount() {
+        GameHistory history = new GameHistory();
+        recordQuietHalfMoves(history, 149);
+        history.recordHalfMove(new Pawn(PieceColor.WHITE), false);
+        recordQuietHalfMoves(history, 1);
+
+        boolean expected = false;
         boolean actual = history.isSeventyFiveMoveDraw();
 
         assertEquals(expected, actual);
