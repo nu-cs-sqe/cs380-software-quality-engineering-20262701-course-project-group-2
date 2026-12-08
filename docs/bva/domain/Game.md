@@ -381,6 +381,8 @@ For these planned cases, use a controlled Board fixture with kings on non-attack
 | DP7 | `isDeadPosition()` | Kings plus three bishops all on the same square color. | `true`, including bishops gained by promotion. | :white_check_mark: |
 | DP8 | `isDeadPosition()` | Kings plus a bishop and knight. | `false`; mate is possible. | :white_check_mark: |
 | DP9 | `isDeadPosition()` | Kings plus two knights. | `false`; mate is possible even if not forced. | :white_check_mark: |
+| DP10 | `onlySameSquareColorBishops(Piece[][])` | Only two kings, no non-king pieces. | `false`; the bishop square color is never set (boundary `-1`). | :white_check_mark: |
+| DP11 | `onlySameSquareColorBishops(Piece[][])` | White bishop `(0,0)` and black bishop `(2,2)`, both on even-parity squares, plus kings. | `true`; the bishop square color is set to `0` (boundary `0`, first even parity value). | :white_check_mark: |
 
 ---
 
