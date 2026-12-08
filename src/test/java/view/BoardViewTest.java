@@ -39,13 +39,13 @@ public class BoardViewTest {
         for (int row = 3; row <= 4; row++) {
             for (int column = 3; column <= 4; column++) {
                 assertNotEquals(
-                        getSquareCenterPixel(classicImage, column, row, tileSize),
-                        getSquareCenterPixel(hillImage, column, row, tileSize));
+                        getSquareCenterPixel(classicImage, column, row),
+                        getSquareCenterPixel(hillImage, column, row));
             }
         }
         assertEquals(
-                getSquareCenterPixel(classicImage, 5, 4, tileSize),
-                getSquareCenterPixel(hillImage, 5, 4, tileSize));
+                getSquareCenterPixel(classicImage, 5, 4),
+                getSquareCenterPixel(hillImage, 5, 4));
     }
 
     // V1
@@ -171,13 +171,13 @@ public class BoardViewTest {
         assertEquals(Set.of(), controller.getHighlightedSquares());
 
         assertNotEquals(
-                getSquareCenterPixel(beforeMove, 4, 5, tileSize),
-                getSquareCenterPixel(afterMove, 4, 5, tileSize)
+                getSquareCenterPixel(beforeMove, 4, 5),
+                getSquareCenterPixel(afterMove, 4, 5)
         );
 
         assertNotEquals(
-                getSquareCenterPixel(beforeMove, 4, 6, tileSize),
-                getSquareCenterPixel(afterMove, 4, 6, tileSize)
+                getSquareCenterPixel(beforeMove, 4, 6),
+                getSquareCenterPixel(afterMove, 4, 6)
         );
 
         Piece[][] snapshot = controller.getBoardSnapshot();
@@ -281,8 +281,8 @@ public class BoardViewTest {
         int tileSize = beforeSelection.getWidth() / 8;
         int column = square.getColumn();
         int row = square.getRow();
-        final int centerBefore = getSquareCenterPixel(beforeSelection, column, row, tileSize);
-        final int centerAfter = getSquareCenterPixel(afterSelection, column, row, tileSize);
+        final int centerBefore = getSquareCenterPixel(beforeSelection, column, row);
+        final int centerAfter = getSquareCenterPixel(afterSelection, column, row);
         final int cornerBefore = getSquareCornerPixel(beforeSelection, column, row, tileSize);
         final int cornerAfter = getSquareCornerPixel(afterSelection, column, row, tileSize);
 
@@ -312,20 +312,20 @@ public class BoardViewTest {
                 getSquareCornerPixel(afterReselection, 3, 6, tileSize)
         );
         assertEquals(
-                getSquareCenterPixel(beforeSelection, 4, 5, tileSize),
-                getSquareCenterPixel(afterReselection, 4, 5, tileSize)
+                getSquareCenterPixel(beforeSelection, 4, 5),
+                getSquareCenterPixel(afterReselection, 4, 5)
         );
         assertEquals(
-                getSquareCenterPixel(beforeSelection, 4, 4, tileSize),
-                getSquareCenterPixel(afterReselection, 4, 4, tileSize)
+                getSquareCenterPixel(beforeSelection, 4, 4),
+                getSquareCenterPixel(afterReselection, 4, 4)
         );
         assertNotEquals(
-                getSquareCenterPixel(beforeSelection, 3, 5, tileSize),
-                getSquareCenterPixel(afterReselection, 3, 5, tileSize)
+                getSquareCenterPixel(beforeSelection, 3, 5),
+                getSquareCenterPixel(afterReselection, 3, 5)
         );
         assertNotEquals(
-                getSquareCenterPixel(beforeSelection, 3, 4, tileSize),
-                getSquareCenterPixel(afterReselection, 3, 4, tileSize)
+                getSquareCenterPixel(beforeSelection, 3, 4),
+                getSquareCenterPixel(afterReselection, 3, 4)
         );
     }
 
@@ -391,8 +391,9 @@ public class BoardViewTest {
     private int getSquareCenterPixel(
             BufferedImage renderedBoard,
             int column,
-            int row,
-            int tileSize) {
+            int row) {
+
+        int tileSize = renderedBoard.getWidth() / 8;
 
         return renderedBoard.getRGB(
                 squareCenter(column, tileSize),
