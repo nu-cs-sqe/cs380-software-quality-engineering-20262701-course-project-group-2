@@ -226,8 +226,7 @@ public class BoardViewTest {
         BoardController controller = new BoardController(new Game());
 
         GameStatsView gameStatsView = new GameStatsView(
-                "Alice",
-                "Bob",
+                new PlayerNames("Alice", "Bob"),
                 controller,
                 Locale.ENGLISH
         );

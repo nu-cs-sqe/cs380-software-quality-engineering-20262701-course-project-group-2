@@ -50,11 +50,7 @@ public class MainView extends JFrame {
 
     private void addGameStatsView() {
         gameStatsView = new GameStatsView(
-                player1Name,
-                player2Name,
-                boardController,
-                locale
-        );
+                new PlayerNames(player1Name, player2Name), boardController, locale);
         add(gameStatsView, BorderLayout.PAGE_START);
     }
 

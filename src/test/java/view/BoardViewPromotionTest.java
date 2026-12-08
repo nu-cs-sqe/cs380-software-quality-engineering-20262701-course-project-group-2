@@ -65,7 +65,8 @@ public class BoardViewPromotionTest {
     @Test
     public void CompletePromotion_UpdateTurnIndicatorExactlyOnce() {
         BoardController controller = new BoardController(new Game(whitePromotionBoard()));
-        GameStatsView stats = new GameStatsView("Alice", "Bob", controller, Locale.ENGLISH);
+        GameStatsView stats = new GameStatsView(
+                new PlayerNames("Alice", "Bob"), controller, Locale.ENGLISH);
         AtomicInteger refreshes = new AtomicInteger();
         BoardView boardView = new BoardView(controller, () -> {
             refreshes.incrementAndGet();
