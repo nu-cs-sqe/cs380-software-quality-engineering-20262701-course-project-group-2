@@ -24,7 +24,7 @@ public class GameStatsView extends JPanel {
     private final Locale locale;
     private final JLabel currentPlayerLabel;
 
-    public GameStatsView(
+    GameStatsView(
             PlayerNames players,
             BoardController boardController,
             Locale locale
