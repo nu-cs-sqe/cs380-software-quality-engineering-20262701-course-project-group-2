@@ -14,6 +14,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -299,14 +300,18 @@ public class BoardViewPromotionTest {
         Graphics2D graphics = expected.createGraphics();
         graphics.setColor(new Color(rendered.getRGB(referenceX, referenceY), true));
         graphics.fillRect(0, 0, tileSize, tileSize);
-        graphics.drawImage(ImageIO.read(getClass().getResource(imagePath)),
-                0, 0, tileSize, tileSize, null);
+        graphics.drawImage(referencePiece(imagePath), 0, 0, tileSize, tileSize, null);
         graphics.dispose();
 
         int[] expectedPixels = expected.getRGB(0, 0, tileSize, tileSize, null, 0, tileSize);
         int[] actualPixels = rendered.getRGB(column * tileSize, row * tileSize,
                 tileSize, tileSize, null, 0, tileSize);
         assertArrayEquals(expectedPixels, actualPixels, imagePath);
+    }
+
+    private BufferedImage referencePiece(String imagePath) throws IOException {
+        Path fixture = Path.of("src", "main", "resources", imagePath.substring(1));
+        return ImageIO.read(fixture.toFile());
     }
 
     private BufferedImage render(BoardView boardView) {
