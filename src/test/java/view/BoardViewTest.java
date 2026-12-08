@@ -28,7 +28,7 @@ public class BoardViewTest {
         BoardView classic = new BoardView(new BoardController(new Game()));
         BoardView hill = new BoardView(
                 new BoardController(new Game(GameMode.KING_OF_THE_HILL)),
-                () -> { }, color -> PieceType.QUEEN, result -> { });
+                new BoardViewHandlers(() -> { }, color -> PieceType.QUEEN, result -> { }));
         classic.setSize(classic.getPreferredSize());
         hill.setSize(hill.getPreferredSize());
 

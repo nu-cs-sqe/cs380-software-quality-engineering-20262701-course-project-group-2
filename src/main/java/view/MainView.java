@@ -50,9 +50,10 @@ public class MainView extends JFrame {
     private void addBoardView() {
         BoardView boardView = new BoardView(
                 boardController,
-                gameStatsView::refreshCurrentPlayer,
-                color -> new PromotionChooser(locale, color).showDialog(this),
-                this::showGameOverDialog
+                new BoardViewHandlers(
+                        gameStatsView::refreshCurrentPlayer,
+                        color -> new PromotionChooser(locale, color).showDialog(this),
+                        this::showGameOverDialog)
         );
         add(boardView, BorderLayout.CENTER);
     }

@@ -76,17 +76,16 @@ public final class BoardView extends JPanel {
 
     BoardView(BoardController boardController, Runnable turnChangedHandler,
               Function<PieceColor, PieceType> promotionChooser) {
-        this(boardController, turnChangedHandler, promotionChooser, result -> { });
+        this(boardController,
+                new BoardViewHandlers(turnChangedHandler, promotionChooser, result -> { }));
     }
 
-    BoardView(BoardController boardController, Runnable turnChangedHandler,
-              Function<PieceColor, PieceType> promotionChooser,
-              Consumer<GameResult> gameOverHandler) {
+    BoardView(BoardController boardController, BoardViewHandlers handlers) {
         this.boardController = boardController;
         this.gameMode = boardController.getGameMode();
-        this.turnChangedHandler = turnChangedHandler;
-        this.promotionChooser = promotionChooser;
-        this.gameOverHandler = gameOverHandler;
+        this.turnChangedHandler = handlers.turnChangedHandler();
+        this.promotionChooser = handlers.promotionChooser();
+        this.gameOverHandler = handlers.gameOverHandler();
         checkPulseTimer = new Timer(CHECK_PULSE_DELAY, event -> pulseCheckGlow());
         setPreferredSize(
                 new Dimension(BOARD_SIZE * TILE_SIZE, BOARD_SIZE * TILE_SIZE)
