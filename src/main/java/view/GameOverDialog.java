@@ -30,8 +30,7 @@ final class GameOverDialog extends JOptionPane {
     GameOverDialog(Locale locale, String whitePlayerName, String blackPlayerName,
                    GameResult result) {
         this.locale = locale;
-        ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
-        JLabel message = new JLabel(messageFor(labels, whitePlayerName, blackPlayerName, result));
+        JLabel message = new JLabel(messageFor(whitePlayerName, blackPlayerName, result));
         message.setFont(new Font(FONT_NAME, Font.BOLD, MESSAGE_FONT_SIZE));
         message.setForeground(Color.WHITE);
         message.setBackground(BACKGROUND_COLOR);
@@ -41,6 +40,7 @@ final class GameOverDialog extends JOptionPane {
         setMessage(message);
         setMessageType(PLAIN_MESSAGE);
         setBackground(BACKGROUND_COLOR);
+        ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
         setOptions(new Object[] {
                 createButton(labels.getString("newGameButton"), NEW_GAME_OPTION),
                 createButton(labels.getString("exitGameButton"), EXIT_GAME_OPTION)
@@ -85,8 +85,8 @@ final class GameOverDialog extends JOptionPane {
         return button;
     }
 
-    private static String messageFor(ResourceBundle labels, String whitePlayerName,
-                                     String blackPlayerName, GameResult result) {
+    private String messageFor(String whitePlayerName, String blackPlayerName, GameResult result) {
+        ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
         switch (result) {
             case WHITE_WINS:
                 return MessageFormat.format(labels.getString("whiteWins"), whitePlayerName);
