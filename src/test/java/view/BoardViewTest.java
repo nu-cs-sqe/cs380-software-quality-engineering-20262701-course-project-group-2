@@ -259,38 +259,35 @@ public class BoardViewTest {
         for (int row = 2; row <= 5; row++) {
             for (int column = 0; column < 8; column++) {
                 Location square = new Location(column, row);
-                assertMoveIndicator(
-                        beforeSelection,
-                        afterSelection,
-                        square,
-                        expectedHighlightedSquares.contains(square)
-                );
+                final int centerBefore = getSquareCenterPixel(beforeSelection, column, row);
+                final int centerAfter = getSquareCenterPixel(afterSelection, column, row);
+                final int cornerBefore = getSquareCornerPixel(beforeSelection, column, row);
+                final int cornerAfter = getSquareCornerPixel(afterSelection, column, row);
+
+                if (expectedHighlightedSquares.contains(square)) {
+                    assertNotEquals(
+                            centerBefore,
+                            centerAfter,
+                            "Expected move indicator at: " + square
+                    );
+                    assertEquals(
+                            cornerBefore,
+                            cornerAfter,
+                            "Move indicator should not fill square: " + square
+                    );
+                } else {
+                    assertEquals(
+                            centerBefore,
+                            centerAfter,
+                            "Unexpected center change at: " + square
+                    );
+                    assertEquals(
+                            cornerBefore,
+                            cornerAfter,
+                            "Unexpected corner change at: " + square
+                    );
+                }
             }
-        }
-    }
-
-    private void assertMoveIndicator(
-            BufferedImage beforeSelection,
-            BufferedImage afterSelection,
-            Location square,
-            boolean expectedHighlight) {
-        int column = square.getColumn();
-        int row = square.getRow();
-        final int centerBefore = getSquareCenterPixel(beforeSelection, column, row);
-        final int centerAfter = getSquareCenterPixel(afterSelection, column, row);
-        final int cornerBefore = getSquareCornerPixel(beforeSelection, column, row);
-        final int cornerAfter = getSquareCornerPixel(afterSelection, column, row);
-
-        if (expectedHighlight) {
-            assertNotEquals(centerBefore, centerAfter, "Expected move indicator at: " + square);
-            assertEquals(
-                    cornerBefore,
-                    cornerAfter,
-                    "Move indicator should not fill square: " + square
-            );
-        } else {
-            assertEquals(centerBefore, centerAfter, "Unexpected center change at: " + square);
-            assertEquals(cornerBefore, cornerAfter, "Unexpected corner change at: " + square);
         }
     }
 
