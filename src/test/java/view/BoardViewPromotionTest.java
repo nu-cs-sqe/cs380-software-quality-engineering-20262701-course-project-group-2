@@ -168,7 +168,7 @@ public class BoardViewPromotionTest {
         assertNull(controller.getBoardSnapshot()[1][4]);
         assertEquals(PieceType.QUEEN, controller.getBoardSnapshot()[0][4].getType());
         assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][4].getColor());
-        assertRenderedPiece(boardView, 4, 0, "/images/white_queen.png");
+        assertRenderedPiece(boardView, new Location(4, 0), "/images/white_queen.png");
     }
 
     // PPV14
@@ -190,7 +190,7 @@ public class BoardViewPromotionTest {
         assertEquals(PieceType.KNIGHT, controller.getBoardSnapshot()[7][4].getType());
         assertEquals(PieceColor.BLACK, controller.getBoardSnapshot()[7][4].getColor());
         assertEquals(PieceColor.WHITE, controller.getCurrentTurn());
-        assertRenderedPiece(boardView, 4, 7, "/images/black_knight.png");
+        assertRenderedPiece(boardView, new Location(4, 7), "/images/black_knight.png");
     }
 
     // PPV15
@@ -211,7 +211,7 @@ public class BoardViewPromotionTest {
         assertEquals(PieceType.BISHOP, controller.getBoardSnapshot()[0][5].getType());
         assertEquals(PieceColor.WHITE, controller.getBoardSnapshot()[0][5].getColor());
         assertEquals(occupiedBefore - 1, countPieces(controller.getBoardSnapshot()));
-        assertRenderedPiece(boardView, 5, 0, "/images/white_bishop.png");
+        assertRenderedPiece(boardView, new Location(5, 0), "/images/white_bishop.png");
     }
 
     // PPV18
@@ -284,8 +284,10 @@ public class BoardViewPromotionTest {
         return board;
     }
 
-    private void assertRenderedPiece(BoardView boardView, int column, int row,
-                                     String imagePath) throws IOException {
+    private void assertRenderedPiece(BoardView boardView, Location square, String imagePath)
+            throws IOException {
+        int column = square.getColumn();
+        int row = square.getRow();
         int tileSize = boardView.getPreferredSize().width / 8;
         final BufferedImage rendered = render(boardView);
         int referenceRow = row == 0 ? 2 : 3;
