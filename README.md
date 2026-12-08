@@ -29,24 +29,34 @@
 ## Exceptions
 
 ### Code Coverage
-N/A
+
+The JaCoCo coverage report and missed-complexity badge exclude the following classes:
+
+- `view/**`
+- `Main.class`
+- `domain/GameMode.class`, `domain/piece/PieceColor.class`, and `domain/piece/PieceType.class`
+
+These exclusions affect the coverage/complexity calculations, not whether the excluded code compiles or is checked by Checkstyle and SpotBugs.
 
 ### Mutation Testing
 
+View classes and Main.java are excluded from mutation testing because they are responsible for the graphical interface and application startup rather than chess rules or domain logic. View mutations do not need to be killed. The mutation score and mutation badge therefore measure controller.* and domain.* classes.
+
 The following mutants were reviewed and determined to be equivalent:
 
-- `King#getValidMoves`: changing column addition to subtraction produces
-  the same set because `DIRECTIONS` contains every mirrored direction.
-- `King#getValidMoves`: changing row addition to subtraction produces
-  the same set for the same reason.
-- `Knight#getValidMoves`: changing column addition to subtraction produces
-  the same set because `JUMP_OFFSETS` contains mirrored jumps.
-- `Knight#getValidMoves`: changing row addition to subtraction produces
-  the same set for the same reason.
-- `Pawn#getValidMoves`: replacing the newly created empty set with another 
-  empty set does not change the specified collection contents.
+- `King#getValidMoves`: Changing column addition to subtraction produces the same set because `DIRECTIONS` contains every mirrored direction.
+- `King#getValidMoves`: Changing row addition to subtraction produces the same set for the same reason.
+- `Knight#getValidMoves`: Changing column addition to subtraction produces the same set because `JUMP_OFFSETS` contains mirrored jumps.
+- `Knight#getValidMoves`: Changing row addition to subtraction produces the same set for the same reason.
+- `Pawn#getValidMoves`: Replacing the newly created empty set with another empty set does not change the specified collection contents.
+- `Game#getLegalMoves`: Changing `isCastleCandidate` to `true` has no effect because `canCastle` still validates and rejects the additional squares; `isCastleCandidate` is only an optimization that avoids unnecessary checks.
+- `Game#positionKey`: Checking `{target.getColumn() - 1, target.getColumn() + 1}` in the opposite order yields the same result.
+- `GameHelpers#getPawnCaptures`: PIT replaces `from.getColumn() + columnOffset` with `from.getColumn() - columnOffset`. Because `columnOffset` takes both `-1` and `1`, this only reverses the order in which the two adjacent columns are checked. The method returns a `Set<Location>`, so the resulting capture locations are identical for every board position. No test can distinguish this mutant from the original implementation.
+
+These equivalent mutants are documented exceptions, **not automatically removed** from PIT's calculation by the README.
 
 ### Others
-N/A
+
+N/A. The view mutation-testing exclusion does not exempt view classes from Checkstyle or SpotBugs.
 
 https://github.com/nu-cs-sqe

@@ -240,6 +240,23 @@ public class GameHistoryFivefoldTest {
         assertEquals(currentPosition(withoutTarget), currentPosition(withTarget));
     }
 
+    @Test
+    public void PositionKey_LeftmostCaptor_EnPassantKept() {
+        Game withTarget = gameWith(square(7, 7, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(0, 3, new Pawn(PieceColor.WHITE)),
+                square(1, 1, new Pawn(PieceColor.BLACK)));
+        withTarget.switchTurn();
+        move(withTarget, new Location(1, 1), new Location(1, 3));
+
+        Game withoutTarget = gameWith(square(7, 7, new King(PieceColor.WHITE)),
+                square(7, 0, new King(PieceColor.BLACK)),
+                square(0, 3, new Pawn(PieceColor.WHITE)),
+                square(1, 3, new Pawn(PieceColor.BLACK)));
+
+        assertNotEquals(currentPosition(withoutTarget), currentPosition(withTarget));
+    }
+
     private static void record(GameHistory history, String key, int count) {
         for (int i = 0; i < count; i++) {
             history.recordPosition(key);

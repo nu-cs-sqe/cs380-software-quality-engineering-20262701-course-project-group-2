@@ -33,4 +33,28 @@ public class GameHelpersCoverageTest {
 
         assertTrue(GameStatus.onlySameSquareColorBishops(snapshot));
     }
+
+    // DP11
+    @Test
+    public void OnlySameSquareColorBishops_OppositeColorsAtTopEdge_ReturnFalse() {
+        Piece[][] snapshot = new Piece[BOARD_SIZE][BOARD_SIZE];
+        snapshot[7][7] = new King(PieceColor.WHITE);
+        snapshot[0][7] = new King(PieceColor.BLACK);
+        snapshot[0][1] = new Bishop(PieceColor.BLACK);
+        snapshot[1][1] = new Bishop(PieceColor.WHITE);
+
+        assertFalse(GameHelpers.onlySameSquareColorBishops(snapshot));
+    }
+
+    // DP12
+    @Test
+    public void OnlySameSquareColorBishops_BothEvenSquareColors_ReturnTrue() {
+        Piece[][] snapshot = new Piece[BOARD_SIZE][BOARD_SIZE];
+        snapshot[7][7] = new King(PieceColor.WHITE);
+        snapshot[0][7] = new King(PieceColor.BLACK);
+        snapshot[0][0] = new Bishop(PieceColor.BLACK);
+        snapshot[2][2] = new Bishop(PieceColor.WHITE);
+
+        assertTrue(GameHelpers.onlySameSquareColorBishops(snapshot));
+    }
 }
