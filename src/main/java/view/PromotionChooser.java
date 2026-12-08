@@ -20,6 +20,7 @@ final class PromotionChooser extends JOptionPane {
     private static final int PIECE_ICON_SIZE = 64;
 
     private final Locale locale;
+    private final PieceColor color;
 
     PromotionChooser(Locale locale) {
         this(locale, PieceColor.WHITE);
@@ -27,13 +28,14 @@ final class PromotionChooser extends JOptionPane {
 
     PromotionChooser(Locale locale, PieceColor color) {
         this.locale = locale;
+        this.color = color;
         ResourceBundle labels = ResourceBundle.getBundle("labels", locale);
         setMessage(labels.getString("promotionPrompt"));
         setOptions(new Object[] {
-                createOptionButton(labels, "promotionQueen", PieceType.QUEEN, color),
-                createOptionButton(labels, "promotionRook", PieceType.ROOK, color),
-                createOptionButton(labels, "promotionBishop", PieceType.BISHOP, color),
-                createOptionButton(labels, "promotionKnight", PieceType.KNIGHT, color)
+                createOptionButton(labels, "promotionQueen", PieceType.QUEEN),
+                createOptionButton(labels, "promotionRook", PieceType.ROOK),
+                createOptionButton(labels, "promotionBishop", PieceType.BISHOP),
+                createOptionButton(labels, "promotionKnight", PieceType.KNIGHT)
         });
     }
 
@@ -49,17 +51,16 @@ final class PromotionChooser extends JOptionPane {
         return (PieceType) getValue();
     }
 
-    private JButton createOptionButton(ResourceBundle labels, String key,
-                                       PieceType type, PieceColor color) {
+    private JButton createOptionButton(ResourceBundle labels, String key, PieceType type) {
         JButton button = new JButton(labels.getString(key));
-        button.setIcon(loadPieceIcon(type, color));
+        button.setIcon(loadPieceIcon(type));
         button.setHorizontalTextPosition(SwingConstants.CENTER);
         button.setVerticalTextPosition(SwingConstants.BOTTOM);
         button.addActionListener(event -> setValue(type));
         return button;
     }
 
-    private ImageIcon loadPieceIcon(PieceType type, PieceColor color) {
+    private ImageIcon loadPieceIcon(PieceType type) {
         String imagePath = "/images/" + color.name().toLowerCase(Locale.ROOT)
                 + "_" + type.name().toLowerCase(Locale.ROOT) + ".png";
         ImageIcon icon = new ImageIcon(Objects.requireNonNull(getClass().getResource(imagePath)));
