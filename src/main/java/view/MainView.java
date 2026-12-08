@@ -18,10 +18,6 @@ public class MainView extends JFrame {
     private final Locale locale;
     private GameStatsView gameStatsView;
 
-    public MainView(String player1Name, String player2Name, Locale locale) {
-        this(new PlayerNames(player1Name, player2Name), locale, GameMode.CLASSIC);
-    }
-
     public MainView(PlayerNames players, Locale locale, GameMode mode) {
         this.players = players;
         this.locale = locale;
